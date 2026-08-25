@@ -1,6 +1,6 @@
 # 图像生成已知问题与修复汇总
 
-> 范围:`sub_agents/keyframe/`(anchor + storyboard,gpt-image-2)与 Seedance 视频阶段(r2v)里**画面层**反复出现的问题、根因、修法、状态。给 AI / 维护者排错用。
+> 范围:keyframe / storyboard 生成(anchor + storyboard sheet,现集成于 `agents/keyframe_sheet/`)与 Seedance 视频阶段(r2v)里**画面层**反复出现的问题、根因、修法、状态。给 AI / 维护者排错用。
 > 标注:**[本session亲历]** = 2026-06 rabies_psa_03 / luchen 实测,含代码位置;**[demo]** = 早先 demo(塞翁失马 / 福尔摩斯等)经验,point-in-time、改代码前请对当前源码复核。
 > 总原则(见 `CLAUDE.md`):**根因解法 > 堆补丁**;**对内严控对外宽进**;能真跑就真跑。
 
@@ -11,13 +11,13 @@
 ### A1. 断手 / 悬空肢体(disembodied / floating limbs)— [本session亲历]
 - **症状**:手部动作近景里,被冲洗 / 操作的手**没有手臂连到人**,像凭空伸出的"断手"(rabies sh_002 panel3 最明显)。儿童向科普片里尤其瘆人。
 - **根因**:gpt-image-2 画"手部动作特写"时,若提示词没把手锚定到手臂/人身,就生成无主的浮空手。`_SHOT_PLAN_SYSTEM` 的 PLACEMENT 槽原本只锁比例、没禁断肢。
-- **修法(代码)**:`sub_agents/keyframe/agent.py` `_SHOT_PLAN_SYSTEM` PLACEMENT 槽加 **"NO DISEMBODIED LIMBS"** 全局约束(手/肢必须连前臂/袖口入画、绝不浮空)。
+- **修法(代码)**:storyboard 规划 prompt(现 `agents/keyframe_sheet/agent.py`)PLACEMENT 槽加 **"NO DISEMBODIED LIMBS"** 全局约束(手/肢必须连前臂/袖口入画、绝不浮空)。
 - **状态**:✅ 已修(全局,所有片子受益)。
 
 ### A2. 手部解剖畸形(malformed hands / 手指纠缠)— [本session亲历]
 - **症状**:手指数目不对、双手交叠近景手指打结(rabies sh_002/003)。**连上手臂≠手指正确**。
 - **根因**:gpt-image-2 固有弱项,**双手交叠的大特写**最易崩。
-- **修法 / 缓解**:① 开 **VLM 解剖审核**(`FW_SUB_AGENTS_AUDIT=1` → `_render_shot_visuals_with_audit`):整张评估 → 对违规 panel 局部 i2i 修复(命中规则 `R01_laterality_consistency` 左右手一致 / `R04_required_entity_present`),最多 3 轮;② 更可靠是**避开双手交叠大特写**(中景化、细节交图标)——不让模型画它画不好的东西(根因思路)。
+- **修法 / 缓解**:① 开 **VLM 审-修环**(`FW_KEYFRAME_SHEET_AUDIT=1`,见 `agents/keyframe_sheet/audit/`):整张评估 → 对违规 panel 局部 i2i 修复,最多 3 轮;② 更可靠是**避开双手交叠大特写**(中景化、细节交图标)——不让模型画它画不好的东西(根因思路)。
 - **状态**:⚠️ 模型天花板,只能缓解;审核能显著收敛、非 100%。
 
 ### A3. 多腿 / 多足(extra legs)— [demo:塞翁失马]
@@ -102,7 +102,7 @@
 ### F1. narrator 角色泄漏(白渲 anchor + 入画风险)— [本session亲历]
 - **症状**:luchen 里 story agent 给"说书人/旁白"造了 narrator 角色,却把它塞进 panel 的 `characters_present` → keyframe **白渲一张说书人定妆图**(浪费 gpt-image-2),shot_prompt 还把它列进"出场角色"+ 拿它 anchor 当 ref → **到视频阶段有把旁白者画进画面的风险**。
 - **根因**:`characters_present` 被重载("可见在场" vs "合法说话人"),画外 narrator 不该被当可见角色。
-- **修法(代码)**:`sub_agents/story/schema.py` 给 `Character` 加 **`on_screen: bool`**(默认 True;voice-only narrator=False)。keyframe 跳过 `on_screen=False` 的 anchor;shot_prompt 不列其为出场角色。回归测试在 keyframe/shot_prompt invariants。
+- **修法(代码)**:story schema(现 `agents/_shot_craft/story_schema.py`)给 `Character` 加 **`on_screen: bool`**(默认 True;voice-only narrator=False)。keyframe 跳过 `on_screen=False` 的 anchor;shot_prompt 不列其为出场角色。回归测试在 keyframe/shot_prompt invariants。
 - **状态**:✅ 已修(+ 区分:第一人称内心独白说话者仍 on_screen=True、只是台词走画外)。
 
 ### F2. anchor = 单张无标签 2 视图 — [经验]
@@ -114,7 +114,7 @@
 ### F4. 图像 backend 选型 — [经验 + CLAUDE.md]
 - **禁用 flux**(强约束)。
 - `agents/`(Director pipeline)→ 直连 Gemini image。
-- `sub_agents/` → **默认 nano-banana**(`FW_SUB_AGENTS_IMAGE_BACKEND=nano_banana`,同一 Gemini 线,见 `sub_agents/keyframe/agent.py`);**gpt-image-2** opt-in(`FW_SUB_AGENTS_IMAGE_BACKEND=gpt_image_2`,历史 A/B:水墨/插画风格更厚 + i2i identity-lock 更稳)。
+- 审-修环 `select_repair_image_service()` 跟随主渲染后端;**gpt-image-2**(`FW_IMAGE_BACKEND=openai`)保留为逃生门(历史 A/B:水墨/插画风格更厚 + i2i identity-lock 更稳)。
 
 ---
 

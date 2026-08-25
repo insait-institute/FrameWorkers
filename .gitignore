@@ -14,7 +14,6 @@ interface/dist/
 # Runtime outputs (recreated by the pipelines)
 Runtime/
 _workspaces/
-sub_agents/runs/
 _trace/
 *.log
 

@@ -1,0 +1,153 @@
+/* ============================================================================
+   FrameWorkers interface — design system aligned with sub_agents/demo_site
+   ("Aria-style": light · JetBrains Mono · blue→purple gradient).
+   Token NAMES are kept stable so components re-skin automatically; only the
+   VALUES flip from the old dark theme to this light one.
+   ============================================================================ */
+
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;
+  font-display:swap;src:url("./assets/fonts/jbmono-400.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500;
+  font-display:swap;src:url("./assets/fonts/jbmono-500.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:700;
+  font-display:swap;src:url("./assets/fonts/jbmono-700.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:800;
+  font-display:swap;src:url("./assets/fonts/jbmono-800.woff2") format("woff2")}
+
+:root {
+  /* surfaces (light) — soft tinted canvas, WHITE cards pop on top of it */
+  --bg:            #eaeef7;          /* soft blue-gray canvas (not stark white) */
+  --surface:       #ffffff;          /* raised / cards = white */
+  --surface-2:     #f4f6fc;
+  --surface-3:     #eef1fb;
+  --surface-sunken:#eef1f7;          /* inset wells */
+
+  /* light "crystal" glass — frosted translucent white with a diagonal sheen;
+     the gradient canvas shows through the blur for a crystalline texture */
+  --glass:         linear-gradient(125deg, rgba(255,255,255,0.74) 0%, rgba(255,255,255,0.44) 24%, rgba(255,255,255,0.40) 58%, rgba(255,255,255,0.60) 100%);
+  --glass-2:       linear-gradient(125deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.56) 34%, rgba(255,255,255,0.62) 100%);
+  --glass-border:  rgba(255, 255, 255, 0.85);    /* bright crystal edge */
+  --glass-hi:      rgba(255, 255, 255, 0.98);    /* top highlight line */
+  --blur:          16px;
+
+  /* borders */
+  --border:        #e7e8f1;
+  --border-strong: #d8dae8;
+
+  /* ink */
+  --text:          #16161d;
+  --text-bright:   #16161d;
+  --text-muted:    #56566a;
+  --text-faint:    #8a8a99;
+
+  /* accent = Aria blue (+ purple) */
+  --accent:        #4f6ef7;
+  --accent-hover:  #3f5ee8;
+  --accent-text:   #3f5ee8;
+  --accent-soft:   rgba(79, 110, 247, 0.10);
+  --accent-line:   rgba(79, 110, 247, 0.24);
+  --accent-glow:   rgba(79, 110, 247, 0.30);
+
+  /* gradient (blue→purple) for wordmarks / gradient text */
+  --grad:      linear-gradient(110deg, #4f6ef7 0%, #8b5cf6 100%);
+  --grad-soft: linear-gradient(110deg, rgba(79,110,247,.14), rgba(139,92,246,.14));
+
+  /* palette */
+  --blue:   #4f6ef7;
+  --purple: #8b5cf6;
+  --teal:   #2dd4bf;
+  --green:  #1f9d6b;
+  --yellow: #f5a623;
+
+  /* status */
+  --ok:           #1f9d6b;
+  --pending:      #8a8a99;
+  --pending-soft: rgba(138, 138, 153, 0.12);
+  --fail:         #e5484d;
+  --fail-soft:    rgba(229, 72, 77, 0.12);
+  --warn:         #f5a623;
+
+  /* shape & elevation (soft shadows, no glow) */
+  --radius:    16px;
+  --radius-sm: 10px;
+  --pill:      999px;
+  --shadow:      0 6px 20px rgba(20, 24, 60, 0.06);
+  --shadow-pop:  0 18px 50px rgba(28, 32, 80, 0.12);
+  --glow-accent: 0 10px 26px rgba(79, 110, 247, 0.20);
+
+  --fs-display: clamp(24px, 2.3vw, 34px);
+
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  /* demo_site is monospace everywhere, so --sans maps to the mono stack too */
+  --sans: "JetBrains Mono", ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--sans);
+  color: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* visible Aria blue→purple→teal gradient mesh across the whole canvas */
+  background:
+    linear-gradient(135deg, rgba(79, 110, 247, 0.10) 0%, rgba(139, 92, 246, 0.05) 46%, rgba(45, 212, 191, 0.09) 100%),
+    radial-gradient(75% 66% at 0% 0%,   rgba(79, 110, 247, 0.26), transparent 62%),
+    radial-gradient(66% 62% at 100% 3%, rgba(139, 92, 246, 0.22), transparent 62%),
+    radial-gradient(86% 66% at 24% 106%, rgba(45, 212, 191, 0.15), transparent 64%),
+    radial-gradient(70% 62% at 104% 102%, rgba(139, 92, 246, 0.13), transparent 64%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+@keyframes fw-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px rgba(79, 110, 247, 0.30); }
+  50%      { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px rgba(79, 110, 247, 0.55); }
+}
+
+@keyframes fw-glow {
+  0%, 100% { opacity: 0.7; }
+  50%      { opacity: 1; }
+}
+
+@keyframes fw-sheen {
+  from { background-position: -160% 0; }
+  to   { background-position: 260% 0; }
+}
+
+@keyframes fw-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+}
+
+/* light scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d3d6e4;
+  border-radius: var(--pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #bcc0d4;
+  background-clip: padding-box;
+}

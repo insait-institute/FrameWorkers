@@ -1,0 +1,75 @@
+# Runtime routing config (project root, active).
+
+routing:
+  # default_provider=cf_aig so unmapped model ids route through the CF
+  # AI Gateway native-Gemini Worker. The cf_aig provider now uses the
+  # google.genai SDK against the Worker's native Gemini protocol
+  # (previously it spoke OpenAI-compat against the /compat endpoint).
+  default_provider: cf_aig
+
+  # User-owned model -> provider mapping (highest priority).
+  model_provider:
+    gpt-5: openai
+    gpt-5.5: openai
+    gpt-5-mini: openai
+    gpt-4o: openai
+    gpt-4o-mini: openai
+    claude-3-5-sonnet-20241022: anthropic
+    gemini-2.5-flash: cf_aig
+    gemini-2.5-pro: cf_aig
+    gemini-3-pro-preview: cf_aig
+    llama3: ollama
+    # Third-party OpenAI-compatible gateway (apic.littlewheat.com) used for
+    # director-routing eval baselines. Reroutes specific model ids through
+    # LITTLEWHEAT_API_KEY + LITTLEWHEAT_BASE_URL when those env vars are set.
+    deepseek-v3: littlewheat
+    qwen3.6-plus: littlewheat
+    # Local vLLM endpoints (any locally started vLLM server).
+    # Routed through openai_sdk path because vLLM exposes OpenAI-compatible /v1.
+    qwen3-8b: local_text
+    qwen2.5-vl-7b: local_vl
+
+  # Provider -> client routing:
+  # - openai_sdk: use AsyncOpenAI chat.completions path
+  # - gpt5_sdk: use OpenAI path with GPT-5 parameters
+  # - google_genai: use google.genai async path (native Gemini protocol)
+  # - litellm: use LiteLLM path
+  provider_client:
+    openai: openai_sdk
+    anthropic: litellm
+    google: litellm
+    ollama: litellm
+    openrouter: litellm
+    cf_aig: google_genai
+    littlewheat: openai_sdk
+    local_text: openai_sdk
+    local_vl: openai_sdk
+
+  # Provider -> environment variable names for API keys.
+  provider_key_env:
+    openai: OPENAI_API_KEY
+    anthropic: ANTHROPIC_API_KEY
+    google: GOOGLE_API_KEY
+    ollama: OLLAMA_API_KEY
+    openrouter: OPENROUTER_API_KEY
+    cf_aig: GEMINI_API_KEY
+    fal: FAL_API_KEY
+    littlewheat: LITTLEWHEAT_API_KEY
+
+  # Optional provider -> environment variable names for base URL.
+  provider_base_url_env:
+    openai: OPENAI_BASE_URL
+    ollama: OLLAMA_BASE_URL
+    cf_aig: GEMINI_BASE_URL
+    littlewheat: LITTLEWHEAT_BASE_URL
+
+# Optional direct key values.
+# Loaded into os.environ only when the target env var is missing.
+api_keys:
+  openai: ${OPENAI_API_KEY}
+  anthropic: ${ANTHROPIC_API_KEY}
+  google: ${GOOGLE_API_KEY}
+  ollama: ${OLLAMA_API_KEY}
+  openrouter: ${OPENROUTER_API_KEY}
+  cf_aig: ${GEMINI_API_KEY}
+  fal: ${FAL_API_KEY}

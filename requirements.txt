@@ -1,0 +1,35 @@
+# FrameWorkers Python dependencies
+# Install via:
+#   python install_requirements.py
+# (creates conda env "frameworkers" if missing, then pip-installs from this file)
+
+# Flask backend (plan-stack-backend)
+Flask==3.0.0
+flask-cors==4.0.0
+
+# LLM clients (inference + director_agent routing)
+litellm>=1.40.0
+openai>=1.0.0
+# google.genai SDK — drives the cf_aig provider (CF AI Gateway native-Gemini
+# Worker) via the google_genai client_type in inference/clients/.
+google-genai>=1.70.0
+tiktoken>=0.5.0
+# Local OpenAI-compat inference server. Drives the local_text / local_vl
+# providers in inference_runtime.yaml. Big install; only resolves
+# fully on a CUDA machine.
+vllm>=0.6.0
+# LLM JSON output repair (handles trailing commas, unescaped quotes, CJK
+# confusable substitutions that Gemini-class models occasionally emit on
+# long structured outputs). Used as fallback in default_client.chat_json.
+json-repair>=0.30.0
+
+# Media generation (fal.ai backend for image / video / audio gen)
+fal-client>=0.5.9
+Pillow>=10.0.0
+
+# HTTP / async
+requests>=2.31.0
+aiohttp>=3.9.0
+
+# Config / serialization
+PyYAML>=6.0

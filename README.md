@@ -1,29 +1,44 @@
 # FrameWorkers
 
-任务编排 + 多模态 Agent 框架：Director 推理 → Task Stack 编排 → Assistant 执行 sub-agent 流水线 → Workspace 落盘。
+A task-orchestration and multimodal agent framework: the **Director** plans a
+pipeline from a user request, persists it as steps on the **Plan Stack**, and the
+**Assistant** executes each step through a registry of self-contained
+sub-agents, materializing results into a shared **Workspace**.
 
-> 架构、目录、约定见 [`CLAUDE.md`](./CLAUDE.md)（项目唯一权威说明）。
+> Architecture, directory layout and conventions are documented in
+> [`CLAUDE.md`](./CLAUDE.md), the single authoritative project description.
 
 ## Install
 
-```bash
-conda activate frameworkers
-python install_requirements.py
+Requires conda and Node.js (18+).
 
+```bash
+# Python side — creates the `frameworkers` conda env (Python 3.11) if missing,
+# then installs requirements.txt into it. Safe to re-run.
+python install_requirements.py
+conda activate frameworkers
+
+# Frontend
 cd interface && npm install
 ```
 
-`install_requirements.py` 可重复执行；若 `frameworkers` 环境已存在会跳过创建，仅更新依赖。
+## Configure
+
+Copy `.env.example` to `.env` in the repository root and fill in the API keys
+for the model providers you intend to use (Gemini, OpenAI, Volcano ARK, …).
+Model IDs are read from `.env`; provider routing is in `inference_runtime.yaml`.
 
 ## Run
 
 ```bash
-# Backend (port 5002)
+# Backend — Plan Stack + Assistant (port 5002)
 cd plan-stack-backend && python run.py
 
-# Director (新终端)
-cd director_agent && python run.py
+# Director (new terminal, run from the repository root)
+python director_agent/run.py
 
-# Frontend (新终端, port 3000)
+# Frontend (new terminal, port 3000)
 cd interface && npm run dev
 ```
+
+`dev_ui.sh` starts the backend and the frontend together for local development.

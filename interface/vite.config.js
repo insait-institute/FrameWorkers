@@ -6,6 +6,12 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
+      // /r/<run_id>/qr.png (and the follow page) live on the dispatcher —
+      // proxied so the ticket QR renders same-origin in the Vue app.
+      '/r': {
+        target: 'http://127.0.0.1:8080',
+        changeOrigin: true
+      },
       '/api': {
         // The booth runs a pool of backends (demo/dispatcher.py), so /api goes
         // to the dispatcher, which forwards to whichever slot is currently

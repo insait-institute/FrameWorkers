@@ -64,6 +64,20 @@
       </div>
     </div>
     
+    <!-- The visitor's take-away: shown the moment a submission is accepted,
+         stays until the next send. The QR encodes the PUBLIC /r/<id> page
+         (dispatcher renders the PNG), so a phone can follow the run after
+         the visitor walks away from the booth. -->
+    <div v-if="currentRun" class="run-ticket">
+      <img class="ticket-qr" :src="`/r/${currentRun.runId}/qr.png`" alt="QR" />
+      <div class="ticket-info">
+        <div class="ticket-title">Scan to take your film with you</div>
+        <a class="ticket-link" :href="currentRun.qrUrl" target="_blank" rel="noopener">{{ currentRun.qrUrl }}</a>
+        <div class="ticket-run">run <b>{{ currentRun.runId }}</b> — keeps going after you leave</div>
+      </div>
+      <button class="ticket-close" @click="currentRun = null" title="dismiss">×</button>
+    </div>
+
     <div class="input-area">
       <!-- Preview area for pending media -->
       <div v-if="pendingImages.length > 0 || pendingFiles.length > 0 || pendingVideos.length > 0" class="preview-area">
@@ -178,7 +192,10 @@ export default {
       // Sticky-bottom: the 2s poll used to force-scroll on every tick, which
       // yanked the reader back down mid-sentence. Auto-scroll now only when
       // the user is already parked at the bottom.
-      stickToBottom: true
+      stickToBottom: true,
+      // {runId, qrUrl} of the latest submission from THIS screen — drives the
+      // QR ticket card. Replaced on the next send, dismissible by hand.
+      currentRun: null
     }
   },
   computed: {
@@ -359,7 +376,13 @@ export default {
       if (!content) return
       
       try {
-        await messagesAPI.create(content, 'user')  // Single user system, sender_type is 'user'
+        const resp = await messagesAPI.create(content, 'user')  // Single user system, sender_type is 'user'
+        // Behind the booth dispatcher this returns the run's identity; a plain
+        // backend doesn't, and the ticket simply stays hidden.
+        const d = resp && resp.data
+        if (d && d.run_id) {
+          this.currentRun = { runId: d.run_id, qrUrl: d.qr_url || `${location.origin}/r/${d.run_id}` }
+        }
         this.inputText = ''
         this.pendingImages = []
         this.pendingFiles = []
@@ -644,6 +667,53 @@ export default {
 
 .message-status {
   margin-left: 8px;
+}
+
+.run-ticket {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 16px 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  position: relative;
+}
+
+.ticket-qr {
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+  image-rendering: pixelated;
+  border-radius: 8px;
+}
+
+.ticket-info { min-width: 0; }
+
+.ticket-title { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; }
+
+.ticket-link {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent, #3b5bdb);
+  word-break: break-all;
+  margin-bottom: 3px;
+}
+
+.ticket-run { font-size: 11.5px; color: var(--text-muted); }
+.ticket-run b { font-family: var(--mono); }
+
+.ticket-close {
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 15px;
+  cursor: pointer;
 }
 
 .input-area {

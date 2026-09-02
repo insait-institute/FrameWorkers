@@ -16,6 +16,7 @@ Runtime/
 _workspaces/
 _trace/
 evals/
+demo/.booth/
 demo/runs/
 demo/logs/
 *.log

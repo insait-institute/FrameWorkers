@@ -82,6 +82,12 @@ DISPATCHER_PORT = int(os.getenv("FW_DEMO_PORT", "8080"))
 # Public origin the QR encodes. At the booth this is the tunnel hostname.
 PUBLIC_BASE = os.getenv("FW_DEMO_PUBLIC_BASE", f"http://localhost:{DISPATCHER_PORT}").rstrip("/")
 PYTHON = os.getenv("FW_DEMO_PYTHON", sys.executable)
+# OpenAI-compatible endpoint of the Qwen routing-LoRA server (…/v1). When set
+# AND healthy at slot boot, the slot's director routes with the LoRA; when the
+# GPU job is gone (preemption is a fact of life on this cluster), the slot
+# falls back to Gemini automatically at its next recycle instead of dying.
+ROUTER_URL = os.getenv("FW_DEMO_ROUTER_URL", "").rstrip("/")
+ROUTER_MODEL = os.getenv("FW_DEMO_ROUTER_MODEL", "qwen3-8b")
 
 POLL_SECONDS = 2.0
 SLOT_BOOT_TIMEOUT = 90.0
@@ -186,6 +192,17 @@ def pick_ports(count: int, base: int, *, span: int = 200) -> List[int]:
 # ---------------------------------------------------------------------------
 
 
+def _router_healthy() -> bool:
+    if not ROUTER_URL:
+        return False
+    health = ROUTER_URL[: -len("/v1")] + "/health" if ROUTER_URL.endswith("/v1") else ROUTER_URL + "/health"
+    try:
+        r = requests.get(health, timeout=3)
+        return r.status_code == 200 and r.json().get("ok") is True
+    except Exception:
+        return False
+
+
 @dataclass
 class Slot:
     index: int
@@ -194,6 +211,7 @@ class Slot:
     director: Optional[subprocess.Popen] = None
     busy: bool = False
     run_id: Optional[str] = None
+    router: str = "gemini"
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     @property
@@ -213,11 +231,24 @@ class Slot:
         env["FW_WORKSPACE_ROOT"] = str(self.workspace)
         env.setdefault("LOG_LEVEL", "INFO")
         # Routing always runs the bare CORE prompt (the prompt-scaffold
-        # machinery was removed from this codebase). Routing accuracy at the
-        # booth comes from pointing DIRECTOR_ROUTING_MODEL at the Qwen routing
-        # LoRA, which was trained on exactly this prompt. Known cost while a
-        # rehearsal still routes with Gemini: the terminal CompositorAgent is
-        # dropped on ~2/5 plain briefs.
+        # machinery was removed from this codebase). Routing accuracy comes
+        # from the Qwen routing LoRA — wired here per slot GENERATION: probe
+        # the LoRA server at boot/recycle and only then point the director at
+        # it, so a preempted GPU job degrades the booth to Gemini routing
+        # (known cost: terminal CompositorAgent dropped on ~2/5 plain briefs)
+        # instead of taking it down. Recovery is likewise automatic at the
+        # next recycle once the server is back.
+        if _router_healthy():
+            env["DIRECTOR_ROUTING_MODEL"] = ROUTER_MODEL
+            env["LOCAL_TEXT_BASE_URL"] = ROUTER_URL
+            env.setdefault("LOCAL_TEXT_API_KEY", "dummy")
+            # The router's default 32768 max_tokens is Qwen3-8B's whole
+            # context window; 1024 matches how the LoRA was evaluated.
+            env["DIRECTOR_ROUTING_CHAT_JSON_MAX_TOKENS"] = "1024"
+            self.router = ROUTER_MODEL
+        else:
+            env.pop("DIRECTOR_ROUTING_MODEL", None)
+            self.router = "gemini (fallback)" if ROUTER_URL else "gemini"
         env["PYTHONUNBUFFERED"] = "1"
         return env
 
@@ -250,7 +281,8 @@ class Slot:
         )
         print(
             f"[slot{self.index}] up on {self.base_url} "
-            f"(backend pid={self.backend.pid}, director pid={self.director.pid})",
+            f"(backend pid={self.backend.pid}, director pid={self.director.pid}, "
+            f"router={self.router})",
             flush=True,
         )
 
@@ -1315,6 +1347,7 @@ def admin() -> Any:
                 "run_id": s.run_id,
                 "backend_alive": bool(s.backend and s.backend.poll() is None),
                 "director_alive": bool(s.director and s.director.poll() is None),
+                "router": s.router,
             }
         )
     with POOL.order_lock:

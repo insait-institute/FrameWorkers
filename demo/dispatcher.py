@@ -30,13 +30,16 @@ The QR points at ``/r/<run_id>``, which is rendered from
 crash, a slot recycle, or a full restart of this process does not invalidate a
 single handed-out link.
 
-SLOT RECYCLING
---------------
-After a run finishes the pair is killed and restarted before the next visitor
-is admitted. Reusing a live backend would leave the previous plan stack and the
-previous workspace artifacts in place — the next visitor's InputResolver would
-recall them. A restart costs ~10s and is far more trustworthy than any
-"clear the state" code path.
+SLOT RECYCLING (lazy)
+---------------------
+A slot is recycled (pair killed, workspace wiped, rebooted) right BEFORE the
+next run is submitted to it, not right after the previous one finishes — so
+the board keeps showing a finished film until the slot is genuinely needed,
+instead of blanking the moment the run completes. The freshness check in
+_run_one is what guarantees isolation: a run is never submitted onto a slot
+whose plan stack isn't empty. Abnormal endings (timeout, dispatcher exception)
+still recycle eagerly to kill any wedged director. A restart costs ~10s and is
+far more trustworthy than any "clear the state" code path.
 
 Run:
     python demo/dispatcher.py                    # mock media (default)
@@ -564,18 +567,35 @@ def _run_one(slot: Slot, run_id: str) -> None:
 
 
 def _serve(slot: Slot, run_id: str) -> None:
-    """Own one run end to end on one slot, then hand the slot back."""
+    """Own one run end to end on one slot, then hand the slot back.
+
+    Recycling is LAZY on the happy path: a cleanly finished run's backend is
+    left alive so the board keeps showing the completed plan until the slot is
+    actually needed again — the screen clearing the instant a film finished
+    read as data loss to the operator. Isolation is not weakened: _run_one
+    refuses to submit onto a non-fresh slot and recycles it first, so the next
+    visitor still starts on a clean generation. Only an abnormal end (timeout,
+    dispatcher-side exception) recycles eagerly, because a wedged run may have
+    left a director mid-execution, still burning LLM calls in the background.
+    """
+    eager_recycle = True
     try:
         _run_one(slot, run_id)
+        state = (read_status(run_id) or {}).get("state")
+        terminal = str((read_status(run_id) or {}).get("terminal_message") or "")
+        # done / cleanly halted → the director is idle-polling; keep it alive.
+        eager_recycle = not (state == "done" or "halted" in terminal.lower()
+                             or "complete" in terminal.lower())
     except Exception as exc:  # noqa: BLE001 — a bad run must not kill the booth
         write_status(run_id, state="failed", error=str(exc))
         _write_result_page(run_id)
     finally:
         POOL._drop_from_queue(run_id)
-        try:
-            slot.recycle()
-        except Exception as exc:  # noqa: BLE001
-            print(f"[slot{slot.index}] recycle failed: {exc}", flush=True)
+        if eager_recycle:
+            try:
+                slot.recycle()
+            except Exception as exc:  # noqa: BLE001
+                print(f"[slot{slot.index}] recycle failed: {exc}", flush=True)
         POOL.release(slot)
         _refresh_queue_positions()
 

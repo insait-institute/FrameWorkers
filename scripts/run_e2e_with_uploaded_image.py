@@ -174,8 +174,10 @@ def main() -> int:
     print(f"[e2e] backend               : {args.backend}")
     print(f"[e2e] reference image       : {ref_image if ref_image else '<skipped: --no-ref-image>'}")
     print(f"[e2e] FW_USE_REAL_MEDIA_GEN : {os.getenv('FW_USE_REAL_MEDIA_GEN', '<unset>')}")
-    print(f"[e2e] FAL_VIDEO_MODEL       : {os.getenv('FAL_VIDEO_MODEL', '<unset>')}")
-    print(f"[e2e] FAL_IMAGE_MODEL       : {os.getenv('FAL_IMAGE_MODEL', '<unset>')}")
+    print(f"[e2e] routing model         : {os.getenv('DIRECTOR_ROUTING_MODEL') or os.getenv('DIRECTOR_MEMORY_MODEL') or os.getenv('INFERENCE_DEFAULT_MODEL', '<unset>')}")
+    print(f"[e2e] sub-agent LLM         : {os.getenv('INFERENCE_DEFAULT_MODEL', '<unset>')}")
+    print(f"[e2e] image backend         : {os.getenv('FW_IMAGE_BACKEND', 'gemini')} / {os.getenv('INFERENCE_IMAGE_MODEL', '<unset>')}")
+    print(f"[e2e] video backend         : {os.getenv('FW_VIDEO_BACKEND', 'ark')} / {os.getenv('ARK_VIDEO_MODEL', '<unset>')}")
     print(f"[e2e] user_goal             : {args.user_goal}")
     print()
 
@@ -191,8 +193,23 @@ def main() -> int:
             "FW_USE_REAL_MEDIA_GEN": os.getenv("FW_USE_REAL_MEDIA_GEN"),
             "FW_WORKSPACE_ROOT": os.getenv("FW_WORKSPACE_ROOT"),
             "FW_TOPOLOGY": os.getenv("FW_TOPOLOGY"),
-            "FAL_VIDEO_MODEL": os.getenv("FAL_VIDEO_MODEL"),
-            "FAL_IMAGE_MODEL": os.getenv("FAL_IMAGE_MODEL"),
+            # The backends actually exercised by the run. Without these the
+            # output dir cannot be reproduced — a run is only meaningful if
+            # you know which router / image / video model produced it. (The
+            # old FAL_* fields recorded a retired backend and were never the
+            # ones in play.)
+            "DIRECTOR_ROUTING_MODEL": (
+                os.getenv("DIRECTOR_ROUTING_MODEL")
+                or os.getenv("DIRECTOR_MEMORY_MODEL")
+                or os.getenv("INFERENCE_DEFAULT_MODEL")
+            ),
+            "LOCAL_TEXT_BASE_URL": os.getenv("LOCAL_TEXT_BASE_URL"),
+            "INFERENCE_DEFAULT_MODEL": os.getenv("INFERENCE_DEFAULT_MODEL"),
+            "FW_IMAGE_BACKEND": os.getenv("FW_IMAGE_BACKEND", "gemini"),
+            "INFERENCE_IMAGE_MODEL": os.getenv("INFERENCE_IMAGE_MODEL"),
+            "FW_GEMINI_IMAGE_RESOLUTION": os.getenv("FW_GEMINI_IMAGE_RESOLUTION"),
+            "FW_VIDEO_BACKEND": os.getenv("FW_VIDEO_BACKEND", "ark"),
+            "ARK_VIDEO_MODEL": os.getenv("ARK_VIDEO_MODEL"),
         }, indent=2),
         encoding="utf-8",
     )
@@ -265,11 +282,19 @@ def main() -> int:
 
     plan_summary: list[dict[str, Any]] = []
     for li, layer in enumerate(layers):
-        for step in layer.get("steps", []):
+        for entry_stub in layer.get("steps", []):
+            # /api/plan-stack returns thin PlanStepEntry rows (step_id +
+            # created_at only) — hydrate each one via GET /api/steps/<id>
+            # to get agent_id / status / intent.
+            sid = entry_stub.get("step_id")
+            try:
+                step = client.get_step(sid) if sid else entry_stub
+            except BackendAPIError:
+                step = entry_stub
             desc = step.get("description") or {}
             plan_summary.append({
                 "layer": li,
-                "step_id": step.get("step_id"),
+                "step_id": step.get("step_id") or entry_stub.get("step_id"),
                 "agent_id": desc.get("agent_id") if isinstance(desc, dict) else None,
                 "status": step.get("status"),
                 "intent": (

@@ -5,6 +5,18 @@
       <div class="brand-row">
         <div class="brand">
           <img class="brand-logo" src="/brand/logo_wordmark_t.png" alt="FrameWorkers" />
+          <!-- Same lockup as the public site's nav: wordmark + "by INSAIT". -->
+          <div class="brand-byline">
+            <span class="by-text">by</span>
+            <a
+              class="insait-link"
+              href="https://insait.ai"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img class="insait-logo" src="/brand/insait-logo.svg" alt="INSAIT" />
+            </a>
+          </div>
         </div>
       </div>
       <div class="header-stats">
@@ -435,6 +447,39 @@ export default {
   width: auto;
   display: block;
   flex-shrink: 0;
+}
+
+.brand-byline {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  margin-top: 2px;
+}
+
+.brand-byline .by-text {
+  font-size: 9.5px;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.brand-byline .insait-link {
+  display: block;
+  opacity: 0.85;
+  transition: opacity 0.15s;
+}
+
+.brand-byline .insait-link:hover {
+  opacity: 1;
+}
+
+.brand-byline .insait-logo {
+  height: 20px;
+  width: auto;
+  display: block;
 }
 
 .mode-switch {

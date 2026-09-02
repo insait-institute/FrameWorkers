@@ -78,8 +78,13 @@
   --fs-display: clamp(24px, 2.3vw, 34px);
 
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
-  /* demo_site is monospace everywhere, so --sans maps to the mono stack too */
-  --sans: "JetBrains Mono", ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
+  /* Prose (chat text, step descriptions) reads badly in a monospace face —
+     long sentences get loose and hard to scan. Mono is kept for the places it
+     earns: agent ids, status pills, paths, mime tags (they use var(--mono)
+     explicitly). Body text uses the platform UI sans — no extra font files,
+     nothing to fetch at runtime, works offline at the demo booth. */
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Helvetica Neue",
+          Arial, "Noto Sans", "Liberation Sans", sans-serif;
 }
 
 * {

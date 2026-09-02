@@ -2,7 +2,15 @@
 
 Dumps the 5 categories of intermediate state to disk during a run so
 the data can be picked up for downstream analysis (diagrams, audits,
-replay reconstruction). Always-on; controlled by ``FW_TRACE_DIR``.
+replay reconstruction).
+
+**Opt-in.** Tracing is OFF unless ``FW_TRACE_DIR`` names a directory
+(or ``FW_TRACE=1`` selects the default ``<repo>/_trace``). Every dump
+helper is a no-op while it is off, so a plain checkout never grows a
+``_trace/`` dir it did not ask for. The dumps duplicate a fair amount
+of what the workspace already persists; what is unique to them is
+``director_plan.json``, ``input_resolver_io.json`` and
+``assistant_to_director.json``.
 
 Layout under ``<trace_dir>/``::
 
@@ -33,7 +41,7 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -57,15 +65,34 @@ def _serialize_default(obj: Any) -> Any:
     return str(obj)
 
 
-def trace_root() -> Path:
-    """Return the trace root dir, creating it if missing."""
-    p = Path(os.environ.get("FW_TRACE_DIR") or _DEFAULT_TRACE)
+def enabled() -> bool:
+    """True when tracing was explicitly turned on.
+
+    Gate: ``FW_TRACE_DIR`` (an explicit destination) or ``FW_TRACE`` set
+    to a truthy value (uses the default ``<repo>/_trace``). Unset means
+    off — tracing must never be a side effect of simply running the
+    pipeline.
+    """
+    if (os.environ.get("FW_TRACE_DIR") or "").strip():
+        return True
+    return (os.environ.get("FW_TRACE") or "").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
+
+
+def trace_root() -> Optional[Path]:
+    """Return the trace root dir (creating it), or None when tracing is off."""
+    if not enabled():
+        return None
+    p = Path((os.environ.get("FW_TRACE_DIR") or "").strip() or _DEFAULT_TRACE)
     p.mkdir(parents=True, exist_ok=True)
     return p
 
 
-def _step_dir(agent_id: str, step_id: str) -> Path:
+def _step_dir(agent_id: str, step_id: str) -> Optional[Path]:
     base = trace_root()
+    if base is None:
+        return None
     short = (step_id or "")[:8] or "nostep"
     suffix = f"{agent_id}_{short}"
     for existing in base.glob(f"step_*_{suffix}"):
@@ -77,7 +104,9 @@ def _step_dir(agent_id: str, step_id: str) -> Path:
     return new
 
 
-def _write(path: Path, data: Any) -> None:
+def _write(path: Optional[Path], data: Any) -> None:
+    if path is None:
+        return
     try:
         path.write_text(
             json.dumps(data, ensure_ascii=False, indent=2, default=_serialize_default),
@@ -90,7 +119,10 @@ def _write(path: Path, data: Any) -> None:
 def dump_director_plan(data: Any) -> None:
     """One-shot per user turn: raw planner LLM output + parsed plan."""
     try:
-        _write(trace_root() / "director_plan.json", data)
+        root = trace_root()
+        if root is None:
+            return
+        _write(root / "director_plan.json", data)
     except Exception as exc:
         logger.debug("trace dump_director_plan failed: %s", exc)
 
@@ -100,6 +132,9 @@ def dump_step(category: str, agent_id: str, step_id: str, data: Any) -> None:
     ``global_memory_before``, ``input_resolver_io``, ``sub_agent_result``,
     ``assistant_to_director``, ``global_memory_after``)."""
     try:
-        _write(_step_dir(agent_id, step_id) / f"{category}.json", data)
+        step_dir = _step_dir(agent_id, step_id)
+        if step_dir is None:
+            return
+        _write(step_dir / f"{category}.json", data)
     except Exception as exc:
         logger.debug("trace dump_step(%s) failed: %s", category, exc)

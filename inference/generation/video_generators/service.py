@@ -1000,6 +1000,7 @@ class ArkVideoService(VideoService, LazyHttpxClientMixin):
         )
 
         client = self.http
+        _t_submit = _time.monotonic()
         resp = await client.post(
             f"{self.base_url}/contents/generations/tasks", json=body, headers=headers, timeout=60.0,
         )
@@ -1030,6 +1031,14 @@ class ArkVideoService(VideoService, LazyHttpxClientMixin):
             if status in self._TERMINAL_FAIL:
                 raise RuntimeError(f"[ark] task {task_id} {status}: {data.get('error') or data!r}")
 
+        # Per-shot elapsed. With N shots rendered concurrently (see
+        # agents/clip/materializer.py's gather + Semaphore) the step's wall
+        # clock is the MAX of these, not their sum — without this line that
+        # distinction is not measurable from the log.
+        logger.info(
+            "[ark] shot=%s done in %.1fs (task %s)",
+            shot_id, _time.monotonic() - _t_submit, task_id,
+        )
         dl = await client.get(video_url, timeout=180.0)
         dl.raise_for_status()
 

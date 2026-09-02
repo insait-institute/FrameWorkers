@@ -15,6 +15,9 @@ interface/dist/
 Runtime/
 _workspaces/
 _trace/
+evals/
+demo/runs/
+demo/logs/
 *.log
 
 # OS / editor

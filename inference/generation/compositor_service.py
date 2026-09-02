@@ -569,6 +569,7 @@ class MockCompositorService(CompositorService):
         audio_path: str = "",
         subtitle_srts: list[str | dict[str, Any]] | None = None,
         plan: dict[str, Any] | None = None,
+        overlays: list[dict[str, Any]] | None = None,
     ) -> bytes:
         logger.info("[MockCompositor] Placeholder compose for %s", video_path)
         return MOCK_MP4_HEADER

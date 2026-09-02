@@ -330,13 +330,25 @@ def _execute_planned_steps(
             agent_id = description.get("agent_id")
         if not isinstance(agent_id, str) or not agent_id:
             logger.error("PlanStep %s has no agent_id in description; skipping", step_id)
-            _safe_advance(client)
+            if not _safe_advance(client):
+                _post_director_quiet(
+                    client,
+                    f"[{config.DIRECTOR_AGENT_NAME}] Pipeline complete.",
+                )
+                return
             continue
 
         existing_status = step_payload.get("status") if isinstance(step_payload, dict) else None
         if existing_status == "COMPLETED":
-            # Stack advanced but pointer didn't. Just move on.
-            _safe_advance(client)
+            # Stack advanced but pointer didn't. Move on — unless the pointer
+            # cannot move at all, which means this COMPLETED step is the last
+            # one: the plan is finished.
+            if not _safe_advance(client):
+                _post_director_quiet(
+                    client,
+                    f"[{config.DIRECTOR_AGENT_NAME}] Pipeline complete.",
+                )
+                return
             continue
 
         # Mark in-flight.
@@ -372,7 +384,12 @@ def _execute_planned_steps(
                     f"[{config.DIRECTOR_AGENT_NAME}] Pipeline halted: {halt_reason}",
                 )
                 return
-            _safe_advance(client)
+            if not _safe_advance(client):
+                _post_director_quiet(
+                    client,
+                    f"[{config.DIRECTOR_AGENT_NAME}] Pipeline complete.",
+                )
+                return
             continue
 
         status = str((result or {}).get("status") or "").upper()
@@ -405,7 +422,16 @@ def _execute_planned_steps(
                 )
                 return
 
-        _safe_advance(client)
+        # Last step of the plan: the pointer cannot advance past it. Finish
+        # here instead of looping on the same COMPLETED step until the budget
+        # is exhausted (which reported a misleading "budget" message on every
+        # successful run).
+        if not _safe_advance(client):
+            _post_director_quiet(
+                client,
+                f"[{config.DIRECTOR_AGENT_NAME}] Pipeline complete.",
+            )
+            return
 
     _post_director_quiet(
         client,
@@ -414,11 +440,21 @@ def _execute_planned_steps(
     )
 
 
-def _safe_advance(client: BackendAPIClient) -> None:
+def _safe_advance(client: BackendAPIClient) -> bool:
+    """Advance the pointer. Returns False when it could not move.
+
+    A 400 from ``/api/execution-pointer/advance`` means "Cannot advance
+    pointer" — i.e. the pointer already sits on the last step. That is the
+    normal end-of-plan condition, not an error, and the caller must treat it
+    as such: swallowing it silently makes the loop re-read the same COMPLETED
+    step forever until the per-cycle budget burns out.
+    """
     try:
         client.advance_execution_pointer()
+        return True
     except Exception as exc:
         logger.warning("advance_execution_pointer failed: %s", exc)
+        return False
 
 
 def _safe_mark(client: BackendAPIClient, step_id: str, status: str) -> None:

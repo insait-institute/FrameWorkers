@@ -4,7 +4,7 @@
       <h2 class="chat-title">Conversation</h2>
     </div>
     
-    <div class="messages-container" ref="messagesContainer">
+    <div class="messages-container" ref="messagesContainer" @scroll="onMessagesScroll">
       <div
         v-for="message in messages"
         :key="message.id"
@@ -174,7 +174,11 @@ export default {
       pendingImages: [],
       pendingFiles: [],
       pendingVideos: [],
-      selectedImage: null
+      selectedImage: null,
+      // Sticky-bottom: the 2s poll used to force-scroll on every tick, which
+      // yanked the reader back down mid-sentence. Auto-scroll now only when
+      // the user is already parked at the bottom.
+      stickToBottom: true
     }
   },
   computed: {
@@ -198,7 +202,7 @@ export default {
         const response = await messagesAPI.list()
         this.messages = response.data.map(msg => this.formatMessageForDisplay(msg))
         this.$nextTick(() => {
-          this.scrollToBottom()
+          this.scrollToBottom(true)
         })
       } catch (error) {
         console.error('Failed to load messages:', error)
@@ -360,6 +364,8 @@ export default {
         this.pendingImages = []
         this.pendingFiles = []
         this.pendingVideos = []
+        // Sending your own line always pins you back to the bottom.
+        this.stickToBottom = true
         this.loadMessages()
       } catch (error) {
         console.error('Failed to send message:', error)
@@ -434,11 +440,21 @@ export default {
       this.pendingFiles.splice(index, 1)
     },
     
-    scrollToBottom() {
+    onMessagesScroll() {
       const container = this.$refs.messagesContainer
-      if (container) {
-        container.scrollTop = container.scrollHeight
-      }
+      if (!container) return
+      const gap =
+        container.scrollHeight - container.scrollTop - container.clientHeight
+      this.stickToBottom = gap < 40
+    },
+
+    scrollToBottom(force = false) {
+      const container = this.$refs.messagesContainer
+      if (!container) return
+      // Poll-driven updates respect where the reader is; only an explicit
+      // force (first load, or the user's own send) jumps to the bottom.
+      if (!force && !this.stickToBottom) return
+      container.scrollTop = container.scrollHeight
     }
   }
 }

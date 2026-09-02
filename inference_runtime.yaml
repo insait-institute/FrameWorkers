@@ -24,10 +24,12 @@ routing:
     # LITTLEWHEAT_API_KEY + LITTLEWHEAT_BASE_URL when those env vars are set.
     deepseek-v3: littlewheat
     qwen3.6-plus: littlewheat
-    # Local vLLM endpoints (any locally started vLLM server).
-    # Routed through openai_sdk path because vLLM exposes OpenAI-compatible /v1.
+    # Local vLLM endpoint (any locally started vLLM server, e.g. the
+    # router LoRA served with --served-model-name qwen3-8b). Routed
+    # through openai_sdk because vLLM exposes an OpenAI-compatible /v1.
+    # Point it at your server with LOCAL_TEXT_BASE_URL (+ LOCAL_TEXT_API_KEY,
+    # any non-empty value — vLLM does not check it).
     qwen3-8b: local_text
-    qwen2.5-vl-7b: local_vl
 
   # Provider -> client routing:
   # - openai_sdk: use AsyncOpenAI chat.completions path
@@ -43,7 +45,6 @@ routing:
     cf_aig: google_genai
     littlewheat: openai_sdk
     local_text: openai_sdk
-    local_vl: openai_sdk
 
   # Provider -> environment variable names for API keys.
   provider_key_env:
@@ -55,6 +56,7 @@ routing:
     cf_aig: GEMINI_API_KEY
     fal: FAL_API_KEY
     littlewheat: LITTLEWHEAT_API_KEY
+    local_text: LOCAL_TEXT_API_KEY
 
   # Optional provider -> environment variable names for base URL.
   provider_base_url_env:
@@ -62,6 +64,7 @@ routing:
     ollama: OLLAMA_BASE_URL
     cf_aig: GEMINI_BASE_URL
     littlewheat: LITTLEWHEAT_BASE_URL
+    local_text: LOCAL_TEXT_BASE_URL
 
 # Optional direct key values.
 # Loaded into os.environ only when the target env var is missing.

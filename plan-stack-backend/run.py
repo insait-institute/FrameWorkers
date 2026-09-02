@@ -1,11 +1,20 @@
 #!/usr/bin/env python3
 # Entry point for the Plan Stack + Assistant Flask backend
 
+import logging
 import os
 
 from src.app import create_app
 
 if __name__ == '__main__':
+    # Without this the root logger sits at WARNING and every logger.info in
+    # the pipeline (agent progress, "[ark] shot=..." submits, materializer
+    # retries) is silently dropped — which makes a failed run impossible to
+    # diagnose from the log alone. LOG_LEVEL mirrors director_agent/config.py.
+    logging.basicConfig(
+        level=os.getenv("LOG_LEVEL", "INFO").upper(),
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
     app = create_app()
     # use_reloader=False: keep Werkzeug from killing the backend mid-run
     # when an unrelated file in the repo changes (we lost an e2e run when

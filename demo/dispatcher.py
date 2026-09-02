@@ -436,6 +436,23 @@ def _terminal_message(messages: List[Dict[str, Any]]) -> Optional[str]:
     return None
 
 
+def _compact_feed(messages: List[Dict[str, Any]], keep: int = 30) -> List[Dict[str, Any]]:
+    """Chat feed for the phone page: last N messages, prefix-stripped."""
+    out: List[Dict[str, Any]] = []
+    for m in messages[-keep:]:
+        text = str(m.get("content") or "").strip()
+        if not text:
+            continue
+        who = "you"
+        if text.startswith("[DirectorAgent]"):
+            who = "director"
+            text = text[len("[DirectorAgent]"):].strip()
+        elif str(m.get("sender_type") or "") != "user":
+            who = "director"
+        out.append({"who": who, "text": text[:240]})
+    return out
+
+
 def _progress(steps: List[Dict[str, Any]]) -> Dict[str, Any]:
     total = len(steps)
     done = sum(1 for s in steps if str(s.get("status")).upper() == "COMPLETED")
@@ -532,13 +549,18 @@ def _run_one(slot: Slot, run_id: str) -> None:
     while True:
         steps = slot.steps()
         prog = _progress(steps)
+        messages = slot.messages()
+        # Mirror the director's broadcasts to disk so the phone page can show
+        # the same conversation the kiosk board shows — the phone only ever
+        # reads status.json, never a slot's memory.
+        prog["feed"] = _compact_feed(messages)
         signature = json.dumps(prog, sort_keys=True)
         if signature != last_signature:
             last_signature = signature
             last_change = time.time()
             write_status(run_id, elapsed=round(time.time() - started, 1), **prog)
 
-        terminal = _terminal_message(slot.messages())
+        terminal = _terminal_message(messages)
         if terminal:
             ok = "complete" in terminal.lower()
             media = _harvest(slot, run_id) if ok else {"video": None, "stills": []}
@@ -729,82 +751,110 @@ def media(run_id: str, filename: str) -> Any:
     return send_from_directory(str(d), filename)
 
 
-def _plan_html(st: Dict[str, Any]) -> str:
-    plan = st.get("plan") or []
-    if not plan:
-        return ""
-    rows = []
-    for step in plan:
-        state = str(step.get("status") or "PENDING").upper()
-        cls = "done" if state == "COMPLETED" else ("run" if state == "IN_PROGRESS" else "")
-        rows.append(
-            f'<li><span class="dot {cls}"></span>'
-            f'<span class="agent">{step.get("agent_id") or "?"}</span>'
-            f'<span class="state">{state.lower()}</span></li>'
-        )
-    return f'<ol class="plan">{"".join(rows)}</ol>'
+_RUN_SHELL = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameWorkers · __RUN_ID__</title><style>__CSS__
+.statebar{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.statebar h1{margin:0}
+.elapsed{color:var(--muted);font-size:13px;margin-left:auto;font-variant-numeric:tabular-nums}
+ol.plan li{flex-wrap:wrap}
+.intent{flex-basis:100%;color:var(--muted);font-size:12.5px;line-height:1.45;
+  padding:2px 0 4px 18px}
+.feed{display:flex;flex-direction:column;gap:8px}
+.msg{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:11px;max-width:92%}
+.msg.director{background:#f4f6fc;align-self:flex-start}
+.msg.you{background:var(--accent);color:#fff;align-self:flex-end}
+.pulse{display:inline-block;width:9px;height:9px;border-radius:99px;background:var(--accent);
+  animation:pu 1.2s ease-in-out infinite}
+@keyframes pu{50%{opacity:.25}}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+const RUN = "__RUN_ID__";
+let S = __STATUS__;
+const esc = t => String(t == null ? "" : t).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const base = `/r/${RUN}/`;
+
+function planHtml(st){
+  const plan = st.plan || [];
+  if (!plan.length) return "";
+  return '<ol class="plan">' + plan.map(p => {
+    const state = String(p.status || "PENDING").toUpperCase();
+    const cls = state === "COMPLETED" ? "done" : (state === "IN_PROGRESS" ? "run" : "");
+    return `<li><span class="dot ${cls}"></span><span class="agent">${esc(p.agent_id||"?")}</span>` +
+           `<span class="state">${state.toLowerCase()}</span>` +
+           (p.intent ? `<span class="intent">${esc(p.intent)}</span>` : "") + `</li>`;
+  }).join("") + "</ol>";
+}
+
+function feedHtml(st){
+  const feed = st.feed || [];
+  if (!feed.length) return "";
+  return `<div class="card"><p class="sub" style="margin-bottom:9px">Director</p><div class="feed">` +
+    feed.map(m => `<div class="msg ${m.who}">${esc(m.text)}</div>`).join("") + `</div></div>`;
+}
+
+function headHtml(st){
+  const total = st.steps_total || 0, done = st.steps_done || 0;
+  const pct = total ? Math.round(100 * done / total) : 0;
+  const el = Math.round(st.elapsed || 0);
+  if (st.state === "queued")
+    return `<div class="card"><div class="statebar"><h1>In the queue</h1><span class="elapsed">#${st.queue_position ?? "—"}</span></div>
+      <p class="sub">It will start on its own — this page follows along.</p></div>`;
+  if (st.state === "running")
+    return `<div class="card"><div class="statebar"><h1><span class="pulse"></span> Making your film</h1>
+      <span class="elapsed">${done}/${total} · ${el}s</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>${planHtml(st)}</div>`;
+  if (st.state === "done"){
+    const video = st.video ? `<video controls playsinline preload="metadata" src="${base + st.video}"></video>`
+                           : '<p class="sub">Finished, but no video file was produced.</p>';
+    const stills = (st.stills || []).map(x => `<img src="${base + x}" alt="storyboard">`).join("");
+    return `<div class="card"><div class="statebar"><h1>Your film</h1><span class="elapsed">${total} steps · ${el}s</span></div>
+      ${video}${stills ? `<div class="stills">${stills}</div>` : ""}${planHtml(st)}</div>`;
+  }
+  return `<div class="card"><h1>This one didn't finish</h1>
+    <p class="sub">${esc(st.error || st.terminal_message || "unknown error")}</p>${planHtml(st)}</div>`;
+}
+
+function render(){
+  document.getElementById("app").innerHTML =
+    headHtml(S) + feedHtml(S) +
+    `<div class="card"><p class="sub" style="margin-bottom:6px">The idea</p><div class="goal">${esc(S.goal)}</div></div>`;
+}
+
+async function tick(){
+  try{
+    const r = await fetch(base + "status.json", {cache: "no-store"});
+    if (r.ok) { S = await r.json(); render(); }
+  }catch(e){ /* keep the last frame */ }
+  if (S.state === "queued" || S.state === "running") setTimeout(tick, 3000);
+}
+render();
+if (S.state === "queued" || S.state === "running") setTimeout(tick, 3000);
+</script></body></html>"""
+
+
+def _render_run(st: Dict[str, Any]) -> str:
+    """Phone page: a client-rendered shell over status.json.
+
+    The initial status is embedded so the frozen runs/<id>/index.html is
+    self-contained; the live page then polls status.json every 3s (smooth DOM
+    swap — the old meta-refresh reloaded and flashed the whole page on a
+    phone) until the run reaches a terminal state. Shows the same things the
+    kiosk board shows: per-step agent + intent + status, and the director's
+    broadcast feed mirrored into status.json by the run watcher.
+    """
+    return (
+        _RUN_SHELL
+        .replace("__CSS__", _PAGE_CSS)
+        .replace("__RUN_ID__", str(st.get("run_id", "")))
+        .replace("__STATUS__", json.dumps(st, ensure_ascii=False))
+    )
 
 
 def _write_result_page(run_id: str) -> None:
     """Freeze the finished run as a standalone page next to its media."""
     st = read_status(run_id) or {}
-    (run_dir(run_id) / "index.html").write_text(_render_run(st, static=True), encoding="utf-8")
-
-
-def _render_run(st: Dict[str, Any], *, static: bool = False) -> str:
-    run_id = st.get("run_id", "?")
-    goal = st.get("goal", "")
-    state = st.get("state", "queued")
-    total = st.get("steps_total") or 0
-    done = st.get("steps_done") or 0
-    pct = int(100 * done / total) if total else 0
-    goal_card = f'<div class="card"><p class="sub" style="margin-bottom:6px">The idea</p><div class="goal">{goal}</div></div>'
-
-    if state == "queued":
-        pos = st.get("queue_position")
-        head = f"""<div class="card"><h1>In the queue</h1>
-        <p class="sub">Position {pos if pos else "—"}. Roughly {int((pos or 1) * 12)} minutes.
-        This page updates itself; you can close it and come back.</p></div>"""
-        return _page(f"Queued · {run_id}", head + goal_card, refresh=None if static else 10)
-
-    if state == "running":
-        cur = st.get("current_agent") or "starting"
-        head = f"""<div class="card"><h1>Making your film</h1>
-        <p class="sub">Step {done} of {total} · <span class="agent">{cur}</span> ·
-        {int(st.get("elapsed") or 0)}s elapsed</p>
-        <div class="bar"><i style="width:{pct}%"></i></div>
-        {_plan_html(st)}</div>"""
-        return _page(f"Running · {run_id}", head + goal_card, refresh=None if static else 5)
-
-    if state == "done":
-        # status.json stores media paths relative to the run dir, but this page
-        # is served at /r/<run_id> (no trailing slash) — a relative "media/x"
-        # would resolve to /r/media/x. Anchor them to the run.
-        base = f"/r/{run_id}/"
-        video = st.get("video")
-        video = base + video if video else None
-        player = (
-            f'<video controls playsinline preload="metadata" src="{video}"></video>'
-            if video
-            else '<p class="sub">The pipeline finished but produced no video file.</p>'
-        )
-        stills = st.get("stills") or []
-        gallery = (
-            '<div class="stills">'
-            + "".join(f'<img src="{base + s}" alt="storyboard">' for s in stills)
-            + "</div>"
-            if stills
-            else ""
-        )
-        head = f"""<div class="card"><h1>Your film</h1>
-        <p class="sub">{total} steps · {int(st.get("elapsed") or 0)}s to make</p>
-        {player}{gallery}</div>"""
-        return _page(f"Done · {run_id}", head + goal_card + f'<div class="card">{_plan_html(st)}</div>')
-
-    head = f"""<div class="card"><h1>This one didn't finish</h1>
-    <p class="sub">{st.get("error") or st.get("terminal_message") or "unknown error"}</p>
-    {_plan_html(st)}</div>"""
-    return _page(f"Failed · {run_id}", head + goal_card)
+    (run_dir(run_id) / "index.html").write_text(_render_run(st), encoding="utf-8")
 
 
 @app.get("/r/<run_id>")

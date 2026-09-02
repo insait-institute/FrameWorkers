@@ -450,11 +450,15 @@ def _safe_advance(client: BackendAPIClient) -> bool:
     step forever until the per-cycle budget burns out.
     """
     try:
-        client.advance_execution_pointer()
-        return True
+        result = client.advance_execution_pointer() or {}
     except Exception as exc:
         logger.warning("advance_execution_pointer failed: %s", exc)
         return False
+    # The endpoint answers 200 with ``advanced``; an older backend answered 400
+    # and landed in the except above. Both mean "could not move".
+    if isinstance(result, dict) and "advanced" in result:
+        return bool(result["advanced"])
+    return True
 
 
 def _safe_mark(client: BackendAPIClient, step_id: str, status: str) -> None:

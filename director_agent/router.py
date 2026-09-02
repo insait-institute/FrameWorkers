@@ -94,15 +94,6 @@ def _hidden_chain_ids() -> frozenset:
 
 
 def _agents_catalog_for_prompt(agents: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    # Director-owned routing topology (see director_agent/topology.py). Injected
-    # into each agent's catalog entry so sub-agent descriptors stay free of
-    # cross-agent naming per the "Sub-agent 解耦" principle.
-    # OPT-IN scaffold: FW_TOPOLOGY=1 enables the injection. Default OFF — the bare
-    # CORE prompt routes from descriptors alone; topology is a ceiling-probing knob.
-    enable_topo = os.getenv("FW_TOPOLOGY", "0") != "0"
-    if enable_topo:
-        from .topology import get_topology_block
-
     hidden = _hidden_chain_ids()
     out: List[Dict[str, Any]] = []
     for a in agents:
@@ -111,18 +102,7 @@ def _agents_catalog_for_prompt(agents: List[Dict[str, Any]]) -> List[Dict[str, A
         aid = str(a.get("id") or "").strip()
         if not aid or aid in hidden:
             continue
-        base_desc = str(a.get("description") or "")
-        if not enable_topo:
-            full_desc = base_desc
-        else:
-            topo_block = get_topology_block(aid)
-            full_desc = base_desc + "\n\n" + topo_block if topo_block else base_desc
-        out.append(
-            {
-                "id": aid,
-                "description": full_desc,
-            }
-        )
+        out.append({"id": aid, "description": str(a.get("description") or "")})
     return out
 
 
@@ -161,35 +141,20 @@ class LlmSubAgentPlanner:
         model: Optional[str] = None,
         llm_client: Any = None,
         *,
-        fewshots: bool = False,
-        policies: bool = False,
         schema_variant: str = "with_rationale",
         chat_extra_body: Optional[Dict[str, Any]] = None,
     ) -> None:
         raw = (model or DIRECTOR_ROUTING_MODEL or DIRECTOR_MEMORY_MODEL or "").strip()
         self._model = raw or "gpt-3.5-turbo"
         self._llm = llm_client
-        # Two independent scaffold flags (topology is the third — env var
-        # FW_TOPOLOGY, also OFF by default). All three DEFAULT OFF: the default
-        # prompt is the bare CORE (basic info only — task + schema + structural
-        # rules + allowed_ids + each agent's descriptor). Routing must work from
-        # the descriptors alone; the scaffolds are OPT-IN ceiling-probing /
-        # ablation knobs, never the default (a scaffolded prompt would inflate
-        # routing accuracy and mismatch the core-prompt LoRA's training prompt).
-        #   fewshots=True  → append 7 worked-pattern examples
-        #   policies=True  → append 4 semantic routing rules
-        # fewshots=True implicitly requires policies=True (the worked patterns
-        # embody the policies). schema_variant="no_rationale" matches the LoRA
-        # *_no_rationale training prompt byte-for-byte.
-        # schema_variant="no_rationale" overrides scaffold and uses the minimal
-        # CORE that drops top-level rationale + per-step intent (matches the
-        # LoRA *_no_rationale training prompt byte-for-byte).
+        # The routing prompt is always the bare CORE (task + schema + rules +
+        # full agent catalog). The scaffold layers and their toggles were
+        # removed from this release — see the note in prompts.py.
+        # schema_variant="no_rationale" uses the CORE variant whose output
+        # schema drops rationale/intent (matches the LoRA *_no_rationale
+        # training prompt byte-for-byte).
         if schema_variant == "no_rationale":
             self._core = prompts.PLAN_UPFRONT_CORE_NO_RATIONALE
-        elif fewshots:
-            self._core = prompts.PLAN_UPFRONT_CORE_WITH_FEWSHOTS
-        elif policies:
-            self._core = prompts.PLAN_UPFRONT_CORE_WITH_POLICIES
         else:
             self._core = prompts.PLAN_UPFRONT_CORE
         self._chat_extra_body: Optional[Dict[str, Any]] = (

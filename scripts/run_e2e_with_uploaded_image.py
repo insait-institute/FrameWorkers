@@ -105,19 +105,6 @@ def main() -> int:
     ap.add_argument("--ref-image", default=str(_DEFAULT_REF_IMAGE))
     ap.add_argument("--user-goal", default=_DEFAULT_USER_GOAL)
     ap.add_argument(
-        "--with-scaffolds",
-        action="store_true",
-        help=(
-            "Opt-in: enable production scaffold (fewshots=True, "
-            "policies=True, FW_TOPOLOGY=1) on the Director planner. "
-            "Default is core prompt only (matches Qwen3-8B templated "
-            "LoRA training distribution and the cloud baselines in "
-            "Runtime/eval_routing/*_core*.json). Use when validating "
-            "sub-agent / framework end-to-end and router accuracy "
-            "matters for the chain to be runnable."
-        ),
-    )
-    ap.add_argument(
         "--no-ref-image",
         action="store_true",
         help=(
@@ -192,7 +179,6 @@ def main() -> int:
             "with_scaffolds": args.with_scaffolds,
             "FW_USE_REAL_MEDIA_GEN": os.getenv("FW_USE_REAL_MEDIA_GEN"),
             "FW_WORKSPACE_ROOT": os.getenv("FW_WORKSPACE_ROOT"),
-            "FW_TOPOLOGY": os.getenv("FW_TOPOLOGY"),
             # The backends actually exercised by the run. Without these the
             # output dir cannot be reproduced — a run is only meaningful if
             # you know which router / image / video model produced it. (The
@@ -248,26 +234,12 @@ def main() -> int:
     print(f"[e2e] STEP 2 done → chat message id={msg.get('id')} (auto-persisted creative_brief)")
 
     # ── 4. Director plan pipeline ──────────────────────────────────
-    # Default = core prompt only (matches Qwen3-8B templated LoRA's
-    # training distribution + cloud baselines in Runtime/eval_routing/
-    # *_core*.json). --with-scaffolds opts in to production scaffolds
-    # (fewshots + policies + topology) when accurate routing matters
-    # for the chain to be runnable end-to-end (sub-agent functional
-    # validation, not routing benchmark).
-    if args.with_scaffolds:
-        os.environ["FW_TOPOLOGY"] = "1"
-        planner = LlmSubAgentPlanner(fewshots=True, policies=True)
-        print(f"[e2e] STEP 3: launching director run_plan_pipeline...")
-        print(f"[e2e] planner config: PRODUCTION SCAFFOLDS "
-              f"(fewshots=True, policies=True, FW_TOPOLOGY=1) "
-              f"— opt-in via --with-scaffolds")
-    else:
-        os.environ["FW_TOPOLOGY"] = "0"
-        planner = LlmSubAgentPlanner(fewshots=False, policies=False)
-        print(f"[e2e] STEP 3: launching director run_plan_pipeline...")
-        print(f"[e2e] planner config: core prompt only "
-              f"(fewshots=False, policies=False, FW_TOPOLOGY=0) "
-              f"— default per memory rule; pass --with-scaffolds to opt in")
+    # The planner always runs the bare CORE prompt — the scaffold layers and
+    # their toggles were removed from this codebase (see director_agent/
+    # prompts.py). This also matches the Qwen3-8B routing LoRA's training
+    # distribution exactly.
+    planner = LlmSubAgentPlanner()
+    print(f"[e2e] STEP 3: launching director run_plan_pipeline...")
     t0 = time.time()
     run_plan_pipeline(client, planner, agents=agents, user_goal=args.user_goal)
     elapsed = time.time() - t0
@@ -282,24 +254,29 @@ def main() -> int:
 
     plan_summary: list[dict[str, Any]] = []
     for li, layer in enumerate(layers):
-        for entry_stub in layer.get("steps", []):
-            # /api/plan-stack returns thin PlanStepEntry rows (step_id +
-            # created_at only) — hydrate each one via GET /api/steps/<id>
-            # to get agent_id / status / intent.
-            sid = entry_stub.get("step_id")
-            try:
-                step = client.get_step(sid) if sid else entry_stub
-            except BackendAPIError:
-                step = entry_stub
-            desc = step.get("description") or {}
+        for entry in layer.get("steps", []):
+            # /api/plan-stack now joins each slot's step in (agent_id / status /
+            # intent), so no per-step GET is needed. Older backends returned the
+            # bare pointer — fall back to fetching the step in that case.
+            sid = entry.get("step_id")
+            agent_id = entry.get("agent_id")
+            status = entry.get("status")
+            intent = entry.get("intent")
+            if agent_id is None and sid:
+                try:
+                    step = client.get_step(sid)
+                    desc = step.get("description") or {}
+                    agent_id = desc.get("agent_id") if isinstance(desc, dict) else None
+                    intent = desc.get("intent") if isinstance(desc, dict) else None
+                    status = step.get("status")
+                except BackendAPIError:
+                    pass
             plan_summary.append({
                 "layer": li,
-                "step_id": step.get("step_id") or entry_stub.get("step_id"),
-                "agent_id": desc.get("agent_id") if isinstance(desc, dict) else None,
-                "status": step.get("status"),
-                "intent": (
-                    desc.get("intent") if isinstance(desc, dict) else None
-                ),
+                "step_id": sid,
+                "agent_id": agent_id,
+                "status": status,
+                "intent": intent,
             })
     (out_dir / "03_plan_summary.json").write_text(
         json.dumps(plan_summary, indent=2, ensure_ascii=False),

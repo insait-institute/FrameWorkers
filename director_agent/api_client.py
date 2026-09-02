@@ -59,7 +59,18 @@ class BackendAPIClient:
                     f"Non-JSON response from backend: {method} {endpoint}"
                 ) from exc
         except requests.exceptions.RequestException as e:
-            logger.error("API request failed: %s %s - %s", method, url, e)
+            # Include the response body: a bare "404 Client Error" hides the
+            # actual reason (e.g. the assistant's {"error": "[upstream_input_
+            # rejected] ... missing=[story]"}), which cost a real debugging
+            # session to recover by replaying the request.
+            body = ""
+            resp = getattr(e, "response", None)
+            if resp is not None:
+                try:
+                    body = f" body={resp.text[:300]}"
+                except Exception:
+                    pass
+            logger.error("API request failed: %s %s - %s%s", method, url, e, body)
             raise
 
     # ------------------------------------------------------------------
@@ -218,6 +229,12 @@ class BackendAPIClient:
         )
 
     def advance_execution_pointer(self) -> Dict[str, Any]:
+        """POST /api/execution-pointer/advance — ``{advanced, at_end, pointer}``.
+
+        ``advanced=False`` means the pointer was already on the last step, i.e.
+        the plan is finished. That is a 200, not an error: callers must read the
+        flag instead of relying on an exception.
+        """
         return self._request("POST", "/api/execution-pointer/advance")
 
     def modify_plan_stack(self, operations: List[Dict[str, Any]]) -> Dict[str, Any]:

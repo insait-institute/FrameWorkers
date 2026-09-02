@@ -66,7 +66,7 @@ from typing import Any, Dict, List, Optional
 
 import requests
 import segno
-from flask import Flask, abort, jsonify, request, send_file, send_from_directory
+from flask import Flask, abort, jsonify, redirect, request, send_file, send_from_directory
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEMO_DIR = Path(__file__).resolve().parent
@@ -209,6 +209,12 @@ class Slot:
         env["BACKEND_BASE_URL"] = self.base_url
         env["FW_WORKSPACE_ROOT"] = str(self.workspace)
         env.setdefault("LOG_LEVEL", "INFO")
+        # Routing always runs the bare CORE prompt (the prompt-scaffold
+        # machinery was removed from this codebase). Routing accuracy at the
+        # booth comes from pointing DIRECTOR_ROUTING_MODEL at the Qwen routing
+        # LoRA, which was trained on exactly this prompt. Known cost while a
+        # rehearsal still routes with Gemini: the terminal CompositorAgent is
+        # dropped on ~2/5 plain briefs.
         env["PYTHONUNBUFFERED"] = "1"
         return env
 
@@ -239,7 +245,11 @@ class Slot:
             stderr=subprocess.STDOUT,
             start_new_session=True,
         )
-        print(f"[slot{self.index}] up on {self.base_url}", flush=True)
+        print(
+            f"[slot{self.index}] up on {self.base_url} "
+            f"(backend pid={self.backend.pid}, director pid={self.director.pid})",
+            flush=True,
+        )
 
     def _await_backend(self) -> None:
         """Wait for OUR child to answer — not merely for *something* to answer.
@@ -344,15 +354,35 @@ class Pool:
         self.order_lock = threading.Lock()
 
     def boot(self) -> None:
-        """Boot every slot, or none: a half-booted pool is worse than no booth."""
-        for s in self.slots:
+        """Boot every slot, or none: a half-booted pool is worse than no booth.
+
+        Booted in parallel because each slot waits ~8s for its backend to
+        answer; serially that is 8s x N, which at 50 slots is seven minutes of
+        staring at nothing. The starts are independent (own port, own
+        workspace), so there is nothing to serialise.
+        """
+        errors: List[str] = []
+        err_lock = threading.Lock()
+
+        def boot_one(slot: Slot) -> None:
             try:
-                s.start()
-            except Exception as exc:
-                print(f"[dispatcher] FATAL: slot{s.index} failed to boot: {exc}", flush=True)
-                for other in self.slots:
-                    other.stop()
-                raise
+                slot.start()
+            except Exception as exc:  # noqa: BLE001 — collected, raised below
+                with err_lock:
+                    errors.append(f"slot{slot.index}: {exc}")
+
+        threads = [threading.Thread(target=boot_one, args=(s,)) for s in self.slots]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        if errors:
+            for line in errors:
+                print(f"[dispatcher] FATAL: {line}", flush=True)
+            for s in self.slots:
+                s.stop()
+            raise RuntimeError(f"{len(errors)}/{len(self.slots)} slots failed to boot")
 
     def enqueue(self, run_id: str) -> int:
         with self.order_lock:
@@ -467,6 +497,23 @@ def _harvest(slot: Slot, run_id: str) -> Dict[str, Any]:
 def _run_one(slot: Slot, run_id: str) -> None:
     status = read_status(run_id) or {}
     goal = status.get("goal", "")
+
+    # Never submit onto a slot that isn't provably a FRESH generation: its own
+    # child alive AND an empty plan stack. A stale backend (previous run's
+    # stack, or a stranger process adopted across a restart) makes the
+    # InputResolver recall someone else's artifacts — or nothing at all.
+    def _slot_is_fresh() -> bool:
+        alive = slot.backend is not None and slot.backend.poll() is None
+        return alive and slot.steps() == []
+
+    if not _slot_is_fresh():
+        print(f"[slot{slot.index}] not fresh before run {run_id} — recycling first", flush=True)
+        slot.recycle()
+        if not _slot_is_fresh():
+            write_status(run_id, state="failed", error=f"slot{slot.index} unusable after recycle")
+            _write_result_page(run_id)
+            return
+
     started = time.time()
     write_status(run_id, state="running", slot=slot.index, started_at=started, queue_position=None)
     POOL._drop_from_queue(run_id)
@@ -637,21 +684,74 @@ def submit() -> Any:
     if request.is_json:
         return jsonify({"run_id": run_id, "url": f"{PUBLIC_BASE}/r/{run_id}"})
 
+    return redirect(f"/booth/{run_id}", code=303)
+
+
+@app.get("/booth/<run_id>")
+def booth(run_id: str) -> Any:
+    """The booth screen for one visitor's run.
+
+    Deliberately sticky: it keeps showing this run — queued, then step by
+    step, then the finished film — and never returns to the form on its own.
+    An unattended booth is then showing the last film made, which is the best
+    possible attractor. "Next visitor" is the only way back to a blank form,
+    so nobody's result is wiped off the screen while they are still reading it.
+
+    Note this frees the SCREEN, not a slot: a slot is released the moment its
+    run finishes, whether or not anyone presses anything.
+    """
+    st = read_status(run_id)
+    if st is None:
+        abort(404)
+    state = st.get("state", "queued")
+    if state == "queued":
+        st["queue_position"] = POOL.queue_position(run_id) or st.get("queue_position")
+
     url = f"{PUBLIC_BASE}/r/{run_id}"
+    total = st.get("steps_total") or 0
+    done = st.get("steps_done") or 0
+    pct = int(100 * done / total) if total else 0
+
+    if state == "queued":
+        pos = st.get("queue_position")
+        head = f"""<h1>Queued</h1>
+        <p class="sub">Position {pos if pos else "—"} — it will start on its own.</p>"""
+    elif state == "running":
+        head = f"""<h1>Making it now</h1>
+        <p class="sub">Step {done} of {total} · <span class="agent">{st.get("current_agent") or "starting"}</span>
+        · {int(st.get("elapsed") or 0)}s</p>
+        <div class="bar"><i style="width:{pct}%"></i></div>"""
+    elif state == "done":
+        video = st.get("video")
+        player = (
+            f'<video controls playsinline preload="metadata" src="/r/{run_id}/{video}"></video>'
+            if video
+            else ""
+        )
+        head = f"""<h1>Finished</h1>
+        <p class="sub">{total} steps · {int(st.get("elapsed") or 0)}s</p>{player}"""
+    else:
+        head = f"""<h1>This one didn't finish</h1>
+        <p class="sub">{st.get("error") or st.get("terminal_message") or "unknown error"}</p>"""
+
     body = f"""
+<div class="card">{head}{_plan_html(st)}</div>
 <div class="card qr">
-  <h1>Your film is queued</h1>
-  <p class="sub">Scan this to follow along — or just come back to this link later.</p>
+  <p class="sub" style="margin-bottom:10px">Take this with you — the film keeps going without you.</p>
   <p><img src="/r/{run_id}/qr.png" alt="QR"></p>
   <p class="mono">{url}</p>
-  <p class="hint">Run <b>{run_id}</b> · position {position} in queue</p>
+  <p class="hint">Run <b>{run_id}</b></p>
 </div>
 <div class="card">
-  <p class="sub" style="margin-bottom:6px">Your idea</p>
-  <div class="goal">{goal}</div>
+  <p class="sub" style="margin-bottom:6px">The idea</p>
+  <div class="goal">{st.get("goal", "")}</div>
 </div>
-<p><a href="/">← submit another</a></p>"""
-    return _page("Queued · FrameWorkers", body)
+<p style="text-align:center;margin-top:22px">
+  <a href="/"><button type="button">Next visitor →</button></a>
+</p>"""
+    # Poll while there is something to watch; a finished screen stays put.
+    refresh = 5 if state in ("queued", "running") else None
+    return _page(f"FrameWorkers · {run_id}", body, refresh=refresh)
 
 
 @app.get("/r/<run_id>/qr.png")
@@ -770,6 +870,279 @@ def run_page(run_id: str) -> Any:
     return _render_run(st)
 
 
+# ---------------------------------------------------------------------------
+# /api proxy — puts the existing Vue board on the projector unchanged
+# ---------------------------------------------------------------------------
+#
+# The Vue interface polls a fixed set of /api/* endpoints and assumes ONE
+# global plan stack. The pool has 50 of them, so the board cannot know which
+# to show. Rather than teach the frontend about slots, the dispatcher answers
+# /api/* itself and forwards to the FEATURED slot — the run that started most
+# recently and is still going (falling back to the last one to finish). On a
+# big screen that is exactly what an audience wants: whatever is happening
+# now, in full detail.
+#
+# One special case: POST /api/messages/create. Typed into the board's chat box
+# it would start a run with no run_id and no QR — a dead end for the visitor.
+# It is turned into a real dispatcher submission instead, so a film started
+# from the projector is still walk-away-able.
+
+_PROXY_METHODS = ("GET", "POST", "PUT", "DELETE", "PATCH")
+_pinned_slot: Optional[int] = None
+
+
+def featured_slot() -> Optional[Slot]:
+    if _pinned_slot is not None:
+        for s in POOL.slots:
+            if s.index == _pinned_slot:
+                return s
+    active = [s for s in POOL.slots if s.busy and s.run_id]
+    if active:
+        def started(slot: Slot) -> float:
+            st = read_status(slot.run_id or "") or {}
+            return float(st.get("started_at") or 0)
+
+        return max(active, key=started)
+    # Nothing running: keep showing the most recent finished run's slot so the
+    # screen never goes blank between visitors.
+    finished = [
+        (float((read_status(p.name) or {}).get("started_at") or 0), p.name)
+        for p in RUNS_DIR.glob("*")
+        if p.is_dir()
+    ]
+    if finished:
+        _, newest = max(finished)
+        st = read_status(newest) or {}
+        idx = st.get("slot")
+        for s in POOL.slots:
+            if s.index == idx:
+                return s
+    return POOL.slots[0] if POOL.slots else None
+
+
+@app.route("/api/<path:sub>", methods=_PROXY_METHODS)
+def api_proxy(sub: str) -> Any:
+    if sub == "messages/create" and request.method == "POST":
+        payload = request.get_json(silent=True) or {}
+        goal = str(payload.get("content") or "").strip()
+        if not goal:
+            abort(400, "content is required")
+        run_id = uuid.uuid4().hex[:8]
+        write_status(run_id, goal=goal, state="queued", created_at=time.time())
+        write_status(run_id, queue_position=POOL.enqueue(run_id))
+        # Shape the reply like the backend's so the board's optimistic UI is happy.
+        return (
+            jsonify(
+                {
+                    "id": f"msg_{run_id}",
+                    "content": goal,
+                    "sender_type": "user",
+                    "run_id": run_id,
+                    "qr_url": f"{PUBLIC_BASE}/r/{run_id}",
+                }
+            ),
+            201,
+        )
+
+    slot = featured_slot()
+    if slot is None:
+        abort(503, "no slot available")
+    url = f"{slot.base_url}/api/{sub}"
+    try:
+        upstream = requests.request(
+            request.method,
+            url,
+            params=request.args,
+            json=(request.get_json(silent=True) if request.data else None),
+            timeout=120,
+        )
+    except Exception as exc:  # noqa: BLE001
+        abort(502, f"slot{slot.index} unreachable: {exc}")
+    return (
+        upstream.content,
+        upstream.status_code,
+        {"Content-Type": upstream.headers.get("Content-Type", "application/json")},
+    )
+
+
+@app.get("/featured")
+def featured_info() -> Any:
+    """Which slot the projector is watching, and how to pin it."""
+    slot = featured_slot()
+    return jsonify(
+        {
+            "slot": slot.index if slot else None,
+            "port": slot.port if slot else None,
+            "run_id": slot.run_id if slot else None,
+            "pinned": _pinned_slot,
+        }
+    )
+
+
+@app.post("/featured/<int:index>")
+def featured_pin(index: int) -> Any:
+    """Pin the board to one slot (``-1`` returns to automatic)."""
+    global _pinned_slot
+    _pinned_slot = None if index < 0 else index
+    return jsonify({"pinned": _pinned_slot})
+
+
+# ---------------------------------------------------------------------------
+# /wall — the projector view
+# ---------------------------------------------------------------------------
+#
+# The Vue board renders ONE run in full detail, which is the wrong shape for a
+# projector when the pool is running seven at once: the single most convincing
+# thing an audience can see is many pipelines advancing side by side. So this
+# is a separate, deliberately sparse page — one column per live run, big type,
+# no interaction — and it polls JSON rather than meta-refreshing so the screen
+# never flashes.
+
+
+def _all_runs() -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    for d in RUNS_DIR.glob("*"):
+        if not d.is_dir():
+            continue
+        st = read_status(d.name)
+        if st:
+            out.append(st)
+    return out
+
+
+@app.get("/wall.json")
+def wall_json() -> Any:
+    runs = _all_runs()
+    live = [r for r in runs if r.get("state") in ("running", "queued")]
+    live.sort(key=lambda r: (r.get("state") != "running", r.get("started_at") or r.get("created_at") or 0))
+    done = [r for r in runs if r.get("state") == "done"]
+    done.sort(key=lambda r: r.get("updated_at") or 0, reverse=True)
+
+    def trim(r: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "run_id": r.get("run_id"),
+            "goal": r.get("goal"),
+            "state": r.get("state"),
+            "steps_done": r.get("steps_done") or 0,
+            "steps_total": r.get("steps_total") or 0,
+            "current_agent": r.get("current_agent"),
+            "elapsed": r.get("elapsed"),
+            "queue_position": r.get("queue_position"),
+            "plan": r.get("plan") or [],
+            "video": r.get("video"),
+        }
+
+    return jsonify(
+        {
+            "live": [trim(r) for r in live],
+            "recent": [trim(r) for r in done[:8]],
+            "totals": {
+                "made": len(done),
+                "running": sum(1 for r in live if r.get("state") == "running"),
+                "queued": sum(1 for r in live if r.get("state") == "queued"),
+                "slots": len(POOL.slots),
+            },
+        }
+    )
+
+
+_WALL_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameWorkers · live</title>
+<style>
+:root{--bg:#0b0d12;--card:#14171f;--line:#232733;--ink:#eef1f6;--muted:#8b93a5;
+  --accent:#6d8bff;--ok:#43c17a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;
+  overflow:hidden;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:baseline;gap:26px;padding:22px 30px 16px}
+h1{font-size:26px;margin:0;letter-spacing:-.01em}
+h1 b{color:var(--accent)}
+.tot{display:flex;gap:26px;margin-left:auto;font-size:15px;color:var(--muted)}
+.tot span b{color:var(--ink);font-size:20px;margin-right:6px}
+main{flex:1;overflow:hidden;padding:0 30px 24px;
+  display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+  align-content:start}
+.run{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 17px;
+  display:flex;flex-direction:column;gap:11px;min-height:0}
+.goal{font-size:14.5px;line-height:1.45;max-height:4.4em;overflow:hidden}
+.meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.id{font-family:ui-monospace,Menlo,monospace}
+.bar{height:5px;background:#1e2230;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .5s}
+.steps{display:flex;flex-direction:column;gap:5px;font-size:12.5px}
+.st{display:flex;gap:8px;align-items:center;color:var(--muted)}
+.st .d{width:7px;height:7px;border-radius:99px;background:#2c3346;flex:0 0 7px}
+.st.done{color:#c9d0de}.st.done .d{background:var(--ok)}
+.st.run{color:var(--ink)}.st.run .d{background:var(--accent);
+  box-shadow:0 0 0 4px rgba(109,139,255,.18)}
+.ag{font-family:ui-monospace,Menlo,monospace}
+.q{font-size:13px;color:var(--muted)}
+footer{padding:0 30px 22px;color:var(--muted);font-size:13px;display:flex;gap:12px;flex-wrap:wrap}
+footer .chip{background:var(--card);border:1px solid var(--line);border-radius:99px;
+  padding:5px 12px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.empty{color:var(--muted);font-size:16px;padding:30px}
+</style></head><body>
+<header>
+  <h1>Frame<b>Workers</b> · making films, live</h1>
+  <div class="tot">
+    <span><b id="t-run">0</b>running</span>
+    <span><b id="t-q">0</b>queued</span>
+    <span><b id="t-made">0</b>made</span>
+    <span><b id="t-slots">0</b>slots</span>
+  </div>
+</header>
+<main id="wall"></main>
+<footer id="recent"></footer>
+<script>
+const esc = t => String(t == null ? "" : t).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function stepRow(s){
+  const st = String(s.status || "PENDING").toUpperCase();
+  const cls = st === "COMPLETED" ? "done" : (st === "IN_PROGRESS" ? "run" : "");
+  return `<div class="st ${cls}"><span class="d"></span><span class="ag">${esc(s.agent_id||"?")}</span></div>`;
+}
+function card(r){
+  if (r.state === "queued") {
+    return `<div class="run"><div class="goal">${esc(r.goal)}</div>
+      <div class="q">waiting for a slot${r.queue_position ? " · #" + r.queue_position : ""}</div>
+      <div class="meta"><span class="id">${esc(r.run_id)}</span></div></div>`;
+  }
+  const pct = r.steps_total ? Math.round(100 * r.steps_done / r.steps_total) : 0;
+  return `<div class="run">
+    <div class="goal">${esc(r.goal)}</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="steps">${(r.plan||[]).map(stepRow).join("")}</div>
+    <div class="meta"><span class="id">${esc(r.run_id)}</span>
+      <span>${r.steps_done}/${r.steps_total}</span>
+      <span>${Math.round(r.elapsed||0)}s</span></div>
+  </div>`;
+}
+const $ = id => document.getElementById(id);
+async function tick(){
+  try{
+    const d = await (await fetch("/wall.json", {cache:"no-store"})).json();
+    $("t-run").textContent = d.totals.running; $("t-q").textContent = d.totals.queued;
+    $("t-made").textContent = d.totals.made;   $("t-slots").textContent = d.totals.slots;
+    const wall = $("wall"), recent = $("recent");
+    wall.innerHTML = d.live.length
+      ? d.live.map(card).join("")
+      : `<div class="empty">Nothing running — type an idea on the tablet and it appears here.</div>`;
+    recent.innerHTML = d.recent.length
+      ? "<span>just finished:</span>" + d.recent.map(r =>
+          `<span class="chip">${esc(r.run_id)} · ${r.steps_total} steps · ${Math.round(r.elapsed||0)}s</span>`).join("")
+      : "";
+  }catch(e){ /* projector keeps the last frame rather than blanking */ }
+}
+tick(); setInterval(tick, 2000);
+</script></body></html>"""
+
+
+@app.get("/wall")
+def wall() -> str:
+    return _WALL_HTML
+
+
 @app.get("/admin")
 def admin() -> Any:
     rows = []
@@ -809,7 +1182,64 @@ def _install_signal_handlers() -> None:
     signal.signal(signal.SIGTERM, handler)
 
 
+def _recover_interrupted_runs() -> None:
+    """Re-queue runs that were mid-flight when the dispatcher last stopped.
+
+    A run's status.json is the visitor's contract: they walked away holding a
+    link that promises a film. When the dispatcher goes down, its slots die
+    with it, but those files still say "running" — so the wall shows ghosts
+    that never advance and the promised links never resolve. Their goal text is
+    all a rerun needs, so they go back in the queue. Once: a dispatcher that
+    crash-loops must not resurrect the same work forever.
+    """
+    revived, abandoned = 0, 0
+    for d in sorted(RUNS_DIR.glob("*")):
+        if not d.is_dir():
+            continue
+        st = read_status(d.name)
+        if not st or st.get("state") not in ("running", "queued"):
+            continue
+        if int(st.get("restarts") or 0) >= 1:
+            write_status(
+                d.name,
+                state="failed",
+                error="interrupted by a dispatcher restart, and already retried once",
+            )
+            _write_result_page(d.name)
+            abandoned += 1
+            continue
+        write_status(
+            d.name,
+            state="queued",
+            restarts=int(st.get("restarts") or 0) + 1,
+            slot=None,
+            current_agent=None,
+        )
+        write_status(d.name, queue_position=POOL.enqueue(d.name))
+        revived += 1
+    if revived or abandoned:
+        print(
+            f"[dispatcher] recovered {revived} interrupted run(s), "
+            f"abandoned {abandoned}",
+            flush=True,
+        )
+
+
 def main() -> None:
+    # Single-instance guard, checked BEFORE any slot boots. Flask would fail
+    # on the busy port anyway — but only AFTER 50 slot pairs are up, leaving
+    # two dispatchers sharing runs/ and the slot logs. Overlapping instances
+    # are exactly how the "Narrative completed but its artifact was gone 8s
+    # later" incident happened during rapid restarts.
+    if not _port_free(DISPATCHER_PORT):
+        print(
+            f"[dispatcher] FATAL: port {DISPATCHER_PORT} is taken — another "
+            f"dispatcher is likely running. Refusing to start a second booth "
+            f"over the same runs/ directory.",
+            flush=True,
+        )
+        sys.exit(1)
+
     _install_signal_handlers()
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     SLOT_WS_DIR.mkdir(parents=True, exist_ok=True)
@@ -820,6 +1250,7 @@ def main() -> None:
     )
     POOL.boot()
     threading.Thread(target=worker_loop, daemon=True).start()
+    _recover_interrupted_runs()
     try:
         app.run(host="0.0.0.0", port=DISPATCHER_PORT, threaded=True, use_reloader=False)
     finally:

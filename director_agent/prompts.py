@@ -58,24 +58,10 @@ MERGE_LATEST_USER_HEADER = (
 # Upfront planner — prompt pieces
 # ---------------------------------------------------------------------------
 #
-# Three independent blocks, composed into named constants below:
-#
-#   _PLAN_UPFRONT_MINIMAL   : task + JSON schema + 6 framework-invariant
-#                             structural rules. BASIC INFO — the planner needs
-#                             these no matter what.
-#   _PLAN_UPFRONT_POLICIES  : 5 semantic routing rules (CHAIN SELECTION /
-#                             CREATIVE FLOW AUDIO / SUBTITLE /
-#                             HIGHLIGHT TERMINAL / VIDEO_ANALYSIS).
-#                             SCAFFOLD — explicit routing-decision hints.
-#   _PLAN_UPFRONT_FEWSHOTS  : 10 worked-pattern examples. SCAFFOLD —
-#                             imitation hints.
-#
-# Three canonical compositions (PLAN_UPFRONT_CORE{,_WITH_POLICIES,
-# _WITH_FEWSHOTS}) give the combinations we actually use at runtime / eval /
-# training. Each scaffold is independently toggleable, but FEWSHOTS without
-# POLICIES is not exposed — the worked patterns implicitly embody the
-# policies, so dropping POLICIES while keeping FEWSHOTS produces inconsistent
-# guidance.
+#   _PLAN_UPFRONT_MINIMAL : task + JSON schema + framework-invariant
+#                           structural rules. BASIC INFO — the planner needs
+#                           these no matter what. This is the ONLY routing
+#                           prompt; see the note above PLAN_UPFRONT_CORE.
 
 _PLAN_UPFRONT_MINIMAL = (
     "You are the Director. For ONE user goal, produce the **complete ordered pipeline** of "
@@ -110,156 +96,15 @@ _PLAN_UPFRONT_MINIMAL = (
 )
 
 
-_PLAN_UPFRONT_POLICIES = (
-    "**Routing policies (explicit triggers — include each agent only when the user_goal warrants):**\n"
-    "\n"
-    "0. CHAIN SELECTION (mutually-exclusive deliverable classes). Match the user_goal to "
-    "EXACTLY ONE of:\n"
-    "  (a) CINEMATIC / CREATIVE FILM — Story → Screenplay → KeyFrame → Video → Compositor. "
-    "Use for mini-drama / short drama / manhua / animated drama / trailer / "
-    "vertical short / film — any deliverable that is a multi-shot film with distinct "
-    "scenes and camera-driven storytelling.\n"
-    "  (b) EXISTING-VIDEO EDIT — IntakeVideoAgent → (analysis / extend / style / "
-    "highlight / transcribe+subtitle) → (Compositor). Use for transforming / extending / "
-    "analyzing / extracting-from a user-uploaded video.\n"
-    "  (c) ILLUSTRATED STORYTELLING — NarrationAgent → IllustrationAgent → NarratorAgent "
-    "→ CompositorAgent. Use when the deliverable is a SLIDESHOW of still illustrations "
-    "timed to a narrator voiceover (audiobook-with-pictures / storytime video / "
-    "narrated picture-book). Triggers: 'read this story as an illustrated audiobook', "
-    "'make an illustrated story-time video', 'narrated picture book', 'children's "
-    "story-time video'. NOT triggered by generic 'make a film / drama' requests — those "
-    "go to (a).\n"
-    "  Optional extensions of chain (c) — appended ONLY when the user explicitly asks "
-    "(audio overlays follow §1 AUDIO OVERLAY POLICY uniformly and are not restated here):\n"
-    "    * Bilingual / foreign subtitles on the narrator audio → insert TranslationAgent "
-    "between NarratorAgent and CompositorAgent (NarratorAgent already emits the source-"
-    "language SRT; TranslationAgent produces the second language).\n"
-    "    * User-uploaded character / setting reference image → prepend IntakeImageAgent + "
-    "BriefEnricherAgent before NarrationAgent (BriefEnricherAgent's enriched brief feeds "
-    "NarrationAgent's image_prompt generation).\n"
-    "  StoryAgent (chain a) and NarrationAgent (chain c) are MUTUALLY EXCLUSIVE — never "
-    "include both in one plan; they serve different deliverable classes. IllustrationAgent "
-    "and NarratorAgent ONLY appear in chain (c), never mixed with Screenplay/KeyFrame/"
-    "Video. (AudioMixAgent / MusicAgent / AmbienceAgent / TranslationAgent / "
-    "BriefEnricherAgent / IntakeImageAgent may appear in EITHER chain (a) or chain (c) "
-    "as appropriate — they are cross-chain utilities.)\n"
-    "\n"
-    "1. AUDIO OVERLAY POLICY (applies uniformly to ALL flows — cinematic chain (a), illustrated-"
-    "storytelling chain (c), existing-video chain (b)): MusicAgent and AmbienceAgent are opt-in "
-    "overlays. No chain adds them by default — silence is the default. Include based on what kind "
-    "of audio layer the user explicitly mentions:\n"
-    "  * user mentions music / BGM / score (e.g. 'add some music', 'with BGM', 'orchestral theme', "
-    "'piano score under the narrator') → run MusicAgent + AudioMixAgent.\n"
-    "  * user mentions ambient / atmospheric / environmental sound (e.g. 'add some ambient sounds', "
-    "'layer in rain + café murmur', 'jungle ambience under the narration') → run AmbienceAgent + "
-    "AudioMixAgent.\n"
-    "  * user mentions both categories (musical score AND ambient layer as distinct requests) → run "
-    "MusicAgent + AmbienceAgent + AudioMixAgent.\n"
-    "  * user mentions neither → no MusicAgent, no AmbienceAgent, no AudioMixAgent.\n"
-    "\n"
-    "2. SUBTITLE INCLUSION: Include TranscriptionAgent iff the user_goal semantically asks for a "
-    "subtitle / caption track on the deliverable — in any language, single or bilingual/multilingual. "
-    "The task being a drama / mini-drama / animated drama alone is NOT a subtitle request — many "
-    "dramas ship without subtitles. TranscriptionAgent's STT output is the canonical subtitle source "
-    "for every non-storytelling flow (on creative flows it reads the baked-in voice track from "
-    "the assembled video so the subtitles match what's actually heard); CompositorAgent's materializer "
-    "renders its timestamped segments directly to SRT — there is no separate subtitle agent. For "
-    "bilingual / foreign-language subtitles, append TranslationAgent between TranscriptionAgent and "
-    "CompositorAgent.\n"
-    "\n"
-    "3. HIGHLIGHT TERMINAL: HighlightAgent's reel IS the deliverable by default. Do NOT auto-append "
-    "CompositorAgent / MusicAgent / TranscriptionAgent after HighlightAgent unless the user_goal "
-    "semantically asks for each additional treatment:\n"
-    "  * user asks for a subtitle / caption track on the highlight reel → append TranscriptionAgent "
-    "→ CompositorAgent.\n"
-    "  * user asks for a musical score on the highlight reel → append MusicAgent → AudioMixAgent "
-    "→ CompositorAgent.\n"
-    "  * user asks for a composed final deliverable (e.g. a finished promo / trailer / composite) "
-    "with no other audio/subtitle treatment → append CompositorAgent.\n"
-    "  * pure extraction request with no further treatment → terminate at HighlightAgent (the reel "
-    "IS the deliverable).\n"
-    "\n"
-    "4. VIDEO_ANALYSIS INCLUSION: Include VideoAnalysisAgent iff:\n"
-    "  * user_goal semantically requests analysis of the existing video's content (narrative beats, "
-    "pacing, emotional arc, tropes, character arcs, climax detection, etc.), OR\n"
-    "  * the plan contains HighlightAgent (analysis seeds scene-level selection for highlight "
-    "extraction), OR\n"
-    "  * the plan continues into a StoryAgent chain that uses the existing video as creative reference "
-    "(write a sequel / prequel / same-genre new story based on understanding the source).\n"
-    "  Do NOT include it for pure edit tasks that transform the video without needing its content "
-    "structure — style transfer only, video extend only, add-music-only, add-ambience-only, or any "
-    "combinations thereof.\n"
-)
-
-
-_PLAN_UPFRONT_FEWSHOTS = (
-    "**Correct plan patterns for representative tasks** (imitate these shapes; adapt to each specific user_goal):\n"
-    "\n"
-    "1. Pure creation, no audio, no subtitle — 'Make a CEO romance mini-drama about a struggling waitress...' / "
-    "'Make a cultivation-fantasy animated drama about a washed-up young man...' (goal does not "
-    "mention music / ambience / subtitles):\n"
-    "   StoryAgent → ScreenplayAgent → KeyFrameAgent → VideoAgent → CompositorAgent\n"
-    "\n"
-    "2. Existing-video + subtitle only — 'Add English subtitles to this interview-style mini-drama':\n"
-    "   IntakeVideoAgent → TranscriptionAgent → CompositorAgent\n"
-    "\n"
-    "3. Highlight reel as final deliverable (no Compositor, no Music) — 'Cut the most thrilling twist moments "
-    "from this mini-drama episode into promotional material':\n"
-    "   IntakeVideoAgent → VideoAnalysisAgent → HighlightAgent\n"
-    "\n"
-    "4. Creative + bilingual subtitle, no audio — 'Make an English-Chinese bilingual costume-drama animated drama "
-    "about a nine-generation tea-ceremony lineage...' (goal does not mention music / ambience):\n"
-    "   StoryAgent → ScreenplayAgent → KeyFrameAgent → VideoAgent → TranscriptionAgent → TranslationAgent → CompositorAgent\n"
-    "\n"
-    "5. Existing-video combo (extend + style + subtitle) — 'Extend this mini-drama episode, then "
-    "style-transfer it into an animated-drama look, and add English subtitles':\n"
-    "   IntakeVideoAgent → VideoExtendAgent → StyleTransferAgent → TranscriptionAgent → CompositorAgent\n"
-    "\n"
-    "6. Existing-video + music only (no subtitle, no VideoAnalysis) — 'Add a sad piano background score "
-    "to this mini-drama clip':\n"
-    "   IntakeVideoAgent → MusicAgent → AudioMixAgent → CompositorAgent\n"
-    "\n"
-    "7. Existing-video + highlight + subtitle + music (complex combo) — 'Cut the face-slapping iconic "
-    "scenes from this urban rebirth mini-drama, add rousing music and English subtitles':\n"
-    "   IntakeVideoAgent → VideoAnalysisAgent → HighlightAgent → TranscriptionAgent → MusicAgent → AudioMixAgent → CompositorAgent\n"
-    "\n"
-    "8. Illustrated storytelling (pure) — 'Read this short story as an illustrated audiobook video' / "
-    "'Make a narrated picture-book video of this bedtime tale' / 'Turn this fable into a "
-    "storytime slideshow with pictures and narration':\n"
-    "   NarrationAgent → IllustrationAgent → NarratorAgent → CompositorAgent\n"
-    "   (NarrationAgent writes the narrator script + per-segment image prompts; Illustration "
-    "generates one image per segment; Narrator TTS's the lines + emits the timed SRT + per-"
-    "segment timing; Compositor concats the image sequence into a slideshow, muxes the "
-    "narrator audio, and burns the subtitles. StoryAgent / ScreenplayAgent / KeyFrameAgent / "
-    "VideoAgent are NEVER in this chain.)\n"
-    "\n"
-    "9. Illustrated storytelling + bilingual subtitle — 'Make an English-Chinese bilingual "
-    "illustrated audiobook: narrate the English story, burn both English and Chinese subtitles':\n"
-    "   NarrationAgent → IllustrationAgent → NarratorAgent → TranslationAgent → CompositorAgent\n"
-    "   (TranslationAgent translates NarratorAgent's SRT; Compositor burns both language "
-    "tracks in one pass. No additional subtitle agent.)\n"
-    "\n"
-    "10. Illustrated storytelling + character reference + BGM — 'Using this uploaded character "
-    "portrait, make an illustrated audiobook of the fable, with a gentle piano score under the "
-    "narration':\n"
-    "   IntakeImageAgent → BriefEnricherAgent → NarrationAgent → IllustrationAgent → NarratorAgent → MusicAgent → AudioMixAgent → CompositorAgent\n"
-    "   (BriefEnricherAgent folds the image description into the brief so NarrationAgent's "
-    "image_prompts reference the character; MusicAgent + AudioMixAgent layer BGM under the "
-    "narrator wav before Compositor slideshow mux.)\n"
-    "\n"
-    "These are SHAPES not rigid contracts — swap optional steps in or out per user_goal, but respect the demonstrated ordering (Transcription→Translation→Compositor for subtitles; Music/Ambience→AudioMix→Compositor for audio; VideoAnalysis before Highlight; Compositor only when deliverable is a composed video).\n"
-)
-
-
-# Canonical compositions — pick one as the `core` argument to
-# ``build_plan_system_prompt``. PLAN_UPFRONT_CORE_WITH_FEWSHOTS matches the
-# previous ``PLAN_UPFRONT_SYSTEM`` (production default); PLAN_UPFRONT_CORE
-# matches the absolute minimum (no scaffolds, just basic info & rules).
-PLAN_UPFRONT_CORE               = _PLAN_UPFRONT_MINIMAL
-PLAN_UPFRONT_CORE_WITH_POLICIES = _PLAN_UPFRONT_MINIMAL + "\n" + _PLAN_UPFRONT_POLICIES
-PLAN_UPFRONT_CORE_WITH_FEWSHOTS = (
-    _PLAN_UPFRONT_MINIMAL + "\n" + _PLAN_UPFRONT_POLICIES + "\n" + _PLAN_UPFRONT_FEWSHOTS
-)
+# Canonical composition. The routing prompt is the bare CORE: task + JSON
+# schema + framework invariants + the full agent catalog. The scaffold layers
+# that once stacked on top of it (routing-policy rules, worked-pattern
+# few-shots, FW_TOPOLOGY neighbour hints) have been REMOVED from this release:
+# they inflate routing accuracy by pre-baking answers into the prompt, they
+# mismatch the routing LoRA's training prompt (trained on bare CORE), and
+# leaving the toggles around invited misuse. Routing accuracy comes from the
+# router model, not from prompt crutches.
+PLAN_UPFRONT_CORE = _PLAN_UPFRONT_MINIMAL
 
 
 # CoT-ablation variant: same shape as ``PLAN_UPFRONT_CORE`` but the assistant

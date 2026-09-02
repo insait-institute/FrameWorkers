@@ -235,13 +235,25 @@ def create_blueprint():
 
     @bp.route('/api/execution-pointer/advance', methods=['POST'])
     def advance_execution_pointer():
-        """Advance execution pointer to next task"""
-        success = storage.advance_execution_pointer()
-        if not success:
-            return bad_request('Cannot advance pointer')
+        """Advance the execution pointer.
 
+        "The pointer is already on the last step" is the plan's normal
+        end-of-run signal, NOT a bad request — this used to answer 400 for it,
+        which pushed every client into wrapping the call in try/except and
+        losing the distinction between "finished" and "something broke". (The
+        director did exactly that and then spun on the same COMPLETED step
+        until its per-cycle budget ran out, reporting a budget failure on every
+        successful run.) So: always 200, and say what happened.
+        """
+        advanced = storage.advance_execution_pointer()
         pointer = storage.get_execution_pointer()
-        return jsonify(serialize_for_api(pointer))
+        return jsonify(
+            {
+                "advanced": bool(advanced),
+                "at_end": not advanced,
+                "pointer": serialize_for_api(pointer),
+            }
+        )
 
     # Plan Stack routes
     @bp.route('/api/plan-stack/next', methods=['GET'])
@@ -263,9 +275,33 @@ def create_blueprint():
 
     @bp.route('/api/plan-stack', methods=['GET'])
     def get_plan_stack():
-        """Get all layers in the task stack"""
+        """Get all layers, with each slot's step joined in.
+
+        A PlanStepEntry is deliberately just a pointer (step_id), but a client
+        rendering the stack always needs agent_id + status, and returning the
+        bare pointer forced a GET /api/steps/<id> per step — a whole extra
+        round trip per row, every poll. The join happens here rather than in
+        the model so PlanStepEntry stays a pointer.
+        """
         layers = storage.get_all_layers()
-        return jsonify([serialize_for_api(layer) for layer in layers])
+        payload = []
+        for layer in layers:
+            row = serialize_for_api(layer)
+            for entry in row.get("steps", []):
+                step = storage.get_step(entry.get("step_id"))
+                if step is None:
+                    continue
+                serialized = serialize_for_api(step)
+                description = serialized.get("description") or {}
+                entry["status"] = serialized.get("status")
+                entry["agent_id"] = (
+                    description.get("agent_id") if isinstance(description, dict) else None
+                )
+                entry["intent"] = (
+                    description.get("intent") if isinstance(description, dict) else None
+                )
+            payload.append(row)
+        return jsonify(payload)
 
     # Batch operations route
     @bp.route('/api/plan-stack/modify', methods=['POST'])

@@ -436,28 +436,16 @@ def _terminal_message(messages: List[Dict[str, Any]]) -> Optional[str]:
     return None
 
 
-def _ensure_english(goal: str) -> Dict[str, str]:
-    """Translate the visitor's idea to English AT THE DOOR.
+def _intents_to_english(intents: List[str]) -> List[str]:
+    """Translate plan intents to English FOR DISPLAY ONLY.
 
-    The language split this buys (deliberate, per the booth owner):
-      * PROCESS explanations — plan intents, director feed — come out English,
-        because the planner writes them in the goal's language. The framework
-        explaining itself must be readable by an international audience.
-      * CREATIVE content — story, title, dialogue — is NOT pinned: the story
-        agent still infers it from the cultural setting (a Chinese-themed
-        brief may yield a Chinese-language film), and that is fine.
-    Doing this here (not in the routing prompt) keeps the router prompt
-    byte-identical to the routing LoRA's training prompt, whose briefs are
-    all English — non-English input moves INTO the router's distribution.
-    Returns {"goal": <english>, "goal_original": <original or "">}. On any
-    failure the original passes through untouched: a missed translation must
-    never eat a submission.
+    The pipeline receives the visitor's words verbatim (owner's rule: no
+    translation of the goal — a Chinese brief may rightly yield a Chinese
+    film). But the intents are the framework EXPLAINING ITSELF, and the QR
+    page shows them to an international audience, so they are Englished at
+    the display boundary — in status.json — not in anything an agent reads.
+    One batched LLM call per plan; on any failure the originals pass through.
     """
-    text = goal.strip()
-    if not text:
-        return {"goal": text, "goal_original": ""}
-    if all(ord(c) < 0x2E80 for c in text):  # no CJK — assume English enough
-        return {"goal": text, "goal_original": ""}
     try:
         import asyncio
         import sys as _sys
@@ -469,21 +457,25 @@ def _ensure_english(goal: str) -> Dict[str, str]:
         out = asyncio.run(
             LLMClient().chat_json(
                 system_prompt=(
-                    "Translate the user's film idea into natural, faithful English. "
-                    "Keep every requirement (mood, shots, captions, style). "
-                    'Reply with JSON only: {"english": "<translation>"}'
+                    "Translate each item into natural English (keep already-"
+                    "English items unchanged). Reply with JSON only: "
+                    '{"english": ["<item 1>", ...]} — same order, same count.'
                 ),
-                user_prompt=text,
+                user_prompt=json.dumps(intents, ensure_ascii=False),
                 model=os.getenv("INFERENCE_DEFAULT_MODEL", "gemini-flash-latest"),
-                max_tokens=1024,
+                max_tokens=2048,
             )
         )
-        english = str((out or {}).get("english") or "").strip()
-        if english:
-            return {"goal": english, "goal_original": text}
+        eng = (out or {}).get("english")
+        if isinstance(eng, list) and len(eng) == len(intents):
+            return [str(x) for x in eng]
     except Exception as exc:  # noqa: BLE001
-        print(f"[dispatcher] translation failed, passing through: {exc}", flush=True)
-    return {"goal": text, "goal_original": ""}
+        print(f"[dispatcher] intent translation failed, passing through: {exc}", flush=True)
+    return intents
+
+
+def _has_cjk(text: str) -> bool:
+    return any(ord(c) >= 0x2E80 for c in str(text or ""))
 
 
 def _compact_feed(messages: List[Dict[str, Any]], keep: int = 30) -> List[Dict[str, Any]]:
@@ -629,6 +621,7 @@ def _run_one(slot: Slot, run_id: str) -> None:
     last_change = time.time()
     last_signature: Optional[str] = None
     collected: Dict[str, Dict[str, Any]] = {}
+    intent_en: Dict[str, str] = {}
     while True:
         steps = slot.steps()
         prog = _progress(steps)
@@ -637,6 +630,20 @@ def _run_one(slot: Slot, run_id: str) -> None:
         # the same conversation the kiosk board shows — the phone only ever
         # reads status.json, never a slot's memory.
         prog["feed"] = _compact_feed(messages)
+        # English the intents for display (cache: intents are stable once
+        # planned; a replan introduces new ones and only those get translated).
+        pending = [
+            str(p.get("intent")) for p in prog["plan"]
+            if p.get("intent") and _has_cjk(p["intent"]) and str(p["intent"]) not in intent_en
+        ]
+        if pending:
+            for src, dst in zip(pending, _intents_to_english(pending)):
+                intent_en[src] = dst
+        for p in prog["plan"]:
+            src = str(p.get("intent") or "")
+            if src in intent_en:
+                p["intent_original"] = src
+                p["intent"] = intent_en[src]
         # Harvest intermediate artifacts AS THEY APPEAR, not only at the end:
         # the phone page lets a visitor open each finished step and look at
         # what it produced, and the slot's workspace is gone once the slot is
@@ -814,7 +821,7 @@ def submit() -> Any:
     if not goal:
         abort(400, "goal is required (JSON body: {\"goal\": ...})")
     run_id = uuid.uuid4().hex[:8]
-    write_status(run_id, **_ensure_english(goal), state="queued", created_at=time.time())
+    write_status(run_id, goal=goal, state="queued", created_at=time.time())
     position = POOL.enqueue(run_id)
     write_status(run_id, queue_position=position)
     return jsonify({"run_id": run_id, "url": f"{PUBLIC_BASE}/r/{run_id}"})
@@ -1081,7 +1088,7 @@ def api_proxy(sub: str) -> Any:
         if not goal:
             abort(400, "content is required")
         run_id = uuid.uuid4().hex[:8]
-        write_status(run_id, **_ensure_english(goal), state="queued", created_at=time.time())
+        write_status(run_id, goal=goal, state="queued", created_at=time.time())
         write_status(run_id, queue_position=POOL.enqueue(run_id))
         # Shape the reply like the backend's so the board's optimistic UI is happy.
         return (

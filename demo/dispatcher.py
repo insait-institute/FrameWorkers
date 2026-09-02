@@ -436,6 +436,56 @@ def _terminal_message(messages: List[Dict[str, Any]]) -> Optional[str]:
     return None
 
 
+def _ensure_english(goal: str) -> Dict[str, str]:
+    """Translate the visitor's idea to English AT THE DOOR.
+
+    The language split this buys (deliberate, per the booth owner):
+      * PROCESS explanations — plan intents, director feed — come out English,
+        because the planner writes them in the goal's language. The framework
+        explaining itself must be readable by an international audience.
+      * CREATIVE content — story, title, dialogue — is NOT pinned: the story
+        agent still infers it from the cultural setting (a Chinese-themed
+        brief may yield a Chinese-language film), and that is fine.
+    Doing this here (not in the routing prompt) keeps the router prompt
+    byte-identical to the routing LoRA's training prompt, whose briefs are
+    all English — non-English input moves INTO the router's distribution.
+    Returns {"goal": <english>, "goal_original": <original or "">}. On any
+    failure the original passes through untouched: a missed translation must
+    never eat a submission.
+    """
+    text = goal.strip()
+    if not text:
+        return {"goal": text, "goal_original": ""}
+    if all(ord(c) < 0x2E80 for c in text):  # no CJK — assume English enough
+        return {"goal": text, "goal_original": ""}
+    try:
+        import asyncio
+        import sys as _sys
+
+        if str(REPO_ROOT) not in _sys.path:
+            _sys.path.insert(0, str(REPO_ROOT))
+        from inference.clients import LLMClient
+
+        out = asyncio.run(
+            LLMClient().chat_json(
+                system_prompt=(
+                    "Translate the user's film idea into natural, faithful English. "
+                    "Keep every requirement (mood, shots, captions, style). "
+                    'Reply with JSON only: {"english": "<translation>"}'
+                ),
+                user_prompt=text,
+                model=os.getenv("INFERENCE_DEFAULT_MODEL", "gemini-flash-latest"),
+                max_tokens=1024,
+            )
+        )
+        english = str((out or {}).get("english") or "").strip()
+        if english:
+            return {"goal": english, "goal_original": text}
+    except Exception as exc:  # noqa: BLE001
+        print(f"[dispatcher] translation failed, passing through: {exc}", flush=True)
+    return {"goal": text, "goal_original": ""}
+
+
 def _compact_feed(messages: List[Dict[str, Any]], keep: int = 30) -> List[Dict[str, Any]]:
     """Chat feed for the phone page: last N messages, prefix-stripped."""
     out: List[Dict[str, Any]] = []
@@ -473,6 +523,38 @@ def _progress(steps: List[Dict[str, Any]]) -> Dict[str, Any]:
             }
         )
     return {"steps_total": total, "steps_done": done, "current_agent": current, "plan": plan}
+
+
+_HARVEST_MIME_PREFIXES = ("image/", "video/", "audio/", "text/", "application/json")
+_HARVEST_MAX_BYTES = 100 * 1024 * 1024
+
+
+def _harvest_incremental(
+    slot: Slot, run_id: str, collected: Dict[str, Dict[str, Any]]
+) -> None:
+    """Pull newly-appeared workspace artifacts into runs/<id>/media/."""
+    media_dir = run_dir(run_id) / "media"
+    for f in slot.workspace_files():
+        filename = str(f.get("filename") or "")
+        agent_id = str(f.get("agent_id") or "")
+        mime = str(f.get("mime") or "")
+        if not filename or filename in collected or agent_id in ("", "user"):
+            continue
+        if not any(mime.startswith(x) for x in _HARVEST_MIME_PREFIXES):
+            continue
+        dest = media_dir / filename
+        if not dest.is_file() and not slot.download(str(f.get("path")), dest):
+            continue
+        if dest.stat().st_size > _HARVEST_MAX_BYTES:
+            dest.unlink(missing_ok=True)
+            continue
+        collected[filename] = {
+            "agent_id": agent_id,
+            "file": f"media/{filename}",
+            "filename": filename,
+            "mime": mime,
+            "caption": str(f.get("caption") or "")[:200],
+        }
 
 
 def _harvest(slot: Slot, run_id: str) -> Dict[str, Any]:
@@ -546,6 +628,7 @@ def _run_one(slot: Slot, run_id: str) -> None:
 
     last_change = time.time()
     last_signature: Optional[str] = None
+    collected: Dict[str, Dict[str, Any]] = {}
     while True:
         steps = slot.steps()
         prog = _progress(steps)
@@ -554,6 +637,20 @@ def _run_one(slot: Slot, run_id: str) -> None:
         # the same conversation the kiosk board shows — the phone only ever
         # reads status.json, never a slot's memory.
         prog["feed"] = _compact_feed(messages)
+        # Harvest intermediate artifacts AS THEY APPEAR, not only at the end:
+        # the phone page lets a visitor open each finished step and look at
+        # what it produced, and the slot's workspace is gone once the slot is
+        # recycled — disk next to status.json is the only place that survives.
+        _harvest_incremental(slot, run_id, collected)
+        by_agent: Dict[str, List[Dict[str, Any]]] = {}
+        for entry in collected.values():
+            by_agent.setdefault(str(entry.get("agent_id")), []).append(
+                {k: entry[k] for k in ("file", "filename", "mime", "caption")}
+            )
+        for step in prog["plan"]:
+            step["artifacts"] = sorted(
+                by_agent.get(str(step.get("agent_id")), []), key=lambda a: a["filename"]
+            )
         signature = json.dumps(prog, sort_keys=True)
         if signature != last_signature:
             last_signature = signature
@@ -717,7 +814,7 @@ def submit() -> Any:
     if not goal:
         abort(400, "goal is required (JSON body: {\"goal\": ...})")
     run_id = uuid.uuid4().hex[:8]
-    write_status(run_id, goal=goal, state="queued", created_at=time.time())
+    write_status(run_id, **_ensure_english(goal), state="queued", created_at=time.time())
     position = POOL.enqueue(run_id)
     write_status(run_id, queue_position=position)
     return jsonify({"run_id": run_id, "url": f"{PUBLIC_BASE}/r/{run_id}"})
@@ -764,6 +861,17 @@ ol.plan li{flex-wrap:wrap}
 .msg{font-size:13px;line-height:1.45;padding:9px 12px;border-radius:11px;max-width:92%}
 .msg.director{background:#f4f6fc;align-self:flex-start}
 .msg.you{background:var(--accent);color:#fff;align-self:flex-end}
+details.step > summary{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;cursor:pointer;list-style:none}
+details.step > summary::-webkit-details-marker{display:none}
+.artcount{font-size:11px;color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.arts{padding:8px 0 4px 18px;display:flex;flex-direction:column;gap:10px}
+.art{margin:0}
+.art img,.art video{width:100%;border-radius:10px;display:block;background:#eee}
+.art figcaption,.artcap{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+details.art-text summary{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--accent);cursor:pointer}
+.artpre{font-size:10.5px;line-height:1.45;background:#f4f6fc;border-radius:9px;padding:10px;
+  overflow-x:auto;max-height:320px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.goal.original{margin-top:8px;color:var(--muted);font-size:13px}
 .pulse{display:inline-block;width:9px;height:9px;border-radius:99px;background:var(--accent);
   animation:pu 1.2s ease-in-out infinite}
 @keyframes pu{50%{opacity:.25}}
@@ -774,16 +882,60 @@ let S = __STATUS__;
 const esc = t => String(t == null ? "" : t).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const base = `/r/${RUN}/`;
 
+function artifactHtml(a){
+  const url = base + a.file;
+  if (a.mime.startsWith("image/"))
+    return `<figure class="art"><img src="${url}" loading="lazy" alt="${esc(a.filename)}">` +
+           (a.caption ? `<figcaption>${esc(a.caption)}</figcaption>` : "") + `</figure>`;
+  if (a.mime.startsWith("video/"))
+    return `<figure class="art"><video controls playsinline preload="metadata" src="${url}"></video>` +
+           (a.caption ? `<figcaption>${esc(a.caption)}</figcaption>` : "") + `</figure>`;
+  if (a.mime.startsWith("audio/"))
+    return `<figure class="art"><audio controls src="${url}"></audio><figcaption>${esc(a.filename)}</figcaption></figure>`;
+  // text / json: lazy-load into a <pre> on first open
+  return `<details class="art-text" data-url="${url}"><summary>${esc(a.filename)}</summary>` +
+         (a.caption ? `<div class="artcap">${esc(a.caption)}</div>` : "") +
+         `<pre class="artpre">loading…</pre></details>`;
+}
+
 function planHtml(st){
   const plan = st.plan || [];
   if (!plan.length) return "";
-  return '<ol class="plan">' + plan.map(p => {
+  return '<ol class="plan">' + plan.map((p, i) => {
     const state = String(p.status || "PENDING").toUpperCase();
     const cls = state === "COMPLETED" ? "done" : (state === "IN_PROGRESS" ? "run" : "");
-    return `<li><span class="dot ${cls}"></span><span class="agent">${esc(p.agent_id||"?")}</span>` +
-           `<span class="state">${state.toLowerCase()}</span>` +
-           (p.intent ? `<span class="intent">${esc(p.intent)}</span>` : "") + `</li>`;
+    const arts = p.artifacts || [];
+    const openable = arts.length > 0;
+    const head = `<span class="dot ${cls}"></span><span class="agent">${esc(p.agent_id||"?")}</span>` +
+                 (openable ? `<span class="artcount">${arts.length} ▸</span>` : "") +
+                 `<span class="state">${state.toLowerCase()}</span>` +
+                 (p.intent ? `<span class="intent">${esc(p.intent)}</span>` : "");
+    if (!openable) return `<li>${head}</li>`;
+    // Each finished step opens into the things it actually produced.
+    return `<li><details class="step" ${openState[i] ? "open" : ""} data-i="${i}">` +
+           `<summary>${head}</summary><div class="arts">${arts.map(artifactHtml).join("")}</div>` +
+           `</details></li>`;
   }).join("") + "</ol>";
+}
+
+// Re-rendering every poll would slam open panels shut — remember them.
+const openState = {};
+function wireOpenState(){
+  document.querySelectorAll("details.step").forEach(d => {
+    d.addEventListener("toggle", () => { openState[d.dataset.i] = d.open; });
+  });
+  document.querySelectorAll("details.art-text").forEach(d => {
+    d.addEventListener("toggle", async () => {
+      if (!d.open || d.dataset.loaded) return;
+      d.dataset.loaded = "1";
+      const pre = d.querySelector("pre");
+      try {
+        const raw = await (await fetch(d.dataset.url)).text();
+        try { pre.textContent = JSON.stringify(JSON.parse(raw), null, 2).slice(0, 20000); }
+        catch { pre.textContent = raw.slice(0, 20000); }
+      } catch { pre.textContent = "(failed to load)"; }
+    });
+  });
 }
 
 function feedHtml(st){
@@ -816,9 +968,13 @@ function headHtml(st){
 }
 
 function render(){
+  const original = S.goal_original
+    ? `<div class="goal original">${esc(S.goal_original)}</div>` : "";
   document.getElementById("app").innerHTML =
     headHtml(S) + feedHtml(S) +
-    `<div class="card"><p class="sub" style="margin-bottom:6px">The idea</p><div class="goal">${esc(S.goal)}</div></div>`;
+    `<div class="card"><p class="sub" style="margin-bottom:6px">The idea</p>` +
+    `<div class="goal">${esc(S.goal)}</div>${original}</div>`;
+  wireOpenState();
 }
 
 async function tick(){
@@ -925,7 +1081,7 @@ def api_proxy(sub: str) -> Any:
         if not goal:
             abort(400, "content is required")
         run_id = uuid.uuid4().hex[:8]
-        write_status(run_id, goal=goal, state="queued", created_at=time.time())
+        write_status(run_id, **_ensure_english(goal), state="queued", created_at=time.time())
         write_status(run_id, queue_position=POOL.enqueue(run_id))
         # Shape the reply like the backend's so the board's optimistic UI is happy.
         return (

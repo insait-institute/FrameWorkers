@@ -677,101 +677,28 @@ def _page(title: str, body: str, refresh: Optional[int] = None) -> str:
 
 
 @app.get("/")
-def submit_page() -> str:
-    body = """
-<div class="card">
-  <h1>FrameWorkers</h1>
-  <p class="sub">Describe a film in your own words. You'll get a QR code — walk away, come back to the finished piece.</p>
-  <form method="post" action="/submit">
-    <textarea name="goal" required
-      placeholder="e.g. my nan keeps a chair by the window for someone who never comes. a short quiet film about that, cold light. put the words on screen when anyone talks."></textarea>
-    <p style="margin:14px 0 0"><button type="submit">Make it</button></p>
-  </form>
-</div>"""
-    return _page("FrameWorkers", body)
+def index() -> Any:
+    """No standalone submit page: the Vue interface is the only kiosk UI
+    (it submits through the /api proxy and shows the QR ticket itself), and
+    the dispatcher's old form + /booth flow duplicated it — dead surfaces
+    invite drift, so they were removed rather than kept as a spare. The
+    dispatcher keeps only what nothing else can serve: /r/<id> for phones,
+    /wall for the projector, /submit as the programmatic API, /admin.
+    """
+    return redirect("/wall", code=302)
 
 
 @app.post("/submit")
 def submit() -> Any:
-    goal = (request.form.get("goal") or (request.json or {}).get("goal") or "").strip()
+    """Programmatic submission — JSON only. Returns the run's identity."""
+    goal = str(((request.get_json(silent=True) or {}).get("goal")) or "").strip()
     if not goal:
-        abort(400, "goal is required")
+        abort(400, "goal is required (JSON body: {\"goal\": ...})")
     run_id = uuid.uuid4().hex[:8]
     write_status(run_id, goal=goal, state="queued", created_at=time.time())
     position = POOL.enqueue(run_id)
     write_status(run_id, queue_position=position)
-
-    if request.is_json:
-        return jsonify({"run_id": run_id, "url": f"{PUBLIC_BASE}/r/{run_id}"})
-
-    return redirect(f"/booth/{run_id}", code=303)
-
-
-@app.get("/booth/<run_id>")
-def booth(run_id: str) -> Any:
-    """The booth screen for one visitor's run.
-
-    Deliberately sticky: it keeps showing this run — queued, then step by
-    step, then the finished film — and never returns to the form on its own.
-    An unattended booth is then showing the last film made, which is the best
-    possible attractor. "Next visitor" is the only way back to a blank form,
-    so nobody's result is wiped off the screen while they are still reading it.
-
-    Note this frees the SCREEN, not a slot: a slot is released the moment its
-    run finishes, whether or not anyone presses anything.
-    """
-    st = read_status(run_id)
-    if st is None:
-        abort(404)
-    state = st.get("state", "queued")
-    if state == "queued":
-        st["queue_position"] = POOL.queue_position(run_id) or st.get("queue_position")
-
-    url = f"{PUBLIC_BASE}/r/{run_id}"
-    total = st.get("steps_total") or 0
-    done = st.get("steps_done") or 0
-    pct = int(100 * done / total) if total else 0
-
-    if state == "queued":
-        pos = st.get("queue_position")
-        head = f"""<h1>Queued</h1>
-        <p class="sub">Position {pos if pos else "—"} — it will start on its own.</p>"""
-    elif state == "running":
-        head = f"""<h1>Making it now</h1>
-        <p class="sub">Step {done} of {total} · <span class="agent">{st.get("current_agent") or "starting"}</span>
-        · {int(st.get("elapsed") or 0)}s</p>
-        <div class="bar"><i style="width:{pct}%"></i></div>"""
-    elif state == "done":
-        video = st.get("video")
-        player = (
-            f'<video controls playsinline preload="metadata" src="/r/{run_id}/{video}"></video>'
-            if video
-            else ""
-        )
-        head = f"""<h1>Finished</h1>
-        <p class="sub">{total} steps · {int(st.get("elapsed") or 0)}s</p>{player}"""
-    else:
-        head = f"""<h1>This one didn't finish</h1>
-        <p class="sub">{st.get("error") or st.get("terminal_message") or "unknown error"}</p>"""
-
-    body = f"""
-<div class="card">{head}{_plan_html(st)}</div>
-<div class="card qr">
-  <p class="sub" style="margin-bottom:10px">Take this with you — the film keeps going without you.</p>
-  <p><img src="/r/{run_id}/qr.png" alt="QR"></p>
-  <p class="mono">{url}</p>
-  <p class="hint">Run <b>{run_id}</b></p>
-</div>
-<div class="card">
-  <p class="sub" style="margin-bottom:6px">The idea</p>
-  <div class="goal">{st.get("goal", "")}</div>
-</div>
-<p style="text-align:center;margin-top:22px">
-  <a href="/"><button type="button">Next visitor →</button></a>
-</p>"""
-    # Poll while there is something to watch; a finished screen stays put.
-    refresh = 5 if state in ("queued", "running") else None
-    return _page(f"FrameWorkers · {run_id}", body, refresh=refresh)
+    return jsonify({"run_id": run_id, "url": f"{PUBLIC_BASE}/r/{run_id}"})
 
 
 @app.get("/r/<run_id>/qr.png")

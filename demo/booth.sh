@@ -44,6 +44,14 @@ start_tunnel() {
   if port_pid 0 >/dev/null 2>&1; then :; fi
   if [ -f "$STATE/tunnel.pid" ] && kill -0 "$(cat "$STATE/tunnel.pid")" 2>/dev/null; then
     say "tunnel: already running (pid $(cat "$STATE/tunnel.pid"))"
+  elif [ -s "$STATE/tunnel_token" ]; then
+    # Named tunnel via run token (dashboard-managed). The hostname lives in
+    # Cloudflare's config; we must be TOLD it once — put it in
+    # $STATE/public_host.txt (bare hostname). Stable across restarts: this is
+    # the mode where QR codes never die.
+    setsid nohup "$CLOUDFLARED" tunnel run --token "$(cat "$STATE/tunnel_token")"       > "$STATE/tunnel.log" 2>&1 < /dev/null &
+    echo $! > "$STATE/tunnel.pid"
+    say "tunnel: named tunnel starting (token mode, stable hostname)"
   elif [ -f "$HOME/.cloudflared/config.yml" ]; then
     setsid nohup "$CLOUDFLARED" tunnel run > "$STATE/tunnel.log" 2>&1 < /dev/null &
     echo $! > "$STATE/tunnel.pid"
@@ -55,7 +63,11 @@ start_tunnel() {
     say "        QR codes will DIE if this restarts. Set up the named tunnel before the demo."
   fi
   # Resolve the public base for QR codes.
-  if [ -f "$HOME/.cloudflared/config.yml" ]; then
+  if [ -s "$STATE/tunnel_token" ] && [ -s "$STATE/public_host.txt" ]; then
+    echo "https://$(cat "$STATE/public_host.txt")" > "$STATE/public_base.txt"
+  elif [ -s "$STATE/tunnel_token" ]; then
+    die "token tunnel is up but $STATE/public_host.txt is missing — write the hostname Dimitar configured into it"
+  elif [ -f "$HOME/.cloudflared/config.yml" ]; then
     HOSTNAME_LINE=$(grep -m1 "hostname:" "$HOME/.cloudflared/config.yml" | awk '{print $2}')
     [ -n "$HOSTNAME_LINE" ] && echo "https://$HOSTNAME_LINE" > "$STATE/public_base.txt"
   else

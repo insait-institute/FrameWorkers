@@ -18,7 +18,11 @@ export default defineConfig({
         // featured. Point this back at 5002 to talk to a single hand-started
         // backend instead.
         target: 'http://127.0.0.1:8080',
-        changeOrigin: true
+        changeOrigin: true,
+        // Kiosk auth: the dispatcher's mutating routes require this token when
+        // the booth is public. Injected server-side by the proxy so it never
+        // appears in browser-visible code; empty in dev (gates then inactive).
+        headers: { 'X-Booth-Token': process.env.FW_DEMO_SUBMIT_TOKEN || '' }
       }
     }
   }

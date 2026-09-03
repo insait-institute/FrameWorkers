@@ -33,6 +33,15 @@ say()  { echo "[booth] $*"; }
 die()  { echo "[booth] FATAL: $*" >&2; exit 1; }
 port_pid() { ss -ltnp 2>/dev/null | grep ":$1 " | grep -oE 'pid=[0-9]+' | cut -d= -f2 | sort -u; }
 
+ensure_tokens() {
+  # Public hardening is on by default at the booth: generate once, keep 0600.
+  umask 077
+  [ -s "$STATE/submit_token" ] || head -c16 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$STATE/submit_token"
+  [ -s "$STATE/admin_token" ]  || head -c16 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$STATE/admin_token"
+  export FW_DEMO_SUBMIT_TOKEN="$(cat "$STATE/submit_token")"
+  export FW_DEMO_ADMIN_TOKEN="$(cat "$STATE/admin_token")"
+}
+
 load_env() {
   # API keys: repo-local .env wins; keep media MOCK unless the operator
   # explicitly exported FW_USE_REAL_MEDIA_GEN=1 before calling this script.
@@ -117,6 +126,7 @@ start_dispatcher() {
 start_frontend() {
   if [ -n "$(port_pid 3000)" ]; then say "frontend: already on :3000"; return; fi
   command -v npm >/dev/null 2>&1 || export PATH="$HOME/.nvm/versions/node/v18.20.8/bin:$PATH"
+  # vite reads FW_DEMO_SUBMIT_TOKEN at start to inject the kiosk header
   ( cd "$ROOT/interface" && setsid nohup npm run dev -- --host 0.0.0.0 --port 3000 \
       > "$STATE/vite.log" 2>&1 < /dev/null & )
   for _ in $(seq 1 15); do
@@ -129,6 +139,7 @@ self_check() {
   BASE="$(cat "$STATE/public_base.txt")"
   say "self-check…"
   RID=$(curl -s -X POST "http://127.0.0.1:$PORT/submit" -H 'Content-Type: application/json' \
+        -H "X-Booth-Token: ${FW_DEMO_SUBMIT_TOKEN:-}" \
         -d '{"goal":"booth self-check: a tiny film about a paper boat"}' \
         | "$PY" -c "import json,sys;print(json.load(sys.stdin)['run_id'])" 2>/dev/null)
   [ -n "$RID" ] || die "self-check submit failed"
@@ -143,7 +154,8 @@ status() {
   [ -s "$STATE/public_base.txt" ] && echo "public base : $(cat "$STATE/public_base.txt")"
   echo "tunnel      : $( [ -f "$STATE/tunnel.pid" ] && kill -0 "$(cat "$STATE/tunnel.pid")" 2>/dev/null && echo running || echo DOWN)"
   echo "frontend    : $( [ -n "$(port_pid 3000)" ] && echo ":3000 up" || echo DOWN)"
-  if curl -s --max-time 3 "http://127.0.0.1:$PORT/admin" > "$STATE/.admin.json" 2>/dev/null; then
+  ADMIN_Q=""; [ -s "$STATE/admin_token" ] && ADMIN_Q="?token=$(cat "$STATE/admin_token")"
+  if curl -s --max-time 3 "http://127.0.0.1:$PORT/admin$ADMIN_Q" > "$STATE/.admin.json" 2>/dev/null; then
     "$PY" - <<PYEOF
 import json
 d=json.load(open("$STATE/.admin.json"))
@@ -159,6 +171,8 @@ PYEOF
     echo "dispatcher  : DOWN"
   fi
   squeue -u "$USER" -h -n router-lora -o "gpu job     : %i %T on %R" 2>/dev/null | head -1 || true
+  [ -s "$STATE/public_base.txt" ] && [ -s "$STATE/admin_token" ] && \
+    echo "admin URL   : $(cat "$STATE/public_base.txt")/admin?token=$(cat "$STATE/admin_token")"
   echo "──────────────────────────────────────────────"
 }
 
@@ -196,7 +210,7 @@ prune() {
 }
 
 case "${1:-}" in
-  up)     load_env; rotate_logs; start_tunnel; discover_router; start_dispatcher; start_frontend; self_check; status ;;
+  up)     load_env; ensure_tokens; rotate_logs; start_tunnel; discover_router; start_dispatcher; start_frontend; self_check; status ;;
   status) status ;;
   down)   down ;;
   prune)  prune "${2:-}" ;;

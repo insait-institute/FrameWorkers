@@ -88,6 +88,17 @@ PYTHON = os.getenv("FW_DEMO_PYTHON", sys.executable)
 # falls back to Gemini automatically at its next recycle instead of dying.
 ROUTER_URL = os.getenv("FW_DEMO_ROUTER_URL", "").rstrip("/")
 ROUTER_MODEL = os.getenv("FW_DEMO_ROUTER_MODEL", "qwen3-8b")
+# Public-exposure hardening. Both are OPT-IN: unset means open (developer
+# mode). booth.sh generates and wires them for the public deployment.
+#   ADMIN_TOKEN  — required by /admin and /featured/<n> (?token= or X-Booth-Admin)
+#   SUBMIT_TOKEN — required by every mutating route (X-Booth-Token header);
+#                  the kiosk gets it injected by the Vite proxy, phones never
+#                  need it (/r/* is read-only and stays public).
+ADMIN_TOKEN = os.getenv("FW_DEMO_ADMIN_TOKEN", "")
+SUBMIT_TOKEN = os.getenv("FW_DEMO_SUBMIT_TOKEN", "")
+# Per-IP submission rate limit (the tunnel hands us the real client IP in
+# CF-Connecting-IP; request.remote_addr is just localhost behind cloudflared).
+RATE_LIMIT_PER_MIN = int(os.getenv("FW_DEMO_RATE_LIMIT", "6"))
 
 POLL_SECONDS = 2.0
 SLOT_BOOT_TIMEOUT = 90.0
@@ -98,6 +109,40 @@ RUN_TIMEOUT_SECONDS = float(os.getenv("FW_DEMO_RUN_TIMEOUT", "2400"))
 _TERMINAL_MARKERS = ("pipeline complete", "pipeline halted", "execution budget")
 
 app = Flask(__name__, static_folder=None)
+
+
+def _client_ip() -> str:
+    return request.headers.get("CF-Connecting-IP") or request.remote_addr or "?"
+
+
+_RATE_LOCK = threading.Lock()
+_RATE_HITS: Dict[str, List[float]] = {}
+
+
+def _rate_limited(ip: str) -> bool:
+    now = time.time()
+    with _RATE_LOCK:
+        hits = [t for t in _RATE_HITS.get(ip, []) if now - t < 60]
+        if len(hits) >= RATE_LIMIT_PER_MIN:
+            _RATE_HITS[ip] = hits
+            return True
+        hits.append(now)
+        _RATE_HITS[ip] = hits
+        return False
+
+
+def _check_submit_auth() -> None:
+    """403 unless the caller carries the submit token (when one is set)."""
+    if SUBMIT_TOKEN and request.headers.get("X-Booth-Token") != SUBMIT_TOKEN:
+        abort(403, "submission requires the booth token")
+    if _rate_limited(_client_ip()):
+        abort(429, "too many submissions — slow down")
+
+
+def _check_admin_auth() -> None:
+    if ADMIN_TOKEN and request.args.get("token") != ADMIN_TOKEN \
+            and request.headers.get("X-Booth-Admin") != ADMIN_TOKEN:
+        abort(403)
 
 
 # ---------------------------------------------------------------------------
@@ -849,6 +894,7 @@ def index() -> Any:
 @app.post("/submit")
 def submit() -> Any:
     """Programmatic submission — JSON only. Returns the run's identity."""
+    _check_submit_auth()
     goal = str(((request.get_json(silent=True) or {}).get("goal")) or "").strip()
     if not goal:
         abort(400, "goal is required (JSON body: {\"goal\": ...})")
@@ -1115,6 +1161,7 @@ def featured_slot() -> Optional[Slot]:
 @app.route("/api/<path:sub>", methods=_PROXY_METHODS)
 def api_proxy(sub: str) -> Any:
     if sub == "messages/create" and request.method == "POST":
+        _check_submit_auth()
         payload = request.get_json(silent=True) or {}
         goal = str(payload.get("content") or "").strip()
         if not goal:
@@ -1136,6 +1183,10 @@ def api_proxy(sub: str) -> Any:
             201,
         )
 
+    # Reads flow freely (the board is read-only on the projector); anything
+    # that mutates the featured slot's state needs the kiosk token.
+    if request.method != "GET":
+        _check_submit_auth()
     slot = featured_slot()
     if slot is None:
         abort(503, "no slot available")
@@ -1174,6 +1225,7 @@ def featured_info() -> Any:
 @app.post("/featured/<int:index>")
 def featured_pin(index: int) -> Any:
     """Pin the board to one slot (``-1`` returns to automatic)."""
+    _check_admin_auth()
     global _pinned_slot
     _pinned_slot = None if index < 0 else index
     return jsonify({"pinned": _pinned_slot})
@@ -1337,6 +1389,7 @@ def wall() -> str:
 
 @app.get("/admin")
 def admin() -> Any:
+    _check_admin_auth()
     rows = []
     for s in POOL.slots:
         rows.append(

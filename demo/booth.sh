@@ -175,9 +175,30 @@ down() {
   sleep 3; say "down."
 }
 
+rotate_logs() {
+  # Slot logs are appended across generations and the board polls the featured
+  # slot every 2s, so they grow ~1MB/h forever (235MB piled up in two days of
+  # development). Keep exactly one previous generation per file.
+  for f in "$ROOT"/demo/logs/*.log "$STATE"/*.log; do
+    [ -f "$f" ] || continue
+    [ "$(stat -c%s "$f" 2>/dev/null || echo 0)" -gt 10485760 ] && { mv "$f" "$f.1"; say "rotated $(basename "$f")"; }
+  done
+  return 0
+}
+
+prune() {
+  # runs/ is a DELIBERATE permanent archive — every pruned run is a handed-out
+  # QR code that dies. Hence: explicit command, explicit age, never automatic.
+  DAYS="${1:?usage: booth.sh prune <days> — deletes runs older than <days>}"
+  N=$(find "$ROOT/demo/runs" -maxdepth 1 -mindepth 1 -type d -mtime +"$DAYS" | wc -l)
+  find "$ROOT/demo/runs" -maxdepth 1 -mindepth 1 -type d -mtime +"$DAYS" -exec rm -rf {} +
+  say "pruned $N run(s) older than $DAYS day(s) — their QR links are now dead"
+}
+
 case "${1:-}" in
-  up)     load_env; start_tunnel; discover_router; start_dispatcher; start_frontend; self_check; status ;;
+  up)     load_env; rotate_logs; start_tunnel; discover_router; start_dispatcher; start_frontend; self_check; status ;;
   status) status ;;
   down)   down ;;
-  *)      echo "usage: bash demo/booth.sh {up|status|down}"; exit 1 ;;
+  prune)  prune "${2:-}" ;;
+  *)      echo "usage: bash demo/booth.sh {up|status|down|prune <days>}"; exit 1 ;;
 esac

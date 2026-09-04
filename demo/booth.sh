@@ -61,19 +61,59 @@ start_tunnel() {
     # --token-file, NEVER --token "$(cat ...)": /proc/<pid>/cmdline is
     # world-readable, and this is a shared host — a --token flag sits in `ps`
     # output for the life of the tunnel (exactly how the 2026-09 token leaked).
-    setsid nohup "$CLOUDFLARED" tunnel run --token-file "$STATE/tunnel_token"       > "$STATE/tunnel.log" 2>&1 < /dev/null &
-    echo $! > "$STATE/tunnel.pid"
-    say "tunnel: named tunnel starting (token mode, stable hostname)"
+    #
+    # IPv4 PINNING (2026-09-04): the dashboard config for this tunnel sends
+    # cloudflared at "http://localhost:$PORT", and `localhost` resolves to ::1
+    # FIRST on this host. The dispatcher binds IPv4 only (0.0.0.0), while
+    # another user held [::]:8080 — so every public request was answered by
+    # THEIR process instead of the booth, with no error anywhere to show it.
+    # The origin address lives in Cloudflare's remote config, which overrides
+    # any local --config file, so it cannot be corrected from this side. What
+    # works is running cloudflared in a mount namespace whose /etc/hosts has no
+    # "::1 localhost" line: it is a static Go binary and reads /etc/hosts
+    # directly. Do NOT also override nsswitch.conf — dropping its `dns` source
+    # breaks edge discovery ("Couldn't resolve SRV record") and the tunnel dies.
+    grep -vE '^[[:space:]]*::1[[:space:]]+localhost[[:space:]]*$' /etc/hosts \
+      > "$STATE/hosts_no_v6_localhost"
+    if unshare -rm --propagation private true 2>/dev/null; then
+      # The pid is written from INSIDE by the shell that execs cloudflared, so
+      # tunnel.pid is the real cloudflared pid ($! here would be the wrapper,
+      # which exits immediately and would leave `down` killing nothing).
+      setsid nohup unshare -rm --propagation private bash -c \
+        "mount --bind \"$STATE/hosts_no_v6_localhost\" /etc/hosts \
+         && echo \$\$ > \"$STATE/tunnel.pid\" \
+         && exec \"$CLOUDFLARED\" tunnel run --token-file \"$STATE/tunnel_token\"" \
+        > "$STATE/tunnel.log" 2>&1 < /dev/null &
+      say "tunnel: named tunnel starting (token mode, origin pinned to IPv4)"
+    else
+      setsid nohup "$CLOUDFLARED" tunnel run --token-file "$STATE/tunnel_token" \
+        > "$STATE/tunnel.log" 2>&1 < /dev/null &
+      echo $! > "$STATE/tunnel.pid"
+      say "tunnel: WARNING — no user namespaces here, origin NOT pinned to IPv4."
+      say "        If anything else listens on [::]:$PORT it will serve the booth's"
+      say "        public traffic instead of us. Verify with: curl -s \$(cat $STATE/public_base.txt)/wall.json"
+    fi
   elif [ -f "$HOME/.cloudflared/config.yml" ]; then
     setsid nohup "$CLOUDFLARED" tunnel run > "$STATE/tunnel.log" 2>&1 < /dev/null &
     echo $! > "$STATE/tunnel.pid"
     say "tunnel: named tunnel starting (stable hostname from ~/.cloudflared/config.yml)"
   else
-    setsid nohup "$CLOUDFLARED" tunnel --url "http://localhost:$PORT" > "$STATE/tunnel.log" 2>&1 < /dev/null &
+    # 127.0.0.1, not localhost: see the IPv4-pinning note in the token branch.
+    # Here the origin is ours to state, so stating it literally is the whole fix.
+    setsid nohup "$CLOUDFLARED" tunnel --url "http://127.0.0.1:$PORT" > "$STATE/tunnel.log" 2>&1 < /dev/null &
     echo $! > "$STATE/tunnel.pid"
     say "tunnel: NO named tunnel configured — using an EPHEMERAL trycloudflare URL."
     say "        QR codes will DIE if this restarts. Set up the named tunnel before the demo."
   fi
+  # Wait for the edge to accept a connection before anything curls the public
+  # URL. Without this the self-check races the tunnel and prints 530, which
+  # reads exactly like a DNS or routing failure — it sent us chasing one twice
+  # (2026-09-03 and again 2026-09-04, the second time all the way to Dimitar).
+  for _ in $(seq 1 20); do
+    grep -q "Registered tunnel connection" "$STATE/tunnel.log" 2>/dev/null && break
+    sleep 2
+  done
+
   # Resolve the public base for QR codes.
   if [ -s "$STATE/tunnel_token" ] && [ -s "$STATE/public_host.txt" ]; then
     echo "https://$(cat "$STATE/public_host.txt")" > "$STATE/public_base.txt"

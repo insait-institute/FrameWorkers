@@ -42,6 +42,17 @@ ensure_tokens() {
   export FW_DEMO_ADMIN_TOKEN="$(cat "$STATE/admin_token")"
 }
 
+preflight_python() {
+  # Everything — dispatcher, every slot's backend and director — runs under
+  # $PY, and `command -v python3` is simply whatever the CALLING shell has
+  # first on PATH: the operator's shell → the frameworkers conda env; a cron /
+  # CI / tool shell → /usr/bin/python3, which lacks segno+flask and kills the
+  # dispatcher at import. That surfaced 120s later as a vague "did not come
+  # up" (2026-09-04). Fail here, before anything starts, and say what to set.
+  "$PY" -c 'import segno, flask, requests' >/dev/null 2>&1 \
+    || die "python '$PY' lacks the booth deps (segno/flask/requests) — export FW_DEMO_PYTHON=<frameworkers conda env>/bin/python and rerun"
+}
+
 load_env() {
   # API keys: repo-local .env wins; keep media MOCK unless the operator
   # explicitly exported FW_USE_REAL_MEDIA_GEN=1 before calling this script.
@@ -169,9 +180,13 @@ start_dispatcher() {
 start_frontend() {
   if [ -n "$(port_pid 3000)" ]; then say "frontend: already on :3000"; return; fi
   command -v npm >/dev/null 2>&1 || export PATH="$HOME/.nvm/versions/node/v18.20.8/bin:$PATH"
-  # vite reads FW_DEMO_SUBMIT_TOKEN at start to inject the kiosk header
-  ( cd "$ROOT/interface" && setsid nohup npm run dev -- --host 0.0.0.0 --port 3000 \
-      > "$STATE/vite.log" 2>&1 < /dev/null & )
+  # vite reads FW_DEMO_SUBMIT_TOKEN at start to inject the kiosk header.
+  # The subshell is redirected as a whole and exec'd away: the previous
+  # `( cd … && setsid nohup npm … > log & )` left a bash alive for vite's whole
+  # life still holding the SCRIPT's stdout, so anything that pipes
+  # `booth.sh up` (CI, cron, a tool) never saw EOF (2026-09-04).
+  ( cd "$ROOT/interface" && exec setsid nohup npm run dev -- --host 0.0.0.0 --port 3000 ) \
+      > "$STATE/vite.log" 2>&1 < /dev/null &
   for _ in $(seq 1 15); do
     curl -s --max-time 3 http://127.0.0.1:3000/ >/dev/null 2>&1 && break; sleep 2
   done
@@ -259,7 +274,7 @@ prune() {
 }
 
 case "${1:-}" in
-  up)     load_env; ensure_tokens; rotate_logs; start_tunnel; discover_router; start_dispatcher; start_frontend; self_check; status ;;
+  up)     preflight_python; load_env; ensure_tokens; rotate_logs; start_tunnel; discover_router; start_dispatcher; start_frontend; self_check; status ;;
   status) status ;;
   down)   down ;;
   prune)  prune "${2:-}" ;;

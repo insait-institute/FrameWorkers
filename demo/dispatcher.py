@@ -106,7 +106,13 @@ SLOT_BOOT_TIMEOUT = 90.0
 # reclaimed — a wedged slot must never take the booth down with it.
 RUN_TIMEOUT_SECONDS = float(os.getenv("FW_DEMO_RUN_TIMEOUT", "2400"))
 
-_TERMINAL_MARKERS = ("pipeline complete", "pipeline halted", "execution budget")
+# "returned no plan" is what the director posts when planning itself fails
+# (e.g. its routing LLM is unreachable). Without it here that run sat in
+# "running" with 0/0 steps for the whole RUN_TIMEOUT (40 min) before the slot
+# was reclaimed — the visitor's page just spun.
+_TERMINAL_MARKERS = (
+    "pipeline complete", "pipeline halted", "execution budget", "returned no plan",
+)
 
 app = Flask(__name__, static_folder=None)
 
@@ -248,6 +254,21 @@ def _router_healthy() -> bool:
         return False
 
 
+def _desired_router(healthy: Optional[bool] = None) -> str:
+    """The router label a slot booted RIGHT NOW would get.
+
+    Single source of truth for both the boot-time decision (``Slot._child_env``)
+    and the pre-submit staleness check (``Slot.router_stale``), so the two can
+    never disagree. ``healthy`` lets tests pin the probe result; production
+    callers leave it None and probe.
+    """
+    if healthy is None:
+        healthy = _router_healthy()
+    if healthy:
+        return ROUTER_MODEL
+    return "gemini (fallback)" if ROUTER_URL else "gemini"
+
+
 @dataclass
 class Slot:
     index: int
@@ -283,19 +304,28 @@ class Slot:
         # (known cost: terminal CompositorAgent dropped on ~2/5 plain briefs)
         # instead of taking it down. Recovery is likewise automatic at the
         # next recycle once the server is back.
-        if _router_healthy():
+        self.router = _desired_router()
+        if self.router == ROUTER_MODEL:
             env["DIRECTOR_ROUTING_MODEL"] = ROUTER_MODEL
             env["LOCAL_TEXT_BASE_URL"] = ROUTER_URL
             env.setdefault("LOCAL_TEXT_API_KEY", "dummy")
             # The router's default 32768 max_tokens is Qwen3-8B's whole
             # context window; 1024 matches how the LoRA was evaluated.
             env["DIRECTOR_ROUTING_CHAT_JSON_MAX_TOKENS"] = "1024"
-            self.router = ROUTER_MODEL
         else:
             env.pop("DIRECTOR_ROUTING_MODEL", None)
-            self.router = "gemini (fallback)" if ROUTER_URL else "gemini"
         env["PYTHONUNBUFFERED"] = "1"
         return env
+
+    def router_stale(self, healthy: Optional[bool] = None) -> bool:
+        """True when the router this pair was BOOTED with no longer matches
+        reality: the LoRA job was preempted since (its director would now fail
+        planning against a dead URL) or came back (we'd sit on Gemini for no
+        reason). The boot-time probe alone is not enough — idle slots never
+        recycle, so 40 slots booted while the LoRA was up were still pointing
+        at it a day after it died (2026-09-04). One 3s probe per run
+        assignment, in ``_run_one``; no background poller."""
+        return _desired_router(healthy) != self.router
 
     def start(self) -> None:
         """Boot a clean pair. Workspace is wiped first — see module docstring."""
@@ -679,6 +709,19 @@ def _run_one(slot: Slot, run_id: str) -> None:
 
     if not _slot_is_fresh():
         print(f"[slot{slot.index}] not fresh before run {run_id} — recycling first", flush=True)
+        slot.recycle()
+        if not _slot_is_fresh():
+            write_status(run_id, state="failed", error=f"slot{slot.index} unusable after recycle")
+            _write_result_page(run_id)
+            return
+    elif slot.router_stale():
+        # Fresh generation, but its director points at a router that has since
+        # died (or one has since appeared). Recycling re-probes and re-wires.
+        print(
+            f"[slot{slot.index}] router state stale ({slot.router!r} at boot) — "
+            f"recycling before run {run_id}",
+            flush=True,
+        )
         slot.recycle()
         if not _slot_is_fresh():
             write_status(run_id, state="failed", error=f"slot{slot.index} unusable after recycle")

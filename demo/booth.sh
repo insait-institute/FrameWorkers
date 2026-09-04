@@ -58,7 +58,10 @@ start_tunnel() {
     # Cloudflare's config; we must be TOLD it once — put it in
     # $STATE/public_host.txt (bare hostname). Stable across restarts: this is
     # the mode where QR codes never die.
-    setsid nohup "$CLOUDFLARED" tunnel run --token "$(cat "$STATE/tunnel_token")"       > "$STATE/tunnel.log" 2>&1 < /dev/null &
+    # --token-file, NEVER --token "$(cat ...)": /proc/<pid>/cmdline is
+    # world-readable, and this is a shared host — a --token flag sits in `ps`
+    # output for the life of the tunnel (exactly how the 2026-09 token leaked).
+    setsid nohup "$CLOUDFLARED" tunnel run --token-file "$STATE/tunnel_token"       > "$STATE/tunnel.log" 2>&1 < /dev/null &
     echo $! > "$STATE/tunnel.pid"
     say "tunnel: named tunnel starting (token mode, stable hostname)"
   elif [ -f "$HOME/.cloudflared/config.yml" ]; then
@@ -138,9 +141,13 @@ start_frontend() {
 self_check() {
   BASE="$(cat "$STATE/public_base.txt")"
   say "self-check…"
-  RID=$(curl -s -X POST "http://127.0.0.1:$PORT/submit" -H 'Content-Type: application/json' \
-        -H "X-Booth-Token: ${FW_DEMO_SUBMIT_TOKEN:-}" \
-        -d '{"goal":"booth self-check: a tiny film about a paper boat"}' \
+  # Token arrives as a curl config on stdin, never as -H on the command line:
+  # argv is world-readable on this shared host (see start_tunnel). printf is a
+  # shell builtin, so it does not become a token-carrying process either.
+  RID=$(printf 'header = "X-Booth-Token: %s"\n' "${FW_DEMO_SUBMIT_TOKEN:-}" \
+        | curl -K - -s -X POST "http://127.0.0.1:$PORT/submit" \
+               -H 'Content-Type: application/json' \
+               -d '{"goal":"booth self-check: a tiny film about a paper boat"}' \
         | "$PY" -c "import json,sys;print(json.load(sys.stdin)['run_id'])" 2>/dev/null)
   [ -n "$RID" ] || die "self-check submit failed"
   curl -s -o /dev/null -w "[booth]   public run page  HTTP %{http_code}\n" "$BASE/r/$RID"
@@ -154,8 +161,10 @@ status() {
   [ -s "$STATE/public_base.txt" ] && echo "public base : $(cat "$STATE/public_base.txt")"
   echo "tunnel      : $( [ -f "$STATE/tunnel.pid" ] && kill -0 "$(cat "$STATE/tunnel.pid")" 2>/dev/null && echo running || echo DOWN)"
   echo "frontend    : $( [ -n "$(port_pid 3000)" ] && echo ":3000 up" || echo DOWN)"
-  ADMIN_Q=""; [ -s "$STATE/admin_token" ] && ADMIN_Q="?token=$(cat "$STATE/admin_token")"
-  if curl -s --max-time 3 "http://127.0.0.1:$PORT/admin$ADMIN_Q" > "$STATE/.admin.json" 2>/dev/null; then
+  # X-Booth-Admin from a stdin config rather than ?token= in the URL: a query
+  # string is visible in argv AND is logged by the dispatcher on every request.
+  if printf 'header = "X-Booth-Admin: %s"\n' "$(cat "$STATE/admin_token" 2>/dev/null)" \
+       | curl -K - -s --max-time 3 "http://127.0.0.1:$PORT/admin" > "$STATE/.admin.json" 2>/dev/null; then
     "$PY" - <<PYEOF
 import json
 d=json.load(open("$STATE/.admin.json"))

@@ -66,6 +66,17 @@ routing:
     littlewheat: LITTLEWHEAT_BASE_URL
     local_text: LOCAL_TEXT_BASE_URL
 
+  # Optional provider -> AsyncOpenAI client options (timeout in seconds,
+  # max_retries). local_text is the single-GPU router-LoRA shim: it serves ONE
+  # request at a time behind a lock, so a queued call can wait minutes, and
+  # the SDK defaults (600s, 2 retries) would then stack retries onto that same
+  # queue. Fail fast instead — the director redoes the call on Gemini.
+  # Env override: LOCAL_TEXT_TIMEOUT / LOCAL_TEXT_MAX_RETRIES.
+  provider_client_options:
+    local_text:
+      timeout: 90
+      max_retries: 0
+
 # Optional direct key values.
 # Loaded into os.environ only when the target env var is missing.
 api_keys:

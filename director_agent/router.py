@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
@@ -35,6 +36,13 @@ def _env_int(name: str, default: int, *, lo: int, hi: int) -> int:
 
 _ROUTING_CHAT_JSON_MAX_TOKENS = _env_int(
     "DIRECTOR_ROUTING_CHAT_JSON_MAX_TOKENS", 32768, lo=256, hi=256_000
+)
+# After the routing model fails once, planning calls go straight to the
+# fallback model for this long before the router is tried again. Bounds the
+# cost of a wedged router to ONE client timeout per window — the planner's own
+# 3-attempt loop would otherwise pay that timeout three times per plan.
+_ROUTER_FALLBACK_COOLDOWN_SECONDS = _env_int(
+    "DIRECTOR_ROUTER_FALLBACK_COOLDOWN", 120, lo=0, hi=3600
 )
 
 
@@ -146,6 +154,13 @@ class LlmSubAgentPlanner:
     ) -> None:
         raw = (model or DIRECTOR_ROUTING_MODEL or DIRECTOR_MEMORY_MODEL or "").strip()
         self._model = raw or "gpt-3.5-turbo"
+        # Where a planning call goes when the routing model's call fails (router
+        # LoRA dead, or queued past its client timeout — it serves one request
+        # at a time). Same bare CORE prompt, only the model changes; the known
+        # cost is Gemini's routing-accuracy gap on plain briefs. Equal to the
+        # routing model when no LoRA is configured, i.e. no fallback needed.
+        self._fallback_model = (DIRECTOR_MEMORY_MODEL or "").strip() or self._model
+        self._router_down_until = 0.0
         self._llm = llm_client
         # The routing prompt is always the bare CORE (task + schema + rules +
         # full agent catalog). The scaffold layers and their toggles were
@@ -210,18 +225,53 @@ class LlmSubAgentPlanner:
                 "(e.g. inference.clients.LLMClient)."
             )
         cap = _ROUTING_CHAT_JSON_MAX_TOKENS if max_tokens is None else max_tokens
-        kwargs: Dict[str, Any] = dict(
-            system_prompt=system,
-            user_prompt=user,
-            model=self._model,
-            max_tokens=cap,
-        )
-        if self._chat_extra_body:
-            kwargs["extra_body"] = self._chat_extra_body
-        out = await chat_json_fn(**kwargs)
-        if not isinstance(out, dict):
-            raise ValueError(f"chat_json returned non-dict: {type(out)}")
-        return out
+
+        async def _call(
+            model: str,
+            *,
+            max_tokens: Optional[int],
+            extra_body: Optional[Dict[str, Any]],
+        ) -> Dict[str, Any]:
+            kwargs: Dict[str, Any] = dict(
+                system_prompt=system,
+                user_prompt=user,
+                model=model,
+                max_tokens=max_tokens,
+            )
+            if extra_body:
+                kwargs["extra_body"] = extra_body
+            out = await chat_json_fn(**kwargs)
+            if not isinstance(out, dict):
+                raise ValueError(f"chat_json returned non-dict: {type(out)}")
+            return out
+
+        if self._fallback_model == self._model:
+            return await _call(self._model, max_tokens=cap, extra_body=self._chat_extra_body)
+
+        if time.monotonic() >= self._router_down_until:
+            try:
+                return await _call(
+                    self._model, max_tokens=cap, extra_body=self._chat_extra_body
+                )
+            except Exception as exc:  # noqa: BLE001 — any router failure → fallback
+                self._router_down_until = (
+                    time.monotonic() + _ROUTER_FALLBACK_COOLDOWN_SECONDS
+                )
+                logger.warning(
+                    "routing model %r failed (%s: %s) — redoing this call on %r; "
+                    "router skipped for the next %ds",
+                    self._model, type(exc).__name__, str(exc)[:200],
+                    self._fallback_model, _ROUTER_FALLBACK_COOLDOWN_SECONDS,
+                )
+        else:
+            logger.info(
+                "routing model %r in fallback cooldown — planning on %r",
+                self._model, self._fallback_model,
+            )
+        # No token cap and no router-specific extra_body on the fallback leg: the
+        # cap the dispatcher sets for the LoRA (1024, its eval budget) would be
+        # eaten by a Gemini thinking model's thoughts and the JSON never arrives.
+        return await _call(self._fallback_model, max_tokens=None, extra_body=None)
 
     # ------------------------------------------------------------------
     # merge_session_goal

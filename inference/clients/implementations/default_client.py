@@ -336,6 +336,32 @@ class LLMClient(BaseLLMClient):
         # Keep only string headers for OpenAI default_headers.
         return {str(k): str(v) for k, v in raw_headers.items() if v is not None}
 
+    def _provider_client_options(self, provider: str) -> Dict[str, Any]:
+        """AsyncOpenAI knobs per provider: ``timeout`` / ``max_retries``.
+
+        Read from ``routing.provider_client_options`` in inference_runtime.yaml,
+        overridable by ``<PROVIDER>_TIMEOUT`` / ``<PROVIDER>_MAX_RETRIES`` env
+        vars (same convention as ``<PROVIDER>_BASE_URL``). Anything unset is
+        left to the SDK default (600s, 2 retries).
+        """
+        opts: Dict[str, Any] = {}
+        routing = self.get_runtime_routing()
+        if isinstance(routing, dict):
+            mapped = (routing.get("provider_client_options") or {}).get(provider)
+            if isinstance(mapped, dict):
+                opts.update(mapped)
+        for key, suffix, cast in (
+            ("timeout", "TIMEOUT", float),
+            ("max_retries", "MAX_RETRIES", int),
+        ):
+            raw = os.getenv(f"{provider.upper()}_{suffix}")
+            if raw not in (None, ""):
+                opts[key] = cast(raw)
+        return {
+            k: v for k, v in opts.items()
+            if k in ("timeout", "max_retries") and v is not None
+        }
+
     def _get_openai_client(self, provider: str) -> AsyncOpenAI:
         loop = asyncio.get_running_loop()
         by_provider = self._openai_clients_by_loop.get(loop)
@@ -350,6 +376,7 @@ class LLMClient(BaseLLMClient):
                 api_key=self._api_key or os.getenv(key_env_name or "OPENAI_API_KEY"),
                 base_url=self._base_url or os.getenv(base_url_env_name or "OPENAI_BASE_URL"),
                 default_headers=default_headers or None,
+                **self._provider_client_options(provider),
             )
         return by_provider[provider]
 

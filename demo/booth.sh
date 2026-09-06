@@ -73,43 +73,25 @@ start_tunnel() {
     # world-readable, and this is a shared host — a --token flag sits in `ps`
     # output for the life of the tunnel (exactly how the 2026-09 token leaked).
     #
-    # IPv4 PINNING (2026-09-04): the dashboard config for this tunnel sends
-    # cloudflared at "http://localhost:$PORT", and `localhost` resolves to ::1
-    # FIRST on this host. The dispatcher binds IPv4 only (0.0.0.0), while
-    # another user held [::]:8080 — so every public request was answered by
-    # THEIR process instead of the booth, with no error anywhere to show it.
-    # The origin address lives in Cloudflare's remote config, which overrides
-    # any local --config file, so it cannot be corrected from this side. What
-    # works is running cloudflared in a mount namespace whose /etc/hosts has no
-    # "::1 localhost" line: it is a static Go binary and reads /etc/hosts
-    # directly. Do NOT also override nsswitch.conf — dropping its `dns` source
-    # breaks edge discovery ("Couldn't resolve SRV record") and the tunnel dies.
-    grep -vE '^[[:space:]]*::1[[:space:]]+localhost[[:space:]]*$' /etc/hosts \
-      > "$STATE/hosts_no_v6_localhost"
-    if unshare -rm --propagation private true 2>/dev/null; then
-      # The pid is written from INSIDE by the shell that execs cloudflared, so
-      # tunnel.pid is the real cloudflared pid ($! here would be the wrapper,
-      # which exits immediately and would leave `down` killing nothing).
-      setsid nohup unshare -rm --propagation private bash -c \
-        "mount --bind \"$STATE/hosts_no_v6_localhost\" /etc/hosts \
-         && echo \$\$ > \"$STATE/tunnel.pid\" \
-         && exec \"$CLOUDFLARED\" tunnel run --token-file \"$STATE/tunnel_token\"" \
-        > "$STATE/tunnel.log" 2>&1 < /dev/null &
-      say "tunnel: named tunnel starting (token mode, origin pinned to IPv4)"
-    else
-      setsid nohup "$CLOUDFLARED" tunnel run --token-file "$STATE/tunnel_token" \
-        > "$STATE/tunnel.log" 2>&1 < /dev/null &
-      echo $! > "$STATE/tunnel.pid"
-      say "tunnel: WARNING — no user namespaces here, origin NOT pinned to IPv4."
-      say "        If anything else listens on [::]:$PORT it will serve the booth's"
-      say "        public traffic instead of us. Verify with: curl -s \$(cat $STATE/public_base.txt)/wall.json"
-    fi
+    # The Public Hostname's service in the dashboard must be
+    # http://127.0.0.1:$PORT — the literal IP, never "localhost". On this host
+    # `localhost` resolves to ::1 first, the dispatcher binds IPv4 only, and
+    # another user held [::]:8080, so for a while every public request was
+    # answered by THEIR process with nothing but 200s to show for it
+    # (2026-09-04). That address lives in Cloudflare's remote config (which
+    # overrides any local --config), so it is fixed there, not here. What this
+    # script owns is PROVING it: self_check dies unless the public hostname
+    # serves this very dispatcher.
+    setsid nohup "$CLOUDFLARED" tunnel run --token-file "$STATE/tunnel_token" \
+      > "$STATE/tunnel.log" 2>&1 < /dev/null &
+    echo $! > "$STATE/tunnel.pid"
+    say "tunnel: named tunnel starting (token mode, stable hostname)"
   elif [ -f "$HOME/.cloudflared/config.yml" ]; then
     setsid nohup "$CLOUDFLARED" tunnel run > "$STATE/tunnel.log" 2>&1 < /dev/null &
     echo $! > "$STATE/tunnel.pid"
     say "tunnel: named tunnel starting (stable hostname from ~/.cloudflared/config.yml)"
   else
-    # 127.0.0.1, not localhost: see the IPv4-pinning note in the token branch.
+    # 127.0.0.1, not localhost — see the origin note in the token branch.
     # Here the origin is ours to state, so stating it literally is the whole fix.
     setsid nohup "$CLOUDFLARED" tunnel --url "http://127.0.0.1:$PORT" > "$STATE/tunnel.log" 2>&1 < /dev/null &
     echo $! > "$STATE/tunnel.pid"
@@ -193,6 +175,20 @@ start_frontend() {
   say "frontend: up on :3000"
 }
 
+verify_public_origin() {
+  # The public hostname must reach THIS dispatcher. Proof: ask it for a run
+  # only this dispatcher knows about — the self-check's own fresh run_id.
+  # Status codes are not proof: on 2026-09-04 the hostname answered 200 to
+  # everything for half an hour from a stranger's server. A mismatch here is
+  # almost always the tunnel's Public Hostname service pointing elsewhere
+  # (it must be http://127.0.0.1:$PORT, the literal IP).
+  local rid="$1" base="$2" got
+  got=$(curl -s --max-time 15 "$base/r/$rid/status.json" \
+        | "$PY" -c "import json,sys;print(json.load(sys.stdin).get('run_id',''))" 2>/dev/null)
+  [ "$got" = "$rid" ] || die "public hostname $base is NOT serving this dispatcher (asked for run $rid, got '${got:-<not JSON>}') — check the tunnel's Public Hostname service: it must be http://127.0.0.1:$PORT"
+  say "  public origin    OK (same dispatcher)"
+}
+
 self_check() {
   BASE="$(cat "$STATE/public_base.txt")"
   say "self-check…"
@@ -205,9 +201,10 @@ self_check() {
                -d '{"goal":"booth self-check: a tiny film about a paper boat"}' \
         | "$PY" -c "import json,sys;print(json.load(sys.stdin)['run_id'])" 2>/dev/null)
   [ -n "$RID" ] || die "self-check submit failed"
-  curl -s -o /dev/null -w "[booth]   public run page  HTTP %{http_code}\n" "$BASE/r/$RID"
-  curl -s -o /dev/null -w "[booth]   public QR        HTTP %{http_code}\n" "$BASE/r/$RID/qr.png"
-  curl -s -o /dev/null -w "[booth]   kiosk /api       HTTP %{http_code}\n" "http://127.0.0.1:3000/api/plan-stack"
+  verify_public_origin "$RID" "$BASE"
+  curl -s -o /dev/null --max-time 15 -w "[booth]   public run page  HTTP %{http_code}\n" "$BASE/r/$RID"
+  curl -s -o /dev/null --max-time 15 -w "[booth]   public QR        HTTP %{http_code}\n" "$BASE/r/$RID/qr.png"
+  curl -s -o /dev/null --max-time 10 -w "[booth]   kiosk /api       HTTP %{http_code}\n" "http://127.0.0.1:3000/api/plan-stack"
   say "self-check run: $BASE/r/$RID (it will finish on its own)"
 }
 

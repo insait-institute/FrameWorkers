@@ -20,8 +20,20 @@ if __name__ == '__main__':
     # when an unrelated file in the repo changes (we lost an e2e run when
     # the stat-watcher restarted the backend on a wrapper-script edit and
     # the in-memory plan stack + active workspace were both wiped).
-    # debug=True still useful for tracebacks; only the reloader is off.
     # Port via FW_BACKEND_PORT env var so multiple backends can run side
     # by side (e.g. one driver on 5002, another on 5050); default 5002.
     port = int(os.getenv("FW_BACKEND_PORT", "5002"))
-    app.run(host='0.0.0.0', port=port, debug=True, use_reloader=False)
+    # Loopback by default. Every caller is on this box — director, the
+    # dispatcher's proxy and vite's /api proxy all use 127.0.0.1 — and this
+    # API has no authentication of its own, so 0.0.0.0 handed anyone on the
+    # shared host's network read/write on every slot's plan stack and
+    # workspace, plus the ability to start pipelines (real API spend on a
+    # real-media booth). FW_BACKEND_HOST=0.0.0.0 opts back in for a backend
+    # that genuinely serves a remote frontend.
+    host = os.getenv("FW_BACKEND_HOST", "127.0.0.1")
+    # debug off: Werkzeug's interactive debugger is a remote-code-execution
+    # surface and debug mode echoes tracebacks to callers. Tracebacks in the
+    # LOG are unaffected — Flask logs unhandled exceptions either way.
+    # FW_BACKEND_DEBUG=1 turns it back on for local poking.
+    debug = os.getenv("FW_BACKEND_DEBUG", "") == "1"
+    app.run(host=host, port=port, debug=debug, use_reloader=False)

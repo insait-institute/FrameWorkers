@@ -40,4 +40,5 @@ def create_app(config=None):
 if __name__ == '__main__':
     app = create_app()
     # Keep local shortcut consistent with run.py default.
-    app.run(host='0.0.0.0', port=5002, debug=True)
+    # Same posture as run.py: loopback, no debugger (see the note there).
+    app.run(host='127.0.0.1', port=5002, debug=False)

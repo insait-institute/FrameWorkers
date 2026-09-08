@@ -26,6 +26,7 @@ from __future__ import annotations
 from .._shot_craft.brain_common import (
     BRAIN_FIELD_CHECKLIST,
     SUPPLIED_AUDIO_RUNTIME,
+    TARGET_RUNTIME_RULE,
     CATEGORY_LIST,
     OUTPUT_JSON_ONLY,
 )
@@ -135,7 +136,7 @@ Valid ShotCategory values (multi-label per panel, ≥1 each):
 
 HARD CONSTRAINTS:
 1. Each shot duration_s = 15.0 (LOCKED — max per-call duration of the target video model). Each shot is ONE continuous video generation, internally fully consistent (identity / motion / lighting). Inter-shot cuts CANNOT preserve such continuity, so fewer shot-to-shot hand-offs = better continuity.
-2. SHOT COUNT IS DETERMINED BY HOW MUCH SOURCE THE PASSAGE COVERS, toward the brief's soft runtime target — pick the smallest count that faithfully delivers the SELECTED beats. Do not pad with shots that just show "the next step of the same action in the same location"; do not cram unrelated source beats into one shot. {SUPPLIED_AUDIO_RUNTIME}
+2. {TARGET_RUNTIME_RULE} Select the SOURCE beats that fill those shots faithfully — how much of the passage you cover follows from the count, not the other way round. Do not cram unrelated source beats into one shot; do not pad by re-showing "the next step of the same action in the same location". {SUPPLIED_AUDIO_RUNTIME}
 3. VISUAL DISTINCTNESS — each shot must be meaningfully different from its neighbors on ≥2 axes (CRAFT #5). If two consecutive shots fail this test, MERGE or DROP.
 4. Each shot has **~5 panels (target 5, hard range 4-6)**. Panels' time_range tiles [0, 15.0] contiguously (no gaps, no overlap). Panel duration averages 2.5-4s, VARIED with rhythm (do NOT default to uniform splits). Do NOT use 7+ panels — too dense; the storyboard image gets cluttered and the video model can't bind. Do NOT use ≤3 panels — too sparse for 15s. Panels are INTERNAL beats inside ONE continuous video generation — they encode timeline in the text prompt, NOT separate generations or cuts.
 5. Each panel.categories is multi-label (≥1); pick ALL categories that apply.

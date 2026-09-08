@@ -12,6 +12,9 @@ its fields): when you add a field to StoryOutput / Character / Location / Prop, 
 """
 from __future__ import annotations
 
+import math
+import os
+
 from .categories import ShotCategory
 
 # The valid ShotCategory values, rendered for a prompt's "Valid ShotCategory values"
@@ -61,6 +64,27 @@ SUPPLIED_AUDIO_RUNTIME = (
     "the two disagree, the audio wins — a film shorter than the supplied "
     "narration simply cuts the end of it off."
 )
+
+# Runtime target comes FIRST. The brains used to say "shot count is decided by
+# narrative density, not runtime — pick the smallest count", with a table that
+# sent every one-line booth brief to 3 shots x 15s = 45s (31 of 32 runs), while
+# the same prompt's headline promised "1-2 min". Density now only decides what
+# each shot covers; the count is ceil(target / clip). Both knobs are the ones the
+# render stage already honours (FW_CLIP_DURATION_SEC pins the clip length).
+def _target_runtime_rule() -> str:
+    target = float(os.getenv("FW_STORY_TARGET_RUNTIME_SEC", "60") or 60)
+    clip = float(os.getenv("FW_CLIP_DURATION_SEC", "15") or 15)
+    n = max(1, math.ceil(target / clip - 1e-9))
+    return (
+        f"RUNTIME TARGET FIRST — the finished film should run about {target:g}s, so plan "
+        f"EXACTLY {n} shots of {clip:g}s ({n} x {clip:g}s = {n * clip:g}s). The count is "
+        f"fixed by the runtime; content density only decides WHAT each shot covers. Only two "
+        f"things change the count: a runtime the brief itself states (e.g. 'a 20-second ad' "
+        f"-> ceil(20/{clip:g}) shots), or user-supplied speech audio (the rule that follows)."
+    )
+
+
+TARGET_RUNTIME_RULE = _target_runtime_rule()
 
 # Canonical field set every brain's JSON skeleton must cover — the single place to
 # check when the schema changes, so a new field can't be silently dropped by one brain.

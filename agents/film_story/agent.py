@@ -29,6 +29,7 @@ from __future__ import annotations
 from .._shot_craft.brain_common import (
     BRAIN_FIELD_CHECKLIST,
     SUPPLIED_AUDIO_RUNTIME,
+    TARGET_RUNTIME_RULE,
     CATEGORY_LIST,
     OUTPUT_JSON_ONLY,
 )
@@ -169,11 +170,8 @@ Valid ShotCategory values (multi-label per panel, ≥1 each):
 
 HARD CONSTRAINTS:
 1. Each shot duration_s = 15.0 (LOCKED — max per-call duration of the target video model). Each shot is ONE continuous video generation, internally fully consistent (identity / motion / lighting). Inter-shot cuts CANNOT preserve such continuity, so fewer shot-to-shot hand-offs = better continuity.
-2. SHOT COUNT IS DETERMINED BY NARRATIVE DENSITY, NOT BY RUNTIME TARGET. Pick the smallest shot count that delivers the story: {SUPPLIED_AUDIO_RUNTIME}
-   - Simple linear arc (1 character, 1 location, 1 event):           2-3 shots (30-45s)
-   - Medium (transformation / journey / reveal with arc):            3-4 shots (45-60s)
-   - Complex (multiple characters / locations / time jumps):         4-6 shots (60-90s)
-   NEVER pad with shots that just show "the next step of the same action in the same location". The Kai-transforms-on-wasteland story above is a SIMPLE linear arc → 2-3 shots is correct, NOT 5-6.
+2. {TARGET_RUNTIME_RULE} {SUPPLIED_AUDIO_RUNTIME}
+   Narrative density decides how the beats are DISTRIBUTED across those shots, never how many there are: a simple linear arc still gets its full count — give every shot its own beat (setup / turn / consequence / echo), and find a genuinely new beat rather than padding with "the next step of the same action in the same location".
 3. VISUAL DISTINCTNESS — each shot must be meaningfully different from its neighbors. Two consecutive shots are RIGHT only if they differ on ≥2 of:
    - different primary_location
    - different visible character state (described in moment_description: clean vs wounded, calm vs enraged, intact vs bloodied — but DO NOT split into separate character entries; one character_id always)

@@ -28,6 +28,7 @@ from __future__ import annotations
 from .._shot_craft.brain_common import (
     BRAIN_FIELD_CHECKLIST,
     SUPPLIED_AUDIO_RUNTIME,
+    TARGET_RUNTIME_RULE,
     VO_SPEAKING_BUDGET,
     CATEGORY_LIST,
     OUTPUT_JSON_ONLY,
@@ -150,7 +151,7 @@ Valid ShotCategory values (multi-label per panel, ≥1 each — for ADS PREFER `
 
 HARD CONSTRAINTS:
 1. Each shot duration_s = 15.0 (LOCKED — max per-call duration of the target video model). A 15-20s ad = 1 shot; a 30s ad = 2 shots; pick the SMALLEST shot count the pitch needs. Each shot is ONE continuous video generation, internally consistent (identity / motion / lighting).
-2. SHOT COUNT FROM THE PITCH BEATS (hook / value / product hero / CTA), toward the brief's runtime target — NOT padded. A tight ~20s product ad is typically 1 shot whose panels carry hook → value → product hero → CTA; do NOT inflate to 4 shots just because there are 4 beats. {SUPPLIED_AUDIO_RUNTIME}
+2. {TARGET_RUNTIME_RULE} Distribute the pitch beats (hook / value / product hero / CTA) across those shots — a beat may span a shot or share one, but the count comes from the runtime. Only a brief that itself names a shorter runtime ('a 20-second ad' -> 1-2 shots) shrinks it. {SUPPLIED_AUDIO_RUNTIME}
 3. VISUAL DISTINCTNESS — if there is more than one shot, each must be meaningfully different from its neighbor (different primary_location / product framing scale in the EVENT / use-scene vs studio-hero / lighting key). If two consecutive shots aren't, MERGE them (give one 15s shot more panels) or DROP the weaker one. Do NOT write framing words (特写 / close-up) into moment_description — framing is the downstream planner's job.
 4. Each shot has **~4-5 panels (target 5, hard range 4-6)**. Panels' time_range tiles [0, 15.0] contiguously (no gaps, no overlap). Panel duration averages 2.5-4s and MUST vary with rhythm — do NOT default to uniform splits. NEVER use 7+ panels (storyboard gets cluttered, video model can't bind) and NEVER ≤3 (too sparse for 15s). Panels are INTERNAL beats inside ONE continuous video generation — they encode timeline in the text prompt, NOT separate generations / cuts.
 5. GROUNDED — product / brand / people identity preserved from the asset; claim NOTHING the brief doesn't (CRAFT #0). The product / logo prop carries ``reference_image_index``; a real person may too.

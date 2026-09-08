@@ -26,6 +26,7 @@ from __future__ import annotations
 from .._shot_craft.brain_common import (
     BRAIN_FIELD_CHECKLIST,
     SUPPLIED_AUDIO_RUNTIME,
+    TARGET_RUNTIME_RULE,
     VO_SPEAKING_BUDGET,
     CATEGORY_LIST,
     OUTPUT_JSON_ONLY,
@@ -142,7 +143,7 @@ Valid ShotCategory values (multi-label per panel, ≥1 each — for news prefer 
 
 HARD CONSTRAINTS:
 1. Each shot duration_s = 15.0 (LOCKED — max per-call duration of the target video model). Each shot is ONE continuous video generation.
-2. SHOT COUNT from item count + density toward the brief's runtime — the smallest count that reports every item clearly. Don't pad with shots that just re-show the same beat; don't merge unrelated items into one shot. (A ~45s bulletin with an open, two items, and a sign-off is typically 3 shots.) {SUPPLIED_AUDIO_RUNTIME}
+2. {TARGET_RUNTIME_RULE} Distribute open / items / sign-off across those shots — an item may take one shot or two, but the count comes from the runtime; don't merge unrelated items into one shot, don't pad by re-showing a beat. {SUPPLIED_AUDIO_RUNTIME}
 3. Each shot has ~4-5 panels (target 4-5, hard range 4-6). Panels' time_range tiles [0, 15.0] contiguously (no gaps, no overlap). Panel duration averages ~3-4s, varied — do NOT default to uniform splits.
 4. GROUNDED — report exactly the brief's items / facts / figures, unchanged, no invention (CRAFT #0).
 5. ``moment_description`` is WORDLESS — NO in-frame titles / labels / figures (CRAFT #4); headlines and numbers are spoken in the VO and burned as a subtitle downstream. B-roll stays brand-free (no logos / signage). NEVER write camera directives (运镜 belongs to the downstream shot prompt [镜头]) and NEVER write sub-second timing.

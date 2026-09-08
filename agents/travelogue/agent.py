@@ -28,6 +28,7 @@ from __future__ import annotations
 from .._shot_craft.brain_common import (
     BRAIN_FIELD_CHECKLIST,
     SUPPLIED_AUDIO_RUNTIME,
+    TARGET_RUNTIME_RULE,
     CATEGORY_LIST,
     OUTPUT_JSON_ONLY,
 )
@@ -156,7 +157,7 @@ Valid ShotCategory values (multi-label per panel, ≥1 each):
 
 HARD CONSTRAINTS (tour mode is looser on arc, stricter on observation discipline):
 1. Each shot duration_s = 15.0 (LOCKED — max per-call duration of the target video model). Each shot is ONE continuous video generation, internally fully consistent. Fewer shot-to-shot hand-offs = better continuity.
-2. SHOT COUNT: 3-5 (fewer than a narrative; tour pacing is slower, each shot lingers). Pick the smallest count that reveals the subject's facets — NEVER pad with shots that just repeat the same facet from a near-identical angle. {SUPPLIED_AUDIO_RUNTIME}
+2. {TARGET_RUNTIME_RULE} Each shot lingers on ONE facet of the subject — choose that many distinct facets (spatial sweep / temporal slice / angle / layered reveal) rather than repeating one from a near-identical angle. {SUPPLIED_AUDIO_RUNTIME}
 3. NO narrative arc. Shots present FACETS of the subject, with no required dramatic ordering. Spatial sweep / temporal slice / multi-angle / layered reveal are all valid. NEVER fake setup → climax → resolution.
 4. Each shot has 4-5 panels (target 4); panel duration averages 3-4s; panels' time_range tiles [0, 15.0] contiguously (no gaps, no overlap). Do NOT use 7+ panels (too dense) or ≤3 (too sparse). Per-panel duration MUST vary with rhythm — do NOT default to uniform splits.
 5. Each panel.categories is multi-label (≥1); pick ALL categories that apply.

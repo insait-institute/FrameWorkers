@@ -392,6 +392,16 @@ class LlmSubAgentPlanner:
                 )
                 plan = []
             if plan:
+                violation = _terminal_invariant_violation(plan)
+                if violation and attempt + 1 < attempts:
+                    logger.warning(
+                        "aplan_pipeline_upfront attempt %d/%d rejected — %s; retrying",
+                        attempt + 1, attempts, violation,
+                    )
+                    plan = []
+                elif violation:
+                    plan = _repair_terminal_invariant(plan, allowed, violation)
+            if plan:
                 break
             if attempt + 1 < attempts:
                 logger.warning(
@@ -478,6 +488,16 @@ class LlmSubAgentPlanner:
                 continue
             new_tail = _parse_plan(data, allowed, max_steps=max_steps)
             rationale = str(data.get("rationale") or "").strip()
+            violation = _terminal_invariant_violation(new_tail) if new_tail else None
+            if violation and attempt + 1 < attempts:
+                logger.warning(
+                    "replan_on_failure attempt %d/%d rejected — %s; retrying",
+                    attempt + 1, attempts, violation,
+                )
+                last_rationale = violation
+                continue
+            if violation:
+                new_tail = _repair_terminal_invariant(new_tail, allowed, violation)
             if new_tail:
                 return ReplanDecision(new_tail=new_tail, rationale=rationale)
             last_rationale = rationale or "replan produced empty plan"
@@ -492,6 +512,44 @@ class LlmSubAgentPlanner:
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+
+# Structural invariant, enforced in CODE rather than pleaded for in the prompt
+# (so it holds for the LoRA and Gemini alike and never touches the LoRA's bare
+# CORE prompt): a plan that renders video must END with CompositorAgent — the
+# step that turns clips into the film the visitor scans for. Gemini-routed
+# booth plans dropped it in 2 of 34 runs (2026-09). A retry usually fixes it;
+# on the last attempt the director appends it, loudly, rather than ship a run
+# with no final cut. Demo-first: a logged repair beats a failed film.
+_VIDEO_PRODUCERS = frozenset({"ClipAgent", "VideoExtendAgent"})
+_TERMINAL_AGENT = "CompositorAgent"
+
+
+def _terminal_invariant_violation(plan: List[PlanStepSpec]) -> Optional[str]:
+    ids = [s.agent_id for s in plan]
+    producers = [a for a in ids if a in _VIDEO_PRODUCERS]
+    if producers and ids[-1] != _TERMINAL_AGENT:
+        return (
+            f"plan renders video ({', '.join(producers)}) but does not end with "
+            f"{_TERMINAL_AGENT}: {ids}"
+        )
+    return None
+
+
+def _repair_terminal_invariant(
+    plan: List[PlanStepSpec], allowed: List[str], violation: str
+) -> List[PlanStepSpec]:
+    if _TERMINAL_AGENT not in set(allowed):
+        logger.error("cannot repair plan (%s): %s not in catalog", violation, _TERMINAL_AGENT)
+        return plan
+    fixed = [s for s in plan if s.agent_id != _TERMINAL_AGENT]
+    fixed.append(PlanStepSpec(
+        agent_id=_TERMINAL_AGENT,
+        intent="Assemble the rendered clips into the final film. (Appended by the "
+               "director: every plan that renders video must end here.)",
+    ))
+    logger.warning("plan repaired — %s; appended %s as the final step", violation, _TERMINAL_AGENT)
+    return fixed
 
 
 def _parse_plan(

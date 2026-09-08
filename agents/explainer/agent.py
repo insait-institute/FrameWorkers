@@ -33,6 +33,7 @@ from __future__ import annotations
 from .._shot_craft.brain_common import (
     BRAIN_FIELD_CHECKLIST,
     SUPPLIED_AUDIO_RUNTIME,
+    TARGET_RUNTIME_RULE,
     VO_SPEAKING_BUDGET,
     CATEGORY_LIST,
     OUTPUT_JSON_ONLY,
@@ -155,7 +156,7 @@ Valid ShotCategory values (multi-label per panel, ≥1 each — prefer ``explain
 
 HARD CONSTRAINTS:
 1. Each shot duration_s = 15.0 (LOCKED — the video model's per-call length; a technical constant, NOT a creative choice). Each shot is ONE continuous generation.
-2. SHOT COUNT IS DETERMINED BY CONTENT DENSITY toward the brief's soft runtime — the smallest count that delivers every required beat clearly. Don't pad; don't cram unrelated points into one shot. {SUPPLIED_AUDIO_RUNTIME}
+2. {TARGET_RUNTIME_RULE} Distribute the required beats across those shots — don't cram unrelated points into one shot, don't pad by re-showing a beat; split a dense point across two shots rather than dropping one. {SUPPLIED_AUDIO_RUNTIME}
 3. Each shot has **~4-5 panels (hard range 4-6)**; panels' time_range tiles [0, 15.0] contiguously (no gaps/overlaps); panel duration ~3-4s, varied with rhythm (do NOT default to uniform splits).
 4. Preserve the brief's content — every required fact / step / point present, in order; nothing invented (CRAFT #0).
 5. ``moment_description`` is a CLEAR, concrete, WORDLESS visual beat — NO in-frame text, labels, figures, or logos (CRAFT #4/#5); every word is spoken in the VO and burned as a subtitle downstream. No graphic content (CRAFT #6). NEVER write camera directives (运镜 belongs to the downstream [镜头]) and NEVER write sub-second timing.

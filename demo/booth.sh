@@ -198,7 +198,7 @@ self_check() {
   RID=$(printf 'header = "X-Booth-Token: %s"\n' "${FW_DEMO_SUBMIT_TOKEN:-}" \
         | curl -K - -s -X POST "http://127.0.0.1:$PORT/submit" \
                -H 'Content-Type: application/json' \
-               -d '{"goal":"booth self-check: a tiny film about a paper boat"}' \
+               -d '{"goal":"booth self-check: the lighthouse keeper on the last night before the light goes automatic"}' \
         | "$PY" -c "import json,sys;print(json.load(sys.stdin)['run_id'])" 2>/dev/null)
   [ -n "$RID" ] || die "self-check submit failed"
   verify_public_origin "$RID" "$BASE"

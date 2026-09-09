@@ -52,9 +52,14 @@ every slot). Keep it unset for booth rehearsals and frontend work.
 
 from __future__ import annotations
 
+import base64
+import io
 import json
+import mimetypes
 import os
 import queue
+import re
+import secrets
 import shutil
 import signal
 import socket
@@ -99,6 +104,20 @@ SUBMIT_TOKEN = os.getenv("FW_DEMO_SUBMIT_TOKEN", "")
 # Per-IP submission rate limit (the tunnel hands us the real client IP in
 # CF-Connecting-IP; request.remote_addr is just localhost behind cloudflared).
 RATE_LIMIT_PER_MIN = int(os.getenv("FW_DEMO_RATE_LIMIT", "6"))
+# Guest uploads through a ONE-TIME invite QR that the operator mints on demand
+# (/invite). The kiosk's own file inputs cannot work under the pool — they go to
+# the featured slot via vite's proxy, not to the slot the visitor's run lands
+# on — so multimodal input enters here instead and is pushed into the right
+# slot by _run_one just before the brief. Exposure is the operator's choice:
+# no invite, no upload surface; each invite dies on first use or after the TTL.
+INVITE_TTL_SEC = int(os.getenv("FW_DEMO_INVITE_TTL_SEC", "600"))
+UPLOAD_MAX_MB = int(os.getenv("FW_DEMO_UPLOAD_MAX_MB", "50"))
+UPLOAD_MAX_FILES = int(os.getenv("FW_DEMO_UPLOAD_MAX_FILES", "6"))
+UPLOAD_MAX_VIDEO_SEC = float(os.getenv("FW_DEMO_UPLOAD_MAX_VIDEO_SEC", "30"))
+GOAL_MAX_CHARS = 500
+# Visitor originals are deleted from demo/runs/<id>/uploads once the run ends
+# (the pipeline keeps its own intake copies). Set 0 to keep them.
+DELETE_UPLOADS_AFTER_RUN = os.getenv("FW_DEMO_DELETE_UPLOADS_AFTER_RUN", "1").strip().lower() not in {"0", "false", "no", "off"}
 
 POLL_SECONDS = 2.0
 SLOT_BOOT_TIMEOUT = 90.0
@@ -115,6 +134,7 @@ _TERMINAL_MARKERS = (
 )
 
 app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = (UPLOAD_MAX_MB * UPLOAD_MAX_FILES + 4) * 1024 * 1024
 
 
 def _client_ip() -> str:
@@ -154,6 +174,94 @@ def _check_admin_auth() -> None:
 # ---------------------------------------------------------------------------
 # Run records — the on-disk contract the QR page reads
 # ---------------------------------------------------------------------------
+
+
+# --- Guest invites -----------------------------------------------------------
+_INVITE_LOCK = threading.Lock()
+_INVITES: Dict[str, Dict[str, Any]] = {}
+_UNSAFE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def _invite_new() -> Dict[str, Any]:
+    now = time.time()
+    inv = {"token": secrets.token_urlsafe(12), "created_at": now,
+           "expires_at": now + INVITE_TTL_SEC, "used_run_id": None}
+    with _INVITE_LOCK:
+        _INVITES[inv["token"]] = inv
+    return dict(inv)
+
+
+def _invite_state(tok: str) -> tuple:
+    """(invite copy or None, state in {valid, used, expired, unknown})."""
+    with _INVITE_LOCK:
+        inv = _INVITES.get(tok)
+        if inv is None:
+            return None, "unknown"
+        if inv["used_run_id"]:
+            return dict(inv), "used"
+        if time.time() > inv["expires_at"]:
+            return dict(inv), "expired"
+        return dict(inv), "valid"
+
+
+def _invite_consume(tok: str, run_id: str) -> bool:
+    with _INVITE_LOCK:
+        inv = _INVITES.get(tok)
+        if inv is None or inv["used_run_id"] or time.time() > inv["expires_at"]:
+            return False
+        inv["used_run_id"] = run_id
+        return True
+
+
+def _safe_filename(name: str) -> str:
+    base = _UNSAFE.sub("_", os.path.basename(name or "")).strip("._") or "file"
+    return base[:80]
+
+
+def _media_kind(mime: str) -> str:
+    return mime.split("/", 1)[0] if mime and "/" in mime else ""
+
+
+def _video_seconds(path: Path) -> Optional[float]:
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+            capture_output=True, text=True, timeout=30,
+        )
+        return float(out.stdout.strip()) if out.returncode == 0 and out.stdout.strip() else None
+    except Exception:  # noqa: BLE001 — probing is best-effort
+        return None
+
+
+def _push_uploads(slot: "Slot", run_id: str) -> int:
+    """Send a run's guest uploads into ITS slot's workspace (raw_pending). Must
+    run before the brief is posted: the director reads pending uploads when it
+    plans and prepends the Intake steps. Returns the number pushed."""
+    updir = run_dir(run_id) / "uploads"
+    manifest = (read_status(run_id) or {}).get("uploads") or []
+    if not manifest or not updir.is_dir():
+        return 0
+    n = 0
+    for entry in manifest:
+        f = updir / str(entry.get("stored") or "")
+        if not f.is_file():
+            continue
+        body = {"mime": entry.get("mime") or "application/octet-stream",
+                "filename": entry.get("name") or f.name,
+                "data_b64": base64.b64encode(f.read_bytes()).decode("ascii")}
+        r = requests.post(f"{slot.base_url}/api/workspace/upload", json=body, timeout=300)
+        if r.status_code >= 400:
+            raise RuntimeError(f"slot{slot.index} rejected {f.name}: HTTP {r.status_code} {r.text[:200]}")
+        n += 1
+    return n
+
+
+def _cleanup_uploads(run_id: str) -> None:
+    if not DELETE_UPLOADS_AFTER_RUN:
+        return
+    updir = run_dir(run_id) / "uploads"
+    if updir.is_dir():
+        shutil.rmtree(updir, ignore_errors=True)
 
 
 def run_dir(run_id: str) -> Path:
@@ -734,6 +842,17 @@ def _run_one(slot: Slot, run_id: str) -> None:
     write_status(run_id, state="running", slot=slot.index, started_at=started, queue_position=None)
     POOL._drop_from_queue(run_id)
 
+    # Guest uploads (see /g/<invite>) go into THIS slot before the brief lands,
+    # so the planner sees them as pending uploads and prepends the Intake steps.
+    try:
+        n_up = _push_uploads(slot, run_id)
+    except Exception as exc:  # noqa: BLE001
+        write_status(run_id, state="failed", error=f"upload to slot failed: {exc}")
+        _write_result_page(run_id)
+        return
+    if n_up:
+        print(f"[slot{slot.index}] pushed {n_up} guest upload(s) for run {run_id}", flush=True)
+
     try:
         slot.submit(goal)
     except Exception as exc:
@@ -839,6 +958,7 @@ def _serve(slot: Slot, run_id: str) -> None:
         _write_result_page(run_id)
     finally:
         POOL._drop_from_queue(run_id)
+        _cleanup_uploads(run_id)
         if eager_recycle:
             try:
                 slot.recycle()
@@ -934,6 +1054,114 @@ def index() -> Any:
     /wall for the projector, /submit as the programmatic API, /admin.
     """
     return redirect("/wall", code=302)
+
+
+GUEST_PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1"><title>FrameWorkers · your film</title>\n<style>\n:root{--bg:#0b0d12;--card:#151924;--fg:#e8ebf2;--muted:#8b93a7;--accent:#f5b942}\nbody{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}\nmain{max-width:560px;margin:0 auto;padding:20px 16px 48px}\nh1{font-size:22px;margin:8px 0 4px}.sub{color:var(--muted);margin:0 0 18px;font-size:14px}\nlabel{display:block;font-weight:600;margin:16px 0 6px}\ntextarea{width:100%;box-sizing:border-box;min-height:110px;border-radius:10px;border:1px solid #2a3040;background:var(--card);color:var(--fg);padding:12px;font:inherit}\ninput[type=file]{display:block;width:100%;color:var(--muted)}\n.hint{color:var(--muted);font-size:13px;margin-top:6px}\nbutton{margin-top:22px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#1a1200;font:600 17px system-ui;cursor:pointer}\nbutton:disabled{opacity:.5}.msg{margin-top:14px;padding:12px;border-radius:10px;background:var(--card);color:var(--muted)}\n.bad{color:#ff8a8a}.dead{text-align:center;padding:60px 16px;color:var(--muted)}\n</style></head><body><main>\n__BODY__\n</main></body></html>'
+GUEST_FORM = '<h1>Make a one-minute film</h1>\n<p class="sub">Type your idea. Optionally add photos, a short clip or a sound — they are used as <b>inspiration and style reference</b> for the film.<br>输入你的想法；可选上传照片 / 短视频 / 声音，作为灵感与风格参考。</p>\n<form id="f">\n<label for="goal">Your idea / 你的想法</label>\n<textarea id="goal" name="goal" maxlength="__GOAL_MAX__" required placeholder="A lighthouse keeper on the last night before the light goes automatic…"></textarea>\n<label for="files">Photos · video · sound (optional)</label>\n<input id="files" name="files" type="file" multiple accept="image/*,video/*,audio/*">\n<div class="hint">Up to __MAX_FILES__ files, __MAX_MB__ MB each; video ≤ __MAX_VIDEO__ s.</div>\n<button id="go" type="submit">Make my film →</button>\n<div id="msg" class="msg" hidden></div>\n</form>\n<script>\nconst f=document.getElementById(\'f\'),msg=document.getElementById(\'msg\'),go=document.getElementById(\'go\');\nconst MAX_MB=__MAX_MB__,MAX_FILES=__MAX_FILES__;\nfunction say(t,bad){msg.hidden=false;msg.textContent=t;msg.className=\'msg\'+(bad?\' bad\':\'\')}\nf.addEventListener(\'submit\',async e=>{e.preventDefault();\n const files=[...document.getElementById(\'files\').files];\n if(files.length>MAX_FILES)return say(`Too many files (max ${MAX_FILES}).`,true);\n for(const x of files){if(x.size>MAX_MB*1024*1024)return say(`${x.name} is over ${MAX_MB} MB.`,true);\n  if(!/^(image|video|audio)\\//.test(x.type))return say(`${x.name}: only photos, video or audio.`,true);}\n go.disabled=true;say(files.length?`Uploading ${files.length} file(s)…`:\'Submitting…\');\n const fd=new FormData(f);\n try{const r=await fetch(location.pathname+\'/submit\',{method:\'POST\',body:fd});const j=await r.json().catch(()=>({}));\n  if(!r.ok)throw new Error(j.error||j.message||(\'HTTP \'+r.status));\n  say(\'Done — opening your film page…\');location.href=j.url;}\n catch(err){go.disabled=false;say(\'Could not submit: \'+err.message,true);}\n});\n</script>'
+OPERATOR_PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>FrameWorkers · invite</title>\n<style>body{margin:0;background:#0b0d12;color:#e8ebf2;font:16px system-ui,sans-serif}main{max-width:520px;margin:0 auto;padding:24px 16px;text-align:center}\nbutton{padding:14px 22px;border:0;border-radius:12px;background:#f5b942;color:#1a1200;font:600 17px system-ui;cursor:pointer}\nimg{width:min(78vw,360px);height:auto;background:#fff;padding:12px;border-radius:12px;margin-top:18px}\n.st{margin-top:12px;color:#8b93a7}.url{font-family:ui-monospace,monospace;font-size:13px;word-break:break-all;color:#8b93a7;margin-top:8px}\n.used{color:#7ee787}.dead{color:#ff8a8a}</style></head><body><main>\n<h2>Guest upload invite</h2>\n<p class="st">One QR = one visitor. It dies on first use or after __TTL__ s. Show it only when someone needs to add photos / video / sound.</p>\n<button id="new">New invite QR</button>\n<div id="box" hidden><img id="qr" alt="invite QR"><div id="url" class="url"></div><div id="st" class="st"></div></div>\n<script>\nconst tok=new URLSearchParams(location.search).get(\'token\')||\'\';let cur=null,timer=null;\ndocument.getElementById(\'new\').onclick=async()=>{\n const r=await fetch(\'/invite/new\',{method:\'POST\',headers:{\'X-Booth-Admin\':tok}});if(!r.ok)return alert(\'HTTP \'+r.status);\n cur=await r.json();document.getElementById(\'box\').hidden=false;\n document.getElementById(\'qr\').src=\'/invite/\'+cur.token+\'/qr.png?\'+Date.now();document.getElementById(\'url\').textContent=cur.url;\n clearInterval(timer);timer=setInterval(poll,3000);poll();};\nasync function poll(){if(!cur)return;const r=await fetch(\'/invite/\'+cur.token+\'/status\');const j=await r.json();const st=document.getElementById(\'st\');\n const left=Math.max(0,Math.round(cur.expires_at-Date.now()/1000));\n if(j.state===\'used\'){st.innerHTML=\'<span class="used">Used → run \'+j.run_id+\'</span>\';clearInterval(timer);}\n else if(j.state===\'expired\'){st.innerHTML=\'<span class="dead">Expired — mint a new one</span>\';clearInterval(timer);}\n else st.textContent=\'Waiting for a scan… expires in \'+left+\' s\';}\n</script></main></body></html>'
+
+# --- Guest invites (operator-minted, one-time) --------------------------------
+
+@app.get("/invite")
+def invite_page() -> Any:
+    """Operator page: mint a one-time QR that lets ONE visitor submit text plus
+    photos / video / sound from their phone. Admin-gated like /admin."""
+    _check_admin_auth()
+    return OPERATOR_PAGE.replace("__TTL__", str(INVITE_TTL_SEC))
+
+
+@app.post("/invite/new")
+def invite_new() -> Any:
+    _check_admin_auth()
+    inv = _invite_new()
+    return jsonify({"token": inv["token"], "url": f"{PUBLIC_BASE}/g/{inv['token']}",
+                    "expires_at": inv["expires_at"], "ttl_sec": INVITE_TTL_SEC})
+
+
+@app.get("/invite/<tok>/status")
+def invite_status(tok: str) -> Any:
+    inv, state = _invite_state(tok)
+    if inv is None:
+        abort(404)
+    return jsonify({"state": state, "run_id": inv.get("used_run_id"), "expires_at": inv["expires_at"]})
+
+
+@app.get("/invite/<tok>/qr.png")
+def invite_qr(tok: str) -> Any:
+    inv, _state = _invite_state(tok)
+    if inv is None:
+        abort(404)
+    buf = io.BytesIO()
+    segno.make(f"{PUBLIC_BASE}/g/{tok}", error="m").save(buf, kind="png", scale=8, border=2)
+    buf.seek(0)
+    return send_file(buf, mimetype="image/png", max_age=0)
+
+
+def _guest_dead_page(state: str) -> str:
+    text = {"used": "This link has already been used.", "expired": "This link has expired."}.get(
+        state, "This link is not valid.")
+    return GUEST_PAGE.replace("__BODY__", f'<div class="dead"><h1>{text}</h1><p>Ask the booth crew for a new code.<br>请向展台工作人员要一个新的二维码。</p></div>')
+
+
+@app.get("/g/<tok>")
+def guest_page(tok: str) -> Any:
+    inv, state = _invite_state(tok)
+    if state != "valid":
+        return _guest_dead_page(state), (410 if inv else 404)
+    body = (GUEST_FORM.replace("__GOAL_MAX__", str(GOAL_MAX_CHARS)).replace("__MAX_FILES__", str(UPLOAD_MAX_FILES))
+            .replace("__MAX_MB__", str(UPLOAD_MAX_MB)).replace("__MAX_VIDEO__", f"{UPLOAD_MAX_VIDEO_SEC:g}"))
+    return GUEST_PAGE.replace("__BODY__", body)
+
+
+@app.post("/g/<tok>/submit")
+def guest_submit(tok: str) -> Any:
+    inv, state = _invite_state(tok)
+    if state != "valid":
+        return jsonify({"error": f"invite {state}"}), (410 if inv else 404)
+    if _rate_limited(_client_ip()):
+        abort(429, "too many submissions — slow down")
+    goal = str(request.form.get("goal") or "").strip()[:GOAL_MAX_CHARS]
+    if not goal:
+        return jsonify({"error": "please describe your film"}), 400
+    files = [f for f in request.files.getlist("files") if f and f.filename]
+    if len(files) > UPLOAD_MAX_FILES:
+        return jsonify({"error": f"too many files (max {UPLOAD_MAX_FILES})"}), 400
+
+    run_id = uuid.uuid4().hex[:8]
+    updir = run_dir(run_id) / "uploads"
+    updir.mkdir(parents=True, exist_ok=True)
+    manifest: List[Dict[str, Any]] = []
+    for i, f in enumerate(files):
+        mime = (f.mimetype or "").strip()
+        if not mime or mime == "application/octet-stream":
+            mime = mimetypes.guess_type(f.filename)[0] or ""
+        kind = _media_kind(mime)
+        if kind not in {"image", "video", "audio"}:
+            shutil.rmtree(updir, ignore_errors=True)
+            return jsonify({"error": f"{f.filename}: only photos, video or audio"}), 400
+        stored = f"{i:02d}__{_safe_filename(f.filename)}"
+        path = updir / stored
+        f.save(str(path))
+        size = path.stat().st_size
+        if size == 0 or size > UPLOAD_MAX_MB * 1024 * 1024:
+            shutil.rmtree(updir, ignore_errors=True)
+            return jsonify({"error": f"{f.filename}: empty or over {UPLOAD_MAX_MB} MB"}), 400
+        if kind == "video":
+            secs = _video_seconds(path)
+            if secs is not None and secs > UPLOAD_MAX_VIDEO_SEC + 0.5:
+                shutil.rmtree(updir, ignore_errors=True)
+                return jsonify({"error": f"{f.filename}: video is {secs:.0f}s, max {UPLOAD_MAX_VIDEO_SEC:g}s"}), 400
+        manifest.append({"stored": stored, "name": f.filename, "mime": mime, "size": size})
+
+    if not _invite_consume(tok, run_id):
+        shutil.rmtree(run_dir(run_id), ignore_errors=True)
+        return jsonify({"error": "invite already used"}), 410
+    write_status(run_id, goal=goal, state="queued", created_at=time.time(),
+                 source="guest", uploads=manifest)
+    position = POOL.enqueue(run_id)
+    write_status(run_id, queue_position=position)
+    print(f"[dispatcher] guest run {run_id}: {len(manifest)} upload(s), invite {tok[:6]}…", flush=True)
+    return jsonify({"run_id": run_id, "url": f"{PUBLIC_BASE}/r/{run_id}", "uploads": len(manifest)})
 
 
 @app.post("/submit")

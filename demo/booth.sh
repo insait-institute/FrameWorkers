@@ -234,6 +234,8 @@ PYEOF
   squeue -u "$USER" -h -n router-lora -o "gpu job     : %i %T on %R" 2>/dev/null | head -1 || true
   [ -s "$STATE/public_base.txt" ] && [ -s "$STATE/admin_token" ] && \
     echo "admin URL   : $(cat "$STATE/public_base.txt")/admin?token=$(cat "$STATE/admin_token")"
+  [ -s "$STATE/public_base.txt" ] && [ -s "$STATE/admin_token" ] && \
+    echo "invite URL  : $(cat "$STATE/public_base.txt")/invite?token=$(cat "$STATE/admin_token")   (one-time guest upload QR)"
   echo "──────────────────────────────────────────────"
 }
 

@@ -12,7 +12,7 @@
     @pointerleave="armCancel"
     @pointercancel="armCancel"
     @contextmenu.prevent
-  >⋯</button>
+  >⋯ staff</button>
 
   <div v-if="open" class="staff-overlay" @click.self="close">
     <div class="staff-modal">
@@ -111,9 +111,10 @@ export default {
 </script>
 
 <style scoped>
-.staff-btn{position:fixed;right:10px;bottom:10px;z-index:900;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.15);
-  background:rgba(20,24,34,.55);color:rgba(255,255,255,.45);font-size:18px;line-height:1;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .15s}
-.staff-btn.arming{transform:scale(1.25);color:#f5b942;border-color:#f5b942}
+.staff-btn{position:fixed;right:12px;bottom:12px;z-index:2000;height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(20,24,34,.22);
+  background:rgba(255,255,255,.78);color:rgba(20,24,34,.62);font:600 12px/28px system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;
+  user-select:none;-webkit-user-select:none;touch-action:none;backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.08);transition:transform .15s,color .15s,border-color .15s}
+.staff-btn.arming{transform:scale(1.08);color:#a86a00;border-color:#f5b942;background:#fff6dd}
 .staff-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
 .staff-modal{width:min(92vw,420px);background:#151924;color:#e8ebf2;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5);font:15px system-ui,sans-serif}
 .staff-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}

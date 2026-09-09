@@ -204,6 +204,13 @@ export default {
       })
       return { nodes, edges }
     },
+    currentIndex() {
+      return this.flatSteps.findIndex(c => c.isCurrent)
+    },
+    runOver() {
+      return this.flatSteps.length > 0 && this.currentIndex < 0 &&
+        this.flatSteps.every(c => ['COMPLETED', 'CANCELLED', 'FAILED'].includes(c.step && c.step.status))
+    },
     currentStep() {
       if (this.pbOn) {
         if (this.pbCurrent < 0 || this.pbCurrent >= this.flatSteps.length) return ''
@@ -246,9 +253,16 @@ export default {
     // current flag / revealed artifacts so the run appears to unfold live.
     displayCells() {
       if (!this.pbOn) {
-        return this.flatSteps.map(cell => ({
+        // Live: the step the pointer is on stays expanded so the operator sees
+        // what is being made without touching the tablet; when the run is over
+        // the last step stays open (the film). Everything else collapses unless
+        // the visitor opened it by hand (StepCard keeps its own `expanded`).
+        const focus = this.currentIndex >= 0 ? this.currentIndex
+          : (this.runOver ? this.flatSteps.length - 1 : -1)
+        return this.flatSteps.map((cell, i) => ({
           step_id: cell.step_id, step: cell.step, globalIndex: cell.globalIndex,
-          isCurrent: cell.isCurrent, artifacts: this.artifactsByStep[cell.step_id] || [], forceOpen: false
+          isCurrent: cell.isCurrent, artifacts: this.artifactsByStep[cell.step_id] || [],
+          forceOpen: i === focus
         }))
       }
       // demo playback: render a GROWING list — steps appear one-by-one
@@ -294,6 +308,13 @@ export default {
     if (this.lastActionTimer) clearTimeout(this.lastActionTimer)
     if (this.pbTimer) clearInterval(this.pbTimer)
     if (this.demoTimer) clearTimeout(this.demoTimer)
+  },
+  watch: {
+    // Follow the pointer: bring the running step into view as the run advances
+    // (playback has its own scrolling; don't fight it).
+    currentIndex(i) {
+      if (i >= 0 && !this.pbOn) this.$nextTick(() => this.scrollToStep(i))
+    }
   },
   methods: {
     async fetchAll() {

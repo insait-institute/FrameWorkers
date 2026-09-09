@@ -171,6 +171,21 @@ def _check_admin_auth() -> None:
         abort(403)
 
 
+def _check_staff_auth() -> None:
+    """Admin token OR the kiosk's submit token. Minting a one-time invite is
+    the same privilege as submitting one run, and the kiosk already carries the
+    submit token (vite's proxy injects it), so its staff button can mint
+    without ever seeing the admin token."""
+    if not (ADMIN_TOKEN or SUBMIT_TOKEN):
+        return
+    if ADMIN_TOKEN and (request.args.get("token") == ADMIN_TOKEN
+                        or request.headers.get("X-Booth-Admin") == ADMIN_TOKEN):
+        return
+    if SUBMIT_TOKEN and request.headers.get("X-Booth-Token") == SUBMIT_TOKEN:
+        return
+    abort(403)
+
+
 # ---------------------------------------------------------------------------
 # Run records — the on-disk contract the QR page reads
 # ---------------------------------------------------------------------------
@@ -1072,7 +1087,7 @@ def invite_page() -> Any:
 
 @app.post("/invite/new")
 def invite_new() -> Any:
-    _check_admin_auth()
+    _check_staff_auth()
     inv = _invite_new()
     return jsonify({"token": inv["token"], "url": f"{PUBLIC_BASE}/g/{inv['token']}",
                     "expires_at": inv["expires_at"], "ttl_sec": INVITE_TTL_SEC})

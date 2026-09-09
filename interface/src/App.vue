@@ -8,6 +8,7 @@
     <!-- Right: chat (user input + delivered video) -->
     <div class="chat-area">
       <ChatWindow />
+      <StaffInvite />
     </div>
   </div>
 </template>
@@ -15,10 +16,12 @@
 <script>
 import ProcessPanel from './components/ProcessPanel.vue'
 import ChatWindow from './components/ChatWindow.vue'
+import StaffInvite from './components/StaffInvite.vue'
 
 export default {
   name: 'App',
   components: {
+    StaffInvite,
     ProcessPanel,
     ChatWindow
   }

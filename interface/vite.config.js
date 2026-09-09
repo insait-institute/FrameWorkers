@@ -12,6 +12,14 @@ export default defineConfig({
         target: 'http://127.0.0.1:8080',
         changeOrigin: true
       },
+      // Staff invite QR (long-press the corner button in the kiosk): the
+      // dispatcher's /invite/new accepts the kiosk's submit token, which this
+      // proxy injects; /invite/<tok>/qr.png and /status are token-secret.
+      '/invite': {
+        target: 'http://127.0.0.1:8080',
+        changeOrigin: true,
+        headers: { 'X-Booth-Token': process.env.FW_DEMO_SUBMIT_TOKEN || '' }
+      },
       '/api': {
         // The booth runs a pool of backends (demo/dispatcher.py), so /api goes
         // to the dispatcher, which forwards to whichever slot is currently

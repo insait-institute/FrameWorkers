@@ -96,7 +96,7 @@ export default {
 </script>
 
 <style scoped>
-.staff-btn{position:fixed;right:12px;bottom:12px;z-index:2000;height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(20,24,34,.22);
+.staff-btn{position:fixed;right:14px;top:14px;z-index:2000;height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(20,24,34,.22);
   background:rgba(255,255,255,.78);color:rgba(20,24,34,.62);font:600 12px/28px system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.08);transition:transform .15s,color .15s,border-color .15s}
 .staff-btn:hover,.staff-btn:active{color:#a86a00;border-color:#f5b942;background:#fff6dd}

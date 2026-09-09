@@ -57,7 +57,15 @@ export default {
     }
   },
   methods: {
-    async show() { this.open = true; if (!this.invite || this.state !== 'valid') await this.mint() },
+    async show() {
+      this.open = true
+      // Reuse the current QR while it is still valid — the operator may open and
+      // close the sheet several times while one visitor scans. Ask the server
+      // first: it may have been used or expired while the sheet was closed.
+      if (this.invite && this.state === 'valid') await this.refresh()
+      if (!this.invite || this.state !== 'valid') await this.mint()
+      else if (!this.pollTimer) this.startTimers()
+    },
     close() { this.open = false; this.stopTimers() },
     async mint() {
       this.minting = true; this.error = ''; this.stopTimers()
@@ -77,17 +85,17 @@ export default {
         this.secondsLeft = Math.max(0, Math.round(this.invite.expires_at - Date.now() / 1000))
       }
       tick(); this.tickTimer = setInterval(tick, 1000)
-      const poll = async () => {
-        if (!this.invite) return
-        try {
-          const r = await fetch(`/invite/${this.invite.token}/status`)
-          if (!r.ok) return
-          const j = await r.json()
-          this.state = j.state; this.runId = j.run_id
-          if (j.state !== 'valid') this.stopTimers()
-        } catch (e) { /* transient; keep polling */ }
-      }
-      poll(); this.pollTimer = setInterval(poll, 3000)
+      this.refresh(); this.pollTimer = setInterval(() => this.refresh(), 3000)
+    },
+    async refresh() {
+      if (!this.invite) return
+      try {
+        const r = await fetch(`/invite/${this.invite.token}/status`)
+        if (!r.ok) return
+        const j = await r.json()
+        this.state = j.state; this.runId = j.run_id
+        if (j.state !== 'valid') this.stopTimers()
+      } catch (e) { /* transient; keep polling */ }
     },
     stopTimers() { clearInterval(this.pollTimer); clearInterval(this.tickTimer); this.pollTimer = this.tickTimer = null }
   },

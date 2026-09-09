@@ -46,6 +46,9 @@ def chat_content_as_user_text(raw: Any) -> str:
 
 def _post_director_quiet(client: BackendAPIClient, content: str) -> None:
     try:
+        # Who said it travels in sender_type; both UIs style bubbles by it, and the
+        # dispatcher's phone feed keys on it too. The old "[DirectorAgent]" text tag
+        # baked into every line was a duplicate of that (removed 2026-09-09).
         client.create_message(content, sender_type="director")
     except Exception:
         pass
@@ -311,14 +314,14 @@ def _execute_planned_steps(
             logger.error("get_next_step failed: %s", exc)
             _post_director_quiet(
                 client,
-                f"[{config.DIRECTOR_AGENT_NAME}] get_next_step error, stopping: {exc}",
+                f"get_next_step error, stopping: {exc}",
             )
             return
         if not next_step:
             # No more pending steps — plan fully executed.
             _post_director_quiet(
                 client,
-                f"[{config.DIRECTOR_AGENT_NAME}] Pipeline complete.",
+                f"Pipeline complete.",
             )
             return
 
@@ -333,7 +336,7 @@ def _execute_planned_steps(
             if not _safe_advance(client):
                 _post_director_quiet(
                     client,
-                    f"[{config.DIRECTOR_AGENT_NAME}] Pipeline complete.",
+                    f"Pipeline complete.",
                 )
                 return
             continue
@@ -346,7 +349,7 @@ def _execute_planned_steps(
             if not _safe_advance(client):
                 _post_director_quiet(
                     client,
-                    f"[{config.DIRECTOR_AGENT_NAME}] Pipeline complete.",
+                    f"Pipeline complete.",
                 )
                 return
             continue
@@ -381,13 +384,13 @@ def _execute_planned_steps(
             if halt_reason:
                 _post_director_quiet(
                     client,
-                    f"[{config.DIRECTOR_AGENT_NAME}] Pipeline halted: {halt_reason}",
+                    f"Pipeline halted: {halt_reason}",
                 )
                 return
             if not _safe_advance(client):
                 _post_director_quiet(
                     client,
-                    f"[{config.DIRECTOR_AGENT_NAME}] Pipeline complete.",
+                    f"Pipeline complete.",
                 )
                 return
             continue
@@ -418,7 +421,7 @@ def _execute_planned_steps(
             if halt_reason:
                 _post_director_quiet(
                     client,
-                    f"[{config.DIRECTOR_AGENT_NAME}] Pipeline halted: {halt_reason}",
+                    f"Pipeline halted: {halt_reason}",
                 )
                 return
 
@@ -429,13 +432,13 @@ def _execute_planned_steps(
         if not _safe_advance(client):
             _post_director_quiet(
                 client,
-                f"[{config.DIRECTOR_AGENT_NAME}] Pipeline complete.",
+                f"Pipeline complete.",
             )
             return
 
     _post_director_quiet(
         client,
-        f"[{config.DIRECTOR_AGENT_NAME}] Pipeline reached per-cycle execution budget "
+        f"Pipeline reached per-cycle execution budget "
         f"({config.MAX_EXECUTIONS_PER_CYCLE}); stopping.",
     )
 
@@ -474,7 +477,7 @@ def _announce_step(
     status: str,
     result: Optional[Dict[str, Any]],
 ) -> None:
-    body = f"[{config.DIRECTOR_AGENT_NAME}] {agent_id} → {status or 'UNKNOWN'}"
+    body = f"{agent_id} → {status or 'UNKNOWN'}"
     err = (result or {}).get("error")
     if err:
         body += f"\nerror: {err}"
@@ -582,7 +585,7 @@ def _handle_failure(
         )
         _post_director_quiet(
             client,
-            f"[{config.DIRECTOR_AGENT_NAME}] Replanned tail ({len(decision.new_tail)} steps): "
+            f"Replanned tail ({len(decision.new_tail)} steps): "
             f"{decision.rationale}",
         )
         return replans_used + 1, None
@@ -648,7 +651,7 @@ def run_plan_pipeline(
     if not plan:
         _post_director_quiet(
             client,
-            f"[{config.DIRECTOR_AGENT_NAME}] Planner returned no plan; nothing to do.",
+            f"Planner returned no plan; nothing to do.",
         )
         return
 
@@ -660,13 +663,13 @@ def run_plan_pipeline(
     if not created_step_ids:
         _post_director_quiet(
             client,
-            f"[{config.DIRECTOR_AGENT_NAME}] Failed to persist plan to Plan Stack.",
+            f"Failed to persist plan to Plan Stack.",
         )
         return
 
     _post_director_quiet(
         client,
-        f"[{config.DIRECTOR_AGENT_NAME}] Plan persisted ({len(created_step_ids)} steps): "
+        f"Plan persisted ({len(created_step_ids)} steps): "
         + ", ".join(f"{spec.agent_id}" for spec in plan),
     )
 

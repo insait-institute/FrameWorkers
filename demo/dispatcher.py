@@ -593,6 +593,8 @@ def _compact_feed(messages: List[Dict[str, Any]], keep: int = 30) -> List[Dict[s
         if not text:
             continue
         who = "you"
+        # Messages before 2026-09-09 carried a "[DirectorAgent]" text tag; new ones
+        # rely on sender_type alone. Keep stripping so archived runs render clean.
         if text.startswith("[DirectorAgent]"):
             who = "director"
             text = text[len("[DirectorAgent]"):].strip()

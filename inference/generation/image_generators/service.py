@@ -640,7 +640,10 @@ class GeminiImageService(ImageService):
         base_url: str | None = None,
         retry_base_delay: float = 2.0,
         retry_max_delay: float = 30.0,
-        max_attempts: int = 4,
+        # 6, not 4: gemini-3-pro-image-preview returns 503 UNAVAILABLE ("high
+        # demand") in bursts — two back-to-back on a lone request on 2026-09-09.
+        # With 2/4/8/16/30/30s backoff this rides out ~1.5 min of it.
+        max_attempts: int = 6,
         resolution: str | None = None,
     ) -> None:
         self._api_key = api_key or os.getenv("GEMINI_API_KEY", "")

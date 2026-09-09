@@ -1071,8 +1071,51 @@ def index() -> Any:
     return redirect("/wall", code=302)
 
 
-GUEST_PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1"><title>FrameWorkers · your film</title>\n<style>\n:root{--bg:#0b0d12;--card:#151924;--fg:#e8ebf2;--muted:#8b93a7;--accent:#f5b942}\nbody{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}\nmain{max-width:560px;margin:0 auto;padding:20px 16px 48px}\nh1{font-size:22px;margin:8px 0 4px}.sub{color:var(--muted);margin:0 0 18px;font-size:14px}\nlabel{display:block;font-weight:600;margin:16px 0 6px}\ntextarea{width:100%;box-sizing:border-box;min-height:110px;border-radius:10px;border:1px solid #2a3040;background:var(--card);color:var(--fg);padding:12px;font:inherit}\ninput[type=file]{display:block;width:100%;color:var(--muted)}\n.hint{color:var(--muted);font-size:13px;margin-top:6px}\nbutton{margin-top:22px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#1a1200;font:600 17px system-ui;cursor:pointer}\nbutton:disabled{opacity:.5}.msg{margin-top:14px;padding:12px;border-radius:10px;background:var(--card);color:var(--muted)}\n.bad{color:#ff8a8a}.dead{text-align:center;padding:60px 16px;color:var(--muted)}\n</style></head><body><main>\n__BODY__\n</main></body></html>'
-GUEST_FORM = '<h1>Make a one-minute film</h1>\n<p class="sub">Type your idea. Optionally add photos, a short clip or a sound — they are used as <b>inspiration and style reference</b> for the film.<br>输入你的想法；可选上传照片 / 短视频 / 声音，作为灵感与风格参考。</p>\n<form id="f">\n<label for="goal">Your idea / 你的想法</label>\n<textarea id="goal" name="goal" maxlength="__GOAL_MAX__" required placeholder="A lighthouse keeper on the last night before the light goes automatic…"></textarea>\n<label for="files">Photos · video · sound (optional)</label>\n<input id="files" name="files" type="file" multiple accept="image/*,video/*,audio/*">\n<div class="hint">Up to __MAX_FILES__ files, __MAX_MB__ MB each; video ≤ __MAX_VIDEO__ s.</div>\n<button id="go" type="submit">Make my film →</button>\n<div id="msg" class="msg" hidden></div>\n</form>\n<script>\nconst f=document.getElementById(\'f\'),msg=document.getElementById(\'msg\'),go=document.getElementById(\'go\');\nconst MAX_MB=__MAX_MB__,MAX_FILES=__MAX_FILES__;\nfunction say(t,bad){msg.hidden=false;msg.textContent=t;msg.className=\'msg\'+(bad?\' bad\':\'\')}\nf.addEventListener(\'submit\',async e=>{e.preventDefault();\n const files=[...document.getElementById(\'files\').files];\n if(files.length>MAX_FILES)return say(`Too many files (max ${MAX_FILES}).`,true);\n for(const x of files){if(x.size>MAX_MB*1024*1024)return say(`${x.name} is over ${MAX_MB} MB.`,true);\n  if(!/^(image|video|audio)\\//.test(x.type))return say(`${x.name}: only photos, video or audio.`,true);}\n go.disabled=true;say(files.length?`Uploading ${files.length} file(s)…`:\'Submitting…\');\n const fd=new FormData(f);\n try{const r=await fetch(location.pathname+\'/submit\',{method:\'POST\',body:fd});const j=await r.json().catch(()=>({}));\n  if(!r.ok)throw new Error(j.error||j.message||(\'HTTP \'+r.status));\n  say(\'Done — opening your film page…\');location.href=j.url;}\n catch(err){go.disabled=false;say(\'Could not submit: \'+err.message,true);}\n});\n</script>'
+GUEST_PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1"><title>FrameWorkers · your film</title>\n<style>\n:root{--bg:#0b0d12;--card:#151924;--fg:#e8ebf2;--muted:#8b93a7;--accent:#f5b942}\nbody{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}\nmain{max-width:560px;margin:0 auto;padding:20px 16px 48px}\nh1{font-size:22px;margin:8px 0 4px}.sub{color:var(--muted);margin:0 0 18px;font-size:14px}\nlabel{display:block;font-weight:600;margin:16px 0 6px}\ntextarea{width:100%;box-sizing:border-box;min-height:110px;border-radius:10px;border:1px solid #2a3040;background:var(--card);color:var(--fg);padding:12px;font:inherit}\ninput[type=file]{display:block;width:100%;color:var(--muted)}\n.hint{color:var(--muted);font-size:13px;margin-top:6px}\nbutton{margin-top:22px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#1a1200;font:600 17px system-ui;cursor:pointer}\nbutton:disabled{opacity:.5}.msg{margin-top:14px;padding:12px;border-radius:10px;background:var(--card);color:var(--muted)}\n.bad{color:#ff8a8a}.dead{text-align:center;padding:60px 16px;color:var(--muted)}button.add{margin-top:0;background:var(--card);color:var(--fg);border:1px dashed #3a4256;font-weight:600}.list{list-style:none;padding:0;margin:0}.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:14px;color:var(--fg);word-break:break-all}.list .rm{width:auto;margin:0;padding:0 6px;background:none;color:var(--muted);font-size:18px;line-height:1}\n</style></head><body><main>\n__BODY__\n</main></body></html>'
+GUEST_FORM = ('<h1>Make a one-minute film</h1>\n'
+ '<p class="sub">Type your idea. Optionally add photos, a short clip or a sound — they are used as <b>inspiration and style reference</b> for the film.<br>输入你的想法；可选上传照片 / 短视频 / 声音，作为灵感与风格参考。</p>\n'
+ '<form id="f" novalidate>\n'
+ '<label for="goal">Your idea / 你的想法</label>\n'
+ '<textarea id="goal" name="goal" maxlength="__GOAL_MAX__" placeholder="A lighthouse keeper on the last night before the light goes automatic…"></textarea>\n'
+ '<label>Photos · video · sound (optional) / 照片 · 视频 · 声音（可选）</label>\n'
+ '<input id="files" type="file" multiple accept="image/*,video/*,audio/*" style="display:none">\n'
+ '<button id="add" type="button" class="add">＋ Add photos / video / sound · 添加素材</button>\n'
+ '<ul id="list" class="list"></ul>\n'
+ '<div class="hint">Up to __MAX_FILES__ files, __MAX_MB__ MB each; video ≤ __MAX_VIDEO__ s. Tap “Add” again for more. 可多次添加。</div>\n'
+ '<button id="go" type="submit">Make my film →</button>\n'
+ '<div id="msg" class="msg" hidden></div>\n'
+ '</form>\n'
+ '<script>\n'
+ "const f=document.getElementById('f'),msg=document.getElementById('msg'),go=document.getElementById('go'),goal=document.getElementById('goal'),\n"
+ "      inp=document.getElementById('files'),add=document.getElementById('add'),list=document.getElementById('list');\n"
+ 'const MAX_MB=__MAX_MB__,MAX_FILES=__MAX_FILES__;let picked=[];\n'
+ "function say(t,bad){msg.hidden=false;msg.textContent=t;msg.className='msg'+(bad?' bad':'')}\n"
+ "function fmt(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}\n"
+ "function kind(x){const t=x.type||'';if(/^image\\//.test(t))return 'photo';if(/^video\\//.test(t))return 'video';if(/^audio\\//.test(t))return 'sound';return (x.name.split('.').pop()||'file').toLowerCase()}\n"
+ "function render(){list.innerHTML='';picked.forEach((x,i)=>{const li=document.createElement('li');\n"
+ "  li.innerHTML='<span></span><button type=\"button\" class=\"rm\" aria-label=\"remove\">×</button>';\n"
+ "  li.firstChild.textContent=kind(x)+' · '+x.name+' · '+fmt(x.size);\n"
+ "  li.lastChild.onclick=()=>{picked.splice(i,1);render()};list.appendChild(li)});\n"
+ "  add.textContent=picked.length?'＋ Add more · 再添加':'＋ Add photos / video / sound · 添加素材'}\n"
+ "add.onclick=()=>{inp.value='';inp.click()};\n"
+ "inp.addEventListener('change',()=>{const got=[...inp.files];if(!got.length)return;\n"
+ "  for(const x of got){if(x.size>MAX_MB*1024*1024){say(`${x.name} is over ${MAX_MB} MB.`,true);continue}\n"
+ "    const t=x.type||'';if(t&&!/^(image|video|audio)\\//.test(t)){say(`${x.name}: only photos, video or audio.`,true);continue}\n"
+ "    if(!picked.some(p=>p.name===x.name&&p.size===x.size))picked.push(x)}\n"
+ "  if(picked.length>MAX_FILES){picked=picked.slice(0,MAX_FILES);say(`Only the first ${MAX_FILES} files are kept.`,true)}\n"
+ "  else say(`${picked.length} file(s) attached. 已添加 ${picked.length} 个文件。`);\n"
+ "  render()});\n"
+ "f.addEventListener('submit',async e=>{e.preventDefault();\n"
+ " const idea=goal.value.trim();\n"
+ " if(!idea){say('Please type your idea first. 请先输入你的想法。',true);goal.focus();return}\n"
+ " go.disabled=true;say(picked.length?`Uploading ${picked.length} file(s)… 上传中`:'Submitting… 提交中');\n"
+ " const fd=new FormData();fd.append('goal',idea);for(const x of picked)fd.append('files',x,x.name);\n"
+ " try{const r=await fetch(location.pathname+'/submit',{method:'POST',body:fd});const j=await r.json().catch(()=>({}));\n"
+ "  if(!r.ok)throw new Error(j.error||j.message||('HTTP '+r.status));\n"
+ "  say('Done — opening your film page… 完成，正在打开影片页');location.href=j.url;}\n"
+ " catch(err){go.disabled=false;say('Could not submit: '+err.message,true);}\n"
+ '});\n'
+ '</script>')
 OPERATOR_PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>FrameWorkers · invite</title>\n<style>body{margin:0;background:#0b0d12;color:#e8ebf2;font:16px system-ui,sans-serif}main{max-width:520px;margin:0 auto;padding:24px 16px;text-align:center}\nbutton{padding:14px 22px;border:0;border-radius:12px;background:#f5b942;color:#1a1200;font:600 17px system-ui;cursor:pointer}\nimg{width:min(78vw,360px);height:auto;background:#fff;padding:12px;border-radius:12px;margin-top:18px}\n.st{margin-top:12px;color:#8b93a7}.url{font-family:ui-monospace,monospace;font-size:13px;word-break:break-all;color:#8b93a7;margin-top:8px}\n.used{color:#7ee787}.dead{color:#ff8a8a}</style></head><body><main>\n<h2>Guest upload invite</h2>\n<p class="st">One QR = one visitor. It dies on first use or after __TTL__ s. Show it only when someone needs to add photos / video / sound.</p>\n<button id="new">New invite QR</button>\n<div id="box" hidden><img id="qr" alt="invite QR"><div id="url" class="url"></div><div id="st" class="st"></div></div>\n<script>\nconst tok=new URLSearchParams(location.search).get(\'token\')||\'\';let cur=null,timer=null;\ndocument.getElementById(\'new\').onclick=async()=>{\n const r=await fetch(\'/invite/new\',{method:\'POST\',headers:{\'X-Booth-Admin\':tok}});if(!r.ok)return alert(\'HTTP \'+r.status);\n cur=await r.json();document.getElementById(\'box\').hidden=false;\n document.getElementById(\'qr\').src=\'/invite/\'+cur.token+\'/qr.png?\'+Date.now();document.getElementById(\'url\').textContent=cur.url;\n clearInterval(timer);timer=setInterval(poll,3000);poll();};\nasync function poll(){if(!cur)return;const r=await fetch(\'/invite/\'+cur.token+\'/status\');const j=await r.json();const st=document.getElementById(\'st\');\n const left=Math.max(0,Math.round(cur.expires_at-Date.now()/1000));\n if(j.state===\'used\'){st.innerHTML=\'<span class="used">Used → run \'+j.run_id+\'</span>\';clearInterval(timer);}\n else if(j.state===\'expired\'){st.innerHTML=\'<span class="dead">Expired — mint a new one</span>\';clearInterval(timer);}\n else st.textContent=\'Waiting for a scan… expires in \'+left+\' s\';}\n</script></main></body></html>'
 
 # --- Guest invites (operator-minted, one-time) --------------------------------
@@ -1123,6 +1166,7 @@ def guest_page(tok: str) -> Any:
     inv, state = _invite_state(tok)
     if state != "valid":
         return _guest_dead_page(state), (410 if inv else 404)
+    print(f"[dispatcher] guest page {tok[:6]}… ua={request.user_agent.string[:100]!r}", flush=True)
     body = (GUEST_FORM.replace("__GOAL_MAX__", str(GOAL_MAX_CHARS)).replace("__MAX_FILES__", str(UPLOAD_MAX_FILES))
             .replace("__MAX_MB__", str(UPLOAD_MAX_MB)).replace("__MAX_VIDEO__", f"{UPLOAD_MAX_VIDEO_SEC:g}"))
     return GUEST_PAGE.replace("__BODY__", body)
@@ -1139,6 +1183,8 @@ def guest_submit(tok: str) -> Any:
     if not goal:
         return jsonify({"error": "please describe your film"}), 400
     files = [f for f in request.files.getlist("files") if f and f.filename]
+    print(f"[dispatcher] guest submit {tok[:6]}… files={len(files)} bytes={request.content_length} "
+          f"ua={request.user_agent.string[:100]!r}", flush=True)
     if len(files) > UPLOAD_MAX_FILES:
         return jsonify({"error": f"too many files (max {UPLOAD_MAX_FILES})"}), 400
 

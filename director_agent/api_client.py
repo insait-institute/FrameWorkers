@@ -59,18 +59,48 @@ class BackendAPIClient:
                     f"Non-JSON response from backend: {method} {endpoint}"
                 ) from exc
         except requests.exceptions.RequestException as e:
-            # Include the response body: a bare "404 Client Error" hides the
-            # actual reason (e.g. the assistant's {"error": "[upstream_input_
-            # rejected] ... missing=[story]"}), which cost a real debugging
-            # session to recover by replaying the request.
+            # Surface the backend's OWN error text as the exception message, with
+            # the HTTP context appended — do not let a bare "404 Client Error"
+            # stand in for it.
+            #
+            # The assistant answers an agent failure with HTTP 404 plus a body
+            # like {"error": "chat_json: model returned empty content (after 4
+            # attempts)"} or {"error": "[upstream_input_rejected] ... missing=
+            # [story]"}. The director puts ``str(exc)`` on ``failed_error`` and
+            # hands it to the replanner, so while the body was merely LOGGED the
+            # replanner only ever saw the transport-shaped "404 Client Error".
+            # Two things broke as a result:
+            #   * It read a content refusal as a network blip. Live on 2026-09-10:
+            #     "The failure in ShotPromptAgent was due to a transient HTTP
+            #     connection/endpoint error (404 Client Error). Re-running…" —
+            #     three identical re-runs, three identical failures, budget gone,
+            #     no film. 17 of the booth's 27 failures took this path.
+            #   * REPLAN_TAIL_SYSTEM's upstream-rejection protocol keys off the
+            #     error string STARTING WITH "[upstream_input_rejected]", which a
+            #     "404 Client Error…" prefix can never satisfy — so that branch
+            #     had never once fired in production.
             body = ""
+            backend_error = ""
             resp = getattr(e, "response", None)
             if resp is not None:
                 try:
-                    body = f" body={resp.text[:300]}"
+                    body = resp.text or ""
                 except Exception:
-                    pass
-            logger.error("API request failed: %s %s - %s%s", method, url, e, body)
+                    body = ""
+                if body:
+                    try:
+                        payload = resp.json()
+                        if isinstance(payload, dict):
+                            backend_error = str(payload.get("error") or "").strip()
+                    except Exception:
+                        backend_error = ""
+            logger.error(
+                "API request failed: %s %s - %s%s",
+                method, url, e, f" body={body[:2000]}" if body else "",
+            )
+            if backend_error:
+                # Backend reason FIRST so prefix-matching protocols keep working.
+                raise BackendAPIError(f"{backend_error} (via {method} {endpoint})") from e
             raise
 
     # ------------------------------------------------------------------

@@ -355,6 +355,11 @@ class LlmSubAgentPlanner:
         cross-loop Future bug that ThreadPoolExecutor + ``asyncio.run`` hits
         with google.genai's async client). Sync callers go through
         :meth:`plan_pipeline_upfront`.
+
+        ``pending_uploads``: the files the user attached (``{filename, mime}``
+        rows). Pass the real list — an EMPTY list when nothing was attached —
+        so the intake/upload invariant can be checked; ``None`` means
+        "unknown" and skips that check.
         """
         allowed = _allowed_ids(available_agents)
         if not allowed:
@@ -392,15 +397,15 @@ class LlmSubAgentPlanner:
                 )
                 plan = []
             if plan:
-                violation = _terminal_invariant_violation(plan)
-                if violation and attempt + 1 < attempts:
+                violations = _plan_invariant_violations(plan, pending_uploads, allowed)
+                if violations and attempt + 1 < attempts:
                     logger.warning(
                         "aplan_pipeline_upfront attempt %d/%d rejected — %s; retrying",
-                        attempt + 1, attempts, violation,
+                        attempt + 1, attempts, "; ".join(violations),
                     )
                     plan = []
-                elif violation:
-                    plan = _repair_terminal_invariant(plan, allowed, violation)
+                elif violations:
+                    plan = _repair_plan_invariants(plan, allowed, violations, pending_uploads)
             if plan:
                 break
             if attempt + 1 < attempts:
@@ -488,16 +493,17 @@ class LlmSubAgentPlanner:
                 continue
             new_tail = _parse_plan(data, allowed, max_steps=max_steps)
             rationale = str(data.get("rationale") or "").strip()
-            violation = _terminal_invariant_violation(new_tail) if new_tail else None
-            if violation and attempt + 1 < attempts:
+            # Uploads are unknown here (and already intaken by now) — rule 4 is skipped.
+            violations = _plan_invariant_violations(new_tail, None, allowed) if new_tail else []
+            if violations and attempt + 1 < attempts:
                 logger.warning(
                     "replan_on_failure attempt %d/%d rejected — %s; retrying",
-                    attempt + 1, attempts, violation,
+                    attempt + 1, attempts, "; ".join(violations),
                 )
-                last_rationale = violation
+                last_rationale = "; ".join(violations)
                 continue
-            if violation:
-                new_tail = _repair_terminal_invariant(new_tail, allowed, violation)
+            if violations:
+                new_tail = _repair_plan_invariants(new_tail, allowed, violations)
             if new_tail:
                 return ReplanDecision(new_tail=new_tail, rationale=rationale)
             last_rationale = rationale or "replan produced empty plan"
@@ -514,42 +520,309 @@ class LlmSubAgentPlanner:
 # ---------------------------------------------------------------------------
 
 
-# Structural invariant, enforced in CODE rather than pleaded for in the prompt
-# (so it holds for the LoRA and Gemini alike and never touches the LoRA's bare
-# CORE prompt): a plan that renders video must END with CompositorAgent — the
-# step that turns clips into the film the visitor scans for. Gemini-routed
-# booth plans dropped it in 2 of 34 runs (2026-09). A retry usually fixes it;
-# on the last attempt the director appends it, loudly, rather than ship a run
-# with no final cut. Demo-first: a logged repair beats a failed film.
-_VIDEO_PRODUCERS = frozenset({"ClipAgent", "VideoExtendAgent"})
+# Structural invariants, enforced in CODE rather than pleaded for in the prompt
+# (so they hold for the LoRA and Gemini alike and never touch the LoRA's bare
+# CORE prompt). Each is a framework fact the catalog already states, not a
+# routing preference — the router is free to pick agents; these only reject /
+# repair plans that cannot execute as intended:
+#
+#   1. A plan that produces a visual track must END with CompositorAgent - the
+#      step that turns it into the file the visitor watches. That covers
+#      ClipAgent and VideoExtendAgent, and equally IllustrationAgent, whose
+#      stills are only a slideshow once composited (146/146 training chains and
+#      45/45 eval ground-truth chains containing it end at CompositorAgent), and
+#      the classic chain's VideoAgent. Gemini-routed booth plans dropped the
+#      compositor in 2 of 34 runs (2026-09).
+#   2. CompositorAgent, when present, is the final step. Gemini occasionally
+#      emits "... CompositorAgent > UpscaleAgent" (upscaling the final cut after
+#      it was declared final) — 2 of 130 on the hard routing set (2026-09-09).
+#   3. VoiceoverAgent must be followed by AudioMixAgent: the catalog says the
+#      voice-over "feed[s] the audio-mix and compositor steps" and AudioMixAgent
+#      is what merges the narrator wav with the clips' baked audio. Without it
+#      the film is wordless or loses its foley. Gemini skipped the mix in 10 of
+#      236 clean / 6 of 130 hard routing cases (2026-09-09).
+#   4. Uploads and intake steps agree: every attached image / video / audio has
+#      its Intake step (an un-intaken upload stays invisible for the whole run),
+#      and no Intake step is planned for a kind of file nobody attached (that
+#      step FAILs at execution — seen live on the 2026-09-03 "rate probe" runs,
+#      which planned IntakeVideoAgent with nothing uploaded). Checked only when
+#      the caller knows the uploads (upfront planning); replan skips it.
+#   5. A creative head implies its render tail. A story brain's output is an
+#      INTERMEDIATE planning artifact ("Shot-rich story: 3 shot(s) - drives
+#      keyframe/storyboard/audio"), so a plan that stops at one leaves the user
+#      holding a JSON file, not a film. This is not a booth preference: across
+#      the 1475-sample v5 training set and all 458 v5 eval ground-truth chains,
+#      ZERO chains terminate at a story brain, ZERO contain a cine brain without
+#      ClipAgent, and ZERO contain NarrationAgent without Illustration+Narrator.
+#      Gemini truncates exactly this way on thin briefs - a bare noun ("a dog",
+#      "yi zhi mao") or a greeting routed to a lone NarrativeAgent in 11 of the
+#      2026-09-09 booth probe submissions, every one of which shipped no video.
+#      A booth-side prompt prefix ("Make a short film: ...") also fixes it, but
+#      it leaks onto the projector, contaminates the [creative_brief] artifact
+#      every content agent reads, and overrides stated intent on uploads (an
+#      "illustrated audiobook from my voice memo" became a cine chain, 3/3).
+#      The invariant has none of those costs and is prompt-free.
+#   6. A plan must do something with what was uploaded. A plan whose every step
+#      merely INGESTS - registers a file (Intake*), folds it into the brief
+#      (BriefEnricher), or turns it into text (Transcription / Translation) -
+#      hands the visitor nothing: the material is in the workspace and no step
+#      ever renders it. Across the v5 training set and all v5 eval ground truth,
+#      ZERO chains consist solely of ingest steps. Gemini answers this way when a
+#      visitor attaches a file and types something that is not a task ("好看吗"
+#      next to a photo, "这个" next to a clip) - 17 of 246 held-out booth samples,
+#      all of them upload cases. The repair appends the most conservative head
+#      the corpus uses for that upload kind and lets rule 5 finish the tail.
+#      NOT triggered by a plan ending at VideoAnalysisAgent: analysis IS a
+#      deliverable there and a corpus-valid terminal (28 training + 4 GT chains).
+#      Upfront planning only - a replan TAIL is legitimately a fragment.
+#
+# Flow: the first attempts REJECT a violating plan and re-sample; the last
+# attempt REPAIRS it and logs a warning (a logged repair, never a silent fix).
+# Demo-first: a repaired plan beats a failed film.
+_VIDEO_PRODUCERS = frozenset({
+    "ClipAgent", "VideoExtendAgent",
+    # The illustrated chain's stills are a video only after compositing.
+    "IllustrationAgent",
+    # Classic chain (FW_CINE_CHAIN=classic).
+    "VideoAgent",
+})
 _TERMINAL_AGENT = "CompositorAgent"
+_VOICEOVER_AGENT = "VoiceoverAgent"
+_AUDIO_MIX_AGENT = "AudioMixAgent"
+# Creative head -> the ordered render tail its output exists to feed (rule 5).
+# Keys are the heads whose artifact is a planning document, not a deliverable.
+_CINE_BRAINS = frozenset({
+    "NarrativeAgent", "TravelogueAgent", "ExplainerAgent",
+    "NewsBroadcastAgent", "AdvertisementAgent", "AdaptationAgent",
+    # classic chain (registered only under FW_CINE_CHAIN=classic)
+    "StoryAgent",
+})
+_CINE_TAIL = ("KeyframeSheetAgent", "ShotPromptAgent", "ClipAgent")
+_CLASSIC_TAIL = ("ScreenplayAgent", "KeyFrameAgent", "VideoAgent")
+_ILLUSTRATED_HEAD = "NarrationAgent"
+_ILLUSTRATED_TAIL = ("IllustrationAgent", "NarratorAgent")
+# Steps that only ingest material - none of them produces a deliverable (rule 6).
+_INGEST_ONLY = frozenset({
+    "IntakeImageAgent", "IntakeVideoAgent", "IntakeAudioAgent",
+    "BriefEnricherAgent", "TranscriptionAgent", "TranslationAgent",
+})
+# The most conservative complete treatment of a bare upload, by kind, using the
+# shape the training corpus actually uses. Each entry is (prerequisite, head);
+# rule 5 then appends the head's render tail and rule 1 the compositor.
+#   audio -> the audiobook shape  IntakeAudio > Transcription > Narration > ...
+#   image -> the img-brief shape  IntakeImage > BriefEnricher > Narrative > ...
+#   video -> the highlight shape  IntakeVideo > VideoAnalysis > Highlight
+# Audio outranks image (the corpus pairs a photo WITH a recording as an
+# illustrated audiobook, not as a cine short).
+_BARE_UPLOAD_TREATMENT = (
+    ("audio", ("TranscriptionAgent", "NarrationAgent")),
+    ("image", ("BriefEnricherAgent", "NarrativeAgent")),
+    ("video", ("VideoAnalysisAgent", "HighlightAgent")),
+)
 
 
-def _terminal_invariant_violation(plan: List[PlanStepSpec]) -> Optional[str]:
+def _render_tail_for(head: str, allowed_set: Optional[set]) -> tuple:
+    """The ordered tail that ``head``'s planning artifact exists to feed."""
+    if head == _ILLUSTRATED_HEAD:
+        return _ILLUSTRATED_TAIL
+    if head == "StoryAgent":
+        return _CLASSIC_TAIL
+    # Cine brains feed the new chain; fall back to the classic tail only when the
+    # catalog is known AND lacks the new one (FW_CINE_CHAIN=classic hides
+    # KeyframeSheetAgent). An unknown catalog means the FW_CINE_CHAIN=new default.
+    if allowed_set is None or _CINE_TAIL[0] in allowed_set:
+        return _CINE_TAIL
+    return _CLASSIC_TAIL
+# mime top-level type -> the intake agent that registers that kind of upload.
+_INTAKE_BY_KIND = {
+    "image": "IntakeImageAgent",
+    "video": "IntakeVideoAgent",
+    "audio": "IntakeAudioAgent",
+}
+_KIND_BY_INTAKE = {v: k for k, v in _INTAKE_BY_KIND.items()}
+
+
+def _upload_kinds(pending_uploads: Optional[List[Dict[str, Any]]]) -> set:
+    """Top-level mime kinds ({'image','video','audio'}) among the attachments."""
+    kinds: set = set()
+    for u in pending_uploads or []:
+        mime = str((u or {}).get("mime") or "").strip().lower()
+        kind = mime.split("/", 1)[0]
+        if kind in _INTAKE_BY_KIND:
+            kinds.add(kind)
+    return kinds
+
+
+def _plan_invariant_violations(
+    plan: List[PlanStepSpec],
+    pending_uploads: Optional[List[Dict[str, Any]]] = None,
+    allowed: Optional[List[str]] = None,
+) -> List[str]:
+    """Every structural rule the plan breaks (empty list = plan is sound).
+
+    ``pending_uploads=None`` means "uploads unknown" (replan) and skips rule 4;
+    pass an empty list when it is known that nothing was attached. ``allowed``
+    is the catalog, used by rule 5 to pick the render tail that is actually
+    registered under the active ``FW_CINE_CHAIN`` mode.
+    """
     ids = [s.agent_id for s in plan]
+    out: List[str] = []
     producers = [a for a in ids if a in _VIDEO_PRODUCERS]
-    if producers and ids[-1] != _TERMINAL_AGENT:
-        return (
-            f"plan renders video ({', '.join(producers)}) but does not end with "
+    if producers and _TERMINAL_AGENT not in ids:
+        out.append(
+            f"plan renders video ({', '.join(producers)}) but has no "
             f"{_TERMINAL_AGENT}: {ids}"
         )
-    return None
+    elif _TERMINAL_AGENT in ids and ids[-1] != _TERMINAL_AGENT:
+        out.append(f"{_TERMINAL_AGENT} is not the final step: {ids}")
+    if _VOICEOVER_AGENT in ids and _AUDIO_MIX_AGENT not in ids:
+        out.append(f"{_VOICEOVER_AGENT} without {_AUDIO_MIX_AGENT}: {ids}")
+    if pending_uploads is not None:
+        kinds = _upload_kinds(pending_uploads)
+        intaken = {_KIND_BY_INTAKE[a] for a in ids if a in _KIND_BY_INTAKE}
+        for k in sorted(kinds - intaken):
+            out.append(f"{k} upload attached but {_INTAKE_BY_KIND[k]} not planned: {ids}")
+        for k in sorted(intaken - kinds):
+            out.append(f"{_INTAKE_BY_KIND[k]} planned but no {k} upload attached: {ids}")
+    allowed_set = set(allowed) if allowed else None
+    for head in ids:
+        if head not in _CINE_BRAINS and head != _ILLUSTRATED_HEAD:
+            continue
+        missing = [a for a in _render_tail_for(head, allowed_set) if a not in ids]
+        if missing:
+            out.append(
+                f"{head} without its render tail (missing {', '.join(missing)}) - its "
+                f"output is a planning artifact, not a deliverable: {ids}"
+            )
+    if pending_uploads is not None and ids and set(ids) <= _INGEST_ONLY:
+        out.append(
+            f"every step only ingests material ({', '.join(ids)}) - nothing is "
+            f"produced for the user"
+        )
+    return out
 
 
-def _repair_terminal_invariant(
-    plan: List[PlanStepSpec], allowed: List[str], violation: str
+def _repair_plan_invariants(
+    plan: List[PlanStepSpec],
+    allowed: List[str],
+    violations: List[str],
+    pending_uploads: Optional[List[Dict[str, Any]]] = None,
 ) -> List[PlanStepSpec]:
-    if _TERMINAL_AGENT not in set(allowed):
-        logger.error("cannot repair plan (%s): %s not in catalog", violation, _TERMINAL_AGENT)
-        return plan
-    fixed = [s for s in plan if s.agent_id != _TERMINAL_AGENT]
-    fixed.append(PlanStepSpec(
-        agent_id=_TERMINAL_AGENT,
-        intent="Assemble the rendered clips into the final film. (Appended by the "
-               "director: every plan that renders video must end here.)",
-    ))
-    logger.warning("plan repaired — %s; appended %s as the final step", violation, _TERMINAL_AGENT)
-    return fixed
+    """Minimal edit that makes ``plan`` satisfy every rule; logged, never silent.
+
+    Order matters, head of the plan to tail: intake steps first, then each
+    creative head's render tail, then the voice-over mix (right after
+    VoiceoverAgent), then the terminal CompositorAgent (moved or appended
+    last) — so every earlier insertion is already in place when the terminal
+    rule decides what the final step is.
+    """
+    allowed_set = set(allowed)
+    steps = list(plan)
+
+    if pending_uploads is not None:
+        kinds = _upload_kinds(pending_uploads)
+        steps = [
+            s for s in steps
+            if not (s.agent_id in _KIND_BY_INTAKE and _KIND_BY_INTAKE[s.agent_id] not in kinds)
+        ]
+        present = {_KIND_BY_INTAKE[s.agent_id] for s in steps if s.agent_id in _KIND_BY_INTAKE}
+        for k in sorted(kinds - present):
+            aid = _INTAKE_BY_KIND[k]
+            if aid not in allowed_set:
+                logger.error("cannot repair plan: %s not in catalog", aid)
+                continue
+            steps.insert(0, PlanStepSpec(
+                agent_id=aid,
+                intent=f"Register the attached {k} upload(s) as caption-rich workspace "
+                       "artifacts. (Inserted by the director: every attached file needs "
+                       "its intake step before anything else can read it.)",
+            ))
+
+    # Rule 6 - a plan that only ingests gets the corpus's most conservative
+    # complete treatment for whatever was uploaded. Only the HEAD (plus its one
+    # prerequisite) is added here; rule 5 below appends the render tail and the
+    # terminal rule the compositor, so the shape stays the corpus's.
+    ids = [s.agent_id for s in steps]
+    if pending_uploads is not None and ids and set(ids) <= _INGEST_ONLY:
+        kinds = _upload_kinds(pending_uploads)
+        for kind, (prereq, head) in _BARE_UPLOAD_TREATMENT:
+            if kind not in kinds:
+                continue
+            wanted = [a for a in (prereq, head) if a not in ids]
+            if not all(a in allowed_set for a in wanted):
+                logger.error(
+                    "cannot repair plan: %s not in catalog",
+                    [a for a in wanted if a not in allowed_set],
+                )
+                break
+            steps.extend(
+                PlanStepSpec(
+                    agent_id=a,
+                    intent=f"Turn the attached {kind} into something the user can "
+                           "actually watch. (Appended by the director: the plan "
+                           "only ingested the upload and produced nothing.)",
+                )
+                for a in wanted
+            )
+            break
+
+    # Rule 5 - put the render tail back directly after its head. A tail agent
+    # that survived elsewhere in the plan is MOVED, so the canonical order
+    # (sheet -> prompt -> clip) is restored rather than merely completed.
+    ids = [s.agent_id for s in steps]
+    for head in list(ids):
+        if head not in _CINE_BRAINS and head != _ILLUSTRATED_HEAD:
+            continue
+        tail = _render_tail_for(head, allowed_set)
+        if all(a in ids for a in tail):
+            continue
+        if not all(a in allowed_set for a in tail):
+            logger.error("cannot repair plan: render tail %s not fully in catalog", list(tail))
+            continue
+        kept = {x.agent_id: x for x in steps if x.agent_id in tail}
+        steps = [x for x in steps if x.agent_id not in tail]
+        at = [x.agent_id for x in steps].index(head) + 1
+        steps[at:at] = [
+            kept.get(a) or PlanStepSpec(
+                agent_id=a,
+                intent=f"Continue the {head} plan through to a finished film. "
+                       "(Inserted by the director: a creative head's output is a "
+                       "planning artifact and cannot be delivered on its own.)",
+            )
+            for a in tail
+        ]
+        ids = [x.agent_id for x in steps]
+
+    ids = [s.agent_id for s in steps]
+    if _VOICEOVER_AGENT in ids and _AUDIO_MIX_AGENT not in ids:
+        if _AUDIO_MIX_AGENT in allowed_set:
+            steps.insert(ids.index(_VOICEOVER_AGENT) + 1, PlanStepSpec(
+                agent_id=_AUDIO_MIX_AGENT,
+                intent="Mix the narrator voice-over with the rendered clips' baked audio "
+                       "into one final track. (Inserted by the director: a voice-over "
+                       "must be mixed before composition.)",
+            ))
+        else:
+            logger.error("cannot repair plan: %s not in catalog", _AUDIO_MIX_AGENT)
+
+    ids = [s.agent_id for s in steps]
+    if any(a in _VIDEO_PRODUCERS for a in ids) or _TERMINAL_AGENT in ids:
+        if _TERMINAL_AGENT in allowed_set:
+            existing = [s for s in steps if s.agent_id == _TERMINAL_AGENT]
+            steps = [s for s in steps if s.agent_id != _TERMINAL_AGENT]
+            steps.append(existing[0] if existing else PlanStepSpec(
+                agent_id=_TERMINAL_AGENT,
+                intent="Assemble the rendered clips into the final film. (Appended by the "
+                       "director: every plan that renders video must end here.)",
+            ))
+        else:
+            logger.error("cannot repair plan: %s not in catalog", _TERMINAL_AGENT)
+
+    logger.warning(
+        "plan repaired — %s; result: %s",
+        "; ".join(violations), [s.agent_id for s in steps],
+    )
+    return steps
 
 
 def _parse_plan(

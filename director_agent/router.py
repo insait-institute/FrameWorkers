@@ -588,6 +588,16 @@ _VIDEO_PRODUCERS = frozenset({
 })
 _TERMINAL_AGENT = "CompositorAgent"
 _VOICEOVER_AGENT = "VoiceoverAgent"
+# Rule 7 — the booth floor is loud enough that the spoken track cannot be heard
+# at all, so a film without burned-in captions delivers only half of itself.
+# CompositorAgent already burns them (compositor_service: "FFmpeg-based
+# video+audio mux with subtitle burn-in", subtitle_tracks label, per-track
+# style) — nothing upstream was ever producing the cues, so it burned none.
+# TranscriptionAgent is the source: it takes the assembled clip and returns
+# timestamped segments, which is what the compositor's subtitle_tracks label
+# asks for, and it reads what was ACTUALLY said rather than what the story
+# planned (Seedance's delivery drifts from the panel's time_range).
+_TRANSCRIPTION_AGENT = "TranscriptionAgent"
 _AUDIO_MIX_AGENT = "AudioMixAgent"
 # Creative head -> the ordered render tail its output exists to feed (rule 5).
 # Keys are the heads whose artifact is a planning document, not a deliverable.
@@ -677,6 +687,12 @@ def _plan_invariant_violations(
         out.append(f"{_TERMINAL_AGENT} is not the final step: {ids}")
     if _VOICEOVER_AGENT in ids and _AUDIO_MIX_AGENT not in ids:
         out.append(f"{_VOICEOVER_AGENT} without {_AUDIO_MIX_AGENT}: {ids}")
+    if (producers or _TERMINAL_AGENT in ids) and _TRANSCRIPTION_AGENT not in ids:
+        out.append(
+            f"plan delivers a film with no {_TRANSCRIPTION_AGENT}, so "
+            f"{_TERMINAL_AGENT} has no cues to burn and the dialogue is lost "
+            f"wherever the room is loud: {ids}"
+        )
     if pending_uploads is not None:
         kinds = _upload_kinds(pending_uploads)
         intaken = {_KIND_BY_INTAKE[a] for a in ids if a in _KIND_BY_INTAKE}
@@ -804,6 +820,24 @@ def _repair_plan_invariants(
             ))
         else:
             logger.error("cannot repair plan: %s not in catalog", _AUDIO_MIX_AGENT)
+
+    # Rule 7 - the captions the compositor burns. Appended here, just before the
+    # terminal rule moves CompositorAgent to the end, so the order lands as
+    # ... -> Transcription -> Compositor and the transcript describes the
+    # finished cut rather than an intermediate one.
+    ids = [s.agent_id for s in steps]
+    if ((any(a in _VIDEO_PRODUCERS for a in ids) or _TERMINAL_AGENT in ids)
+            and _TRANSCRIPTION_AGENT not in ids):
+        if _TRANSCRIPTION_AGENT in allowed_set:
+            steps.append(PlanStepSpec(
+                agent_id=_TRANSCRIPTION_AGENT,
+                intent="Transcribe the assembled cut into timestamped segments so the "
+                       "final film carries burned-in subtitles. (Inserted by the "
+                       "director: the room the film is watched in is loud, and the "
+                       "compositor can only burn cues something upstream produced.)",
+            ))
+        else:
+            logger.error("cannot repair plan: %s not in catalog", _TRANSCRIPTION_AGENT)
 
     ids = [s.agent_id for s in steps]
     if any(a in _VIDEO_PRODUCERS for a in ids) or _TERMINAL_AGENT in ids:

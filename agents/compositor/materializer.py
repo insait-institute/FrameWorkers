@@ -7,6 +7,9 @@ FFmpeg.
 
 from __future__ import annotations
 
+from .. import output_language as _OUT_LANG
+from ..output_language import primary_subtag as _primary_subtag
+
 import logging
 import re
 from typing import Any, TYPE_CHECKING
@@ -184,14 +187,40 @@ def _select_burn_srts(
     are always safe. Kept as a pure function so this selection — the no-double-
     subtitle guarantee and its risky fallbacks — is unit-testable in isolation.
     """
-    norm = want_lang.strip().lower()
+    # Compare PRIMARY SUBTAGS: the cine narrator tags its track 'en' and the
+    # illustrated narrator tags the same language 'en-US', so exact equality
+    # matched neither against a pinned value and every track got burned.
+    norm = _primary_subtag(want_lang)
     if norm == "none":
         return []
     if norm:
+        # An untagged track counts as a match: VoiceoverAgent and the slideshow
+        # narrator both emit ``lang or "und"``, and a raw SRT body arrives with
+        # "". Excluding those sent every such film down the burn-everything
+        # fallback below.
         kept = [srt for (lang, srt) in subtitle_pairs
-                if lang.strip().lower() == norm]
+                if _primary_subtag(lang) in (norm, "", "und")]
         if kept:
-            return kept
+            # At most ONE spoken-line track. Since rule 7 appends a
+            # TranscriptionAgent pass to every film, a narrated plan now carries
+            # BOTH the authored VO SRT and an ASR transcript of that same VO —
+            # same words, same language, so the old language filter could not
+            # separate them and the viewer got two stacked caption rows. The ASR
+            # pass is preferred by construction: it is the last one appended, and
+            # it describes the delivered cut rather than the intended script.
+            if len(kept) > 1:
+                logger.warning(
+                    "compositor: %d caption tracks matched %r; burning only the "
+                    "last (the transcript of the delivered cut) to avoid stacked "
+                    "subtitles", len(kept), norm,
+                )
+            return kept[-1:]
+        logger.warning(
+            "compositor: no caption track matches %r (tracks: %s) — burning none "
+            "rather than every language",
+            norm, [lang or "und" for (lang, _) in subtitle_pairs],
+        )
+        return []
     return [srt for (_, srt) in subtitle_pairs]
 
 
@@ -275,6 +304,15 @@ class CompositorMaterializer(BaseMaterializer):
         # Burn ONLY the requested subtitle language (no double subtitles);
         # see ``_select_burn_srts`` for the match-and-fallback semantics.
         want_lang = str(plan.get("subtitle_language", "") or "")
+        if _OUT_LANG.FORCED and _primary_subtag(want_lang) != "none":
+            # The burn language is a deployment policy, so read it from the
+            # policy rather than from the compositor LLM's copy of an OPTIONAL,
+            # semantically-recalled story field: two chains never set it at all
+            # and an empty value here burns EVERY track, which is how a pinned
+            # language could still deliver Mandarin captions. 'none' survives —
+            # it is a user intent (an ad that must show no captions), not a
+            # language, and destroying it would burn text the brief rejected.
+            want_lang = _OUT_LANG.TAG
         subtitle_srts = _select_burn_srts(
             _dedupe_by_content(subtitle_pairs), want_lang,
         )

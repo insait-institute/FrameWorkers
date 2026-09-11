@@ -56,6 +56,17 @@ def _pcm_to_wav(pcm: bytes, rate: int = _OUTPUT_RATE) -> bytes:
     return buf.getvalue()
 
 
+# The deployment's output language. ``inference`` is a standalone library and
+# must not import ``agents``, so both read the same env var — FW_OUTPUT_LANGUAGE
+# is the single source of truth (agents/output_language.py holds the policy and
+# the rationale). Empty restores the historical Mandarin-marker behaviour.
+_OUT_LANG_TAG = (os.getenv("FW_OUTPUT_LANGUAGE", "en") or "").strip().lower()
+_OUT_LANG_NAME = {
+    "en": "English", "zh": "Mandarin Chinese", "ja": "Japanese",
+    "es": "Spanish", "fr": "French", "de": "German",
+}.get(_OUT_LANG_TAG, _OUT_LANG_TAG)
+
+
 class GeminiTTSService:
     """Drop-in for ``AudioService`` (TTS path), backed by Gemini TTS."""
 
@@ -94,7 +105,19 @@ class GeminiTTSService:
         instr = (instructions or "").strip()
         # Gemini reads a leading natural-language directive as DELIVERY STYLE, not
         # content; keep the line itself after a clear "read this" marker.
-        contents = f"{instr}\n\n请用上述风格、自然流畅地朗读下面这句话：{text}" if instr else text
+        #
+        # The marker used to be a hardcoded Mandarin imperative, and it is the
+        # ONLY literal language left in the audio stack — every narrated line on
+        # both TTS paths passes through here. A Chinese "read this aloud" wrapped
+        # around an English line pulls the delivery toward a Mandarin reading of
+        # it, so the marker follows the deployment's output language.
+        _read_marker = (
+            f"Read the line below aloud in that style, naturally and fluently, "
+            f"in {_OUT_LANG_NAME}: "
+            if _OUT_LANG_TAG else
+            "请用上述风格、自然流畅地朗读下面这句话："
+        )
+        contents = f"{instr}\n\n{_read_marker}{text}" if instr else text
 
         def _call():
             return self._client_obj().models.generate_content(

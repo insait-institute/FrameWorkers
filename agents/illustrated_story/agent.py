@@ -17,6 +17,8 @@ no Screenplay / KeyFrame / VideoAgent chain in front.
 
 from __future__ import annotations
 
+from .. import output_language as _OUT_LANG
+
 from ..base_agent import BaseAgent
 from .schema import IllustratedStoryAgentInput, IllustratedStoryAgentOutput
 
@@ -147,15 +149,22 @@ class IllustratedStoryAgent(BaseAgent[IllustratedStoryAgentInput, IllustratedSto
             "  3. voice + voice_instructions — the narrator VOICE casting\n"
             "  4. cast[] — recurring characters' portrait identity\n"
             "  5. segments[] — each = ONE illustration + 3-8 narrator lines\n\n"
-            "LANGUAGE: full IETF tag like 'zh-CN' or 'en-US' (not just "
-            "'zh' or 'en'). Source priority:\n"
-            "  1. If the brief explicitly names a target language, honor "
-            "that.\n"
-            "  2. Otherwise, infer from the setting anchor you preserved "
-            "above — the language naturally associated with that era, "
-            "region, or culture.\n"
-            "  3. Default 'en-US' only when neither signal exists (the "
-            "brief is modern / abstract / culturally-unmarked).\n"
+            + (f"LANGUAGE: '{_OUT_LANG.FULL_TAG}', fixed. This deployment ships "
+               f"one language, so set content.language to '{_OUT_LANG.FULL_TAG}' "
+               f"whatever language the brief is written in and whatever era, "
+               f"region or culture the setting names — and write every "
+               f"lines[].text in {_OUT_LANG.NAME}. A story set elsewhere keeps "
+               f"its real names and customs; it is simply narrated in "
+               f"{_OUT_LANG.NAME}.\n" if _OUT_LANG.FORCED else
+               "LANGUAGE: full IETF tag like 'zh-CN' or 'en-US' (not just "
+               "'zh' or 'en'). Source priority:\n"
+               "  1. If the brief explicitly names a target language, honor "
+               "that.\n"
+               "  2. Otherwise, infer from the setting anchor you preserved "
+               "above — the language naturally associated with that era, "
+               "region, or culture.\n"
+               "  3. Default 'en-US' only when neither signal exists (the "
+               "brief is modern / abstract / culturally-unmarked).\n") +
             "A wrong language causes the same distribution-default drift "
             "that PRESERVE SETTING-SPECIFIC ANCHORS exists to prevent.\n\n"
             "OVERALL_STYLE: a short visual-style string (3-8 words) "

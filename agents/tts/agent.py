@@ -20,6 +20,8 @@ StoryAgent drift.
 
 from __future__ import annotations
 
+from .. import output_language as _OUT_LANG
+
 from typing import Any
 
 from ..base_agent import BaseAgent
@@ -105,6 +107,11 @@ class SlideshowNarratorAgent(BaseAgent[SlideshowNarratorAgentInput, SlideshowNar
             "/ locale / target_language). If absent, infer from the prose "
             "text itself (Chinese characters → 'zh', English alphabet → 'en', "
             "etc.).\n"
+            + (f"     OVERRIDE: this deployment ships one language — report "
+               f"content.language as '{_OUT_LANG.TAG}' regardless of the tag the "
+               f"script carries or what the prose looks like. The lines you "
+               f"extract are still captured VERBATIM; only the reported "
+               f"language tag is pinned.\n" if _OUT_LANG.FORCED else "") +
             "  2. A flat list of TTS lines. Walk the segments / scenes / "
             "parts container; for each segment, walk its lines / sentences "
             "/ utterances container; for each line, capture line_id, "

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextlib
 import logging
 import os
 import shutil
@@ -908,6 +909,19 @@ class ArkVideoService(VideoService, LazyHttpxClientMixin):
     expires ~24h). Refs are cited with ARK's native ``@图片N`` syntax; a
     backend-neutral ``[Image N]`` marker in the prompt is regex-translated.
     (Canonical ARK implementation — sub_agents/volcano_video.py predates this.)
+
+    MULTI-ACCOUNT: ``ARK_API_KEY`` accepts a COMMA-SEPARATED list of keys (one
+    per ARK account). Each job goes to whichever account currently carries the
+    FEWEST unfinished jobs, so N accounts share the load and a booth burst
+    drains ~N× faster. Over-cap work is not refused by ARK — a job beyond an
+    account's 并发数 just waits in that account's server-side queue — so this
+    balances queue DEPTH rather than throttling submission; holding work back
+    locally would only postpone entering the queue.
+    A task belongs to the account that created it, so the SAME key that
+    submitted is used for that task's poll (the download URL is pre-signed and
+    needs no key). If a submit is refused, the next account is tried; only when
+    EVERY key has failed does the call raise — so one account going overdue
+    mid-event costs throughput, not the pipeline.
     """
 
     _DEFAULT_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
@@ -920,17 +934,87 @@ class ArkVideoService(VideoService, LazyHttpxClientMixin):
         model: str | None = None,
         base_url: str | None = None,
         *,
-        timeout: float = 900.0,
+        timeout: float | None = None,
         poll_interval: float = 5.0,
     ) -> None:
-        self._api_key = (api_key or os.getenv("ARK_API_KEY", "")).strip()
-        if not self._api_key:
+        self._api_keys = self._parse_keys(
+            api_key if api_key is not None else os.getenv("ARK_API_KEY", "")
+        )
+        if not self._api_keys:
             raise RuntimeError("ArkVideoService needs ARK_API_KEY in .env")
+        # Jobs currently submitted-but-not-downloaded, per account. ARK does
+        # NOT refuse work above an account's 并发数 (3 on a new account) — it
+        # queues it server-side — so throttling here would only delay entering
+        # that queue. We submit immediately and instead keep the QUEUES EVEN,
+        # sending each new job to whichever account is carrying the least.
+        self._inflight = [0] * len(self._api_keys)
+        # Tie-break cursor: with every account equally idle, spread rather than
+        # always loading the first one.
+        self._key_cursor = 0
         self.base_url = (base_url or os.getenv("ARK_BASE_URL") or self._DEFAULT_BASE_URL).rstrip("/")
         self.model = (model or os.getenv("ARK_VIDEO_MODEL") or self._DEFAULT_MODEL).strip()
-        self.timeout = timeout
+        # Poll ceiling, not a wait: polling returns the moment the task is
+        # `succeeded`, so a generous value costs nothing when ARK is healthy
+        # while a tight one costs a whole film — the clip step FAILS, the
+        # visitor gets nothing, and ARK still bills the generation it already
+        # ran. Sized off measured worst cases, which vary far more than the
+        # nominal spec suggests: 4x15s in parallel took 157-187s on 2026-09-09
+        # and 312-420s on 2026-09-10 for byte-identical usage, and a single 30s
+        # segment took 513s. 900s left only 2.1x over the 2026-09-10 tail.
+        self.timeout = (
+            timeout if timeout is not None
+            else float(os.getenv("ARK_VIDEO_TIMEOUT_SEC", "1800"))
+        )
         self.poll_interval = poll_interval
         self._http: httpx.AsyncClient | None = None
+        if len(self._api_keys) > 1:
+            logger.info("[ark] %d API keys in rotation", len(self._api_keys))
+
+    @staticmethod
+    def _parse_keys(raw: str) -> list[str]:
+        """Split a comma/newline-separated key list, preserving order.
+
+        One key is the ordinary case and yields a single-element list, so the
+        rotation below is a no-op for existing single-account setups.
+        """
+        return [k.strip() for k in (raw or "").replace("\n", ",").split(",") if k.strip()]
+
+    @staticmethod
+    def _mask(key: str) -> str:
+        """Log-safe key label — enough to tell two accounts apart, not enough
+        to use."""
+        return f"{key[:12]}…" if len(key) > 12 else "…"
+
+    def _pick_key(self, exclude: set[int]) -> int:
+        """Index of the least-loaded usable account.
+
+        Least-in-flight beats plain round-robin here because jobs are long
+        (2-9 min) and not uniform: round-robin keeps handing work to an
+        account that is already at its cap while the other sits idle.
+        """
+        n = len(self._api_keys)
+        candidates = [i for i in range(n) if i not in exclude]
+        if not candidates:
+            return -1
+        start = self._key_cursor
+        self._key_cursor = (self._key_cursor + 1) % n
+        # Rotating the tie-break order keeps equally-idle accounts even.
+        candidates.sort(key=lambda i: (self._inflight[i], (i - start) % n))
+        return candidates[0]
+
+    @contextlib.asynccontextmanager
+    async def _slot(self, idx: int):
+        """Count one job against account ``idx`` for its whole lifetime.
+
+        Held from submit through download, because a task occupies the
+        account's queue until it finishes — releasing at submit time would
+        make every concurrent picker see an idle account and pile onto it.
+        """
+        self._inflight[idx] += 1
+        try:
+            yield
+        finally:
+            self._inflight[idx] -= 1
 
     @staticmethod
     def _resolution_label(height: int) -> str:
@@ -989,10 +1073,6 @@ class ArkVideoService(VideoService, LazyHttpxClientMixin):
             "generate_audio": bool(gen_audio),
             "watermark": bool(kwargs.get("watermark", False)),
         }
-        headers = {
-            "Authorization": f"Bearer {self._api_key}",
-            "Content-Type": "application/json",
-        }
         logger.info(
             "[ark] shot=%s model=%s %ds %s %s audio=%s %d ref(s)",
             shot_id, self.model, body["duration"], body["resolution"],
@@ -1001,14 +1081,68 @@ class ArkVideoService(VideoService, LazyHttpxClientMixin):
 
         client = self.http
         _t_submit = _time.monotonic()
-        resp = await client.post(
-            f"{self.base_url}/contents/generations/tasks", json=body, headers=headers, timeout=60.0,
-        )
-        if resp.status_code >= 400:
-            raise RuntimeError(f"[ark] create-task HTTP {resp.status_code}: {resp.text[:600]}")
-        task_id = resp.json().get("id")
-        if not task_id:
-            raise RuntimeError(f"[ark] no task id in create response: {resp.text[:600]}")
+        # Take a slot on the least-loaded account and submit there. A refused
+        # submit (account overdue, or a limit the slot cap did not model)
+        # releases that slot and moves the whole job to the next account, so
+        # one dead account degrades throughput instead of failing the shot.
+        # Whichever account accepts it keeps the job: the task lives in THAT
+        # account, so its key polls and its slot stays held until download.
+        tried: set[int] = set()
+        last_err = ""
+        while True:
+            idx = self._pick_key(tried)
+            if idx < 0:
+                raise RuntimeError(
+                    f"[ark] create-task failed on all {len(self._api_keys)} "
+                    f"key(s); last: {last_err}"
+                )
+            key = self._api_keys[idx]
+            headers = {
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json",
+            }
+            async with self._slot(idx):
+                resp = await client.post(
+                    f"{self.base_url}/contents/generations/tasks",
+                    json=body, headers=headers, timeout=60.0,
+                )
+                if resp.status_code >= 400:
+                    last_err = f"HTTP {resp.status_code}: {resp.text[:300]}"
+                    task_id = ""
+                else:
+                    task_id = resp.json().get("id") or ""
+                    if not task_id:
+                        last_err = f"no task id in create response: {resp.text[:300]}"
+                if not task_id:
+                    tried.add(idx)
+                    logger.warning(
+                        "[ark] shot=%s submit refused by key %s (%d/%d): %s",
+                        shot_id, self._mask(key), len(tried),
+                        len(self._api_keys), last_err,
+                    )
+                    continue
+                logger.info(
+                    "[ark] shot=%s submitted task %s on key %s (in-flight %s)",
+                    shot_id, task_id, self._mask(key),
+                    "/".join(str(v) for v in self._inflight),
+                )
+                return await self._await_clip(
+                    client=client, headers=headers, task_id=task_id,
+                    shot_id=shot_id, body=body, ark_prompt=ark_prompt,
+                    ref_count=len(content) - 1, t_submit=_t_submit,
+                )
+
+    async def _await_clip(
+        self, *, client, headers, task_id, shot_id, body, ark_prompt,
+        ref_count, t_submit,
+    ) -> VideoClipResult:
+        """Poll one submitted task to completion and download it.
+
+        Split out of ``generate_clip`` only so the account slot acquired for
+        the submit stays held (via ``async with``) across the whole wait —
+        an in-flight task occupies the account's concurrency until it is done.
+        """
+        import time as _time
 
         deadline = _time.monotonic() + self.timeout
         video_url = ""
@@ -1037,13 +1171,13 @@ class ArkVideoService(VideoService, LazyHttpxClientMixin):
         # distinction is not measurable from the log.
         logger.info(
             "[ark] shot=%s done in %.1fs (task %s)",
-            shot_id, _time.monotonic() - _t_submit, task_id,
+            shot_id, _time.monotonic() - t_submit, task_id,
         )
         dl = await client.get(video_url, timeout=180.0)
         dl.raise_for_status()
 
         resolved_payload = {k: v for k, v in body.items() if k != "content"}
-        resolved_payload["ref_image_count"] = len(content) - 1
+        resolved_payload["ref_image_count"] = ref_count
         return VideoClipResult(
             bytes=dl.content, resolved_prompt=ark_prompt, resolved_payload=resolved_payload,
         )

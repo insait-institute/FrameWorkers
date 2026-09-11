@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
-"""End-to-end driver that stops at KeyFrameAgent.
+"""End-to-end driver that stops once the keyframes exist.
 
-Used to test L1/L2/L3 keyframe pipeline patches (P1/P2/P3/P5) without
-burning fal video / audio credits. Reuses cr_009 (assistant_test_cases)
-as the input goal so the keyframe outputs are visually comparable to the
-17:10 baseline run (workspace_global_20260504_171033).
+The point is to judge LOOK — style_anchor, palette, finish, character
+identity — for roughly a fifth of what a full film costs. A booth-length
+piece is ~52 CNY (video ~40.5 + images ~8.5 + text ~3) and 7-10 minutes;
+stopping after the sheet is ~11.5 CNY and ~2.5 minutes, and every visual
+decision is already visible in the images. Use it whenever a prompt change
+targets how the piece looks, and only then spend a full run confirming it.
 
-Manually persists a 3-step plan (StoryAgent → ScreenplayAgent →
-KeyFrameAgent) instead of going through Director's LLM planner — keeps
-the test deterministic and avoids depending on the planner picking the
-right chain.
+Defaults to the cine chain (NarrativeAgent -> KeyframeSheetAgent). The old
+default was the classic chain (StoryAgent -> ScreenplayAgent ->
+KeyFrameAgent), which FW_CINE_CHAIN=new does not even register any more, so
+the script could not run as written; --chain still reaches it under
+FW_CINE_CHAIN=classic.
+
+Manually persists the plan instead of going through Director's LLM planner —
+keeps the comparison deterministic and independent of routing.
 
 Assumes plan-stack-backend is already running at BACKEND_BASE_URL
 (default http://localhost:5002) with FW_USE_REAL_MEDIA_GEN=1.
@@ -34,7 +40,7 @@ if str(_REPO_ROOT) not in sys.path:
 from director_agent.api_client import BackendAPIClient, BackendAPIError  # noqa: E402
 
 
-_AGENT_CHAIN = ["StoryAgent", "ScreenplayAgent", "KeyFrameAgent"]
+_AGENT_CHAIN = ["NarrativeAgent", "KeyframeSheetAgent"]
 
 
 def _load_case(name: str) -> dict[str, Any]:
@@ -153,14 +159,29 @@ def _execute_step(client: BackendAPIClient, agent_id: str, step_id: str) -> dict
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--case", default="cr_009")
+    ap.add_argument("--case", default="cr_009",
+                    help="assistant_test_cases name; ignored when --user-goal is given")
+    ap.add_argument("--user-goal", default=None,
+                    help="Inline brief. Skips the case lookup — this is the "
+                         "usual way to A/B one brief across a prompt change.")
+    ap.add_argument("--chain", default=",".join(_AGENT_CHAIN),
+                    help=f"Comma-separated agent chain (default: {','.join(_AGENT_CHAIN)})")
+    ap.add_argument("--label", default=None,
+                    help="Printed in the header; use it to tell A from B in the logs")
     ap.add_argument("--backend", default=os.getenv("BACKEND_BASE_URL", "http://localhost:5002"))
     args = ap.parse_args()
 
-    case = _load_case(args.case)
-    user_goal = case["user_goal"]
-    print(f"[kf-only] case          = {case['name']}  category={case['category']}")
-    print(f"[kf-only] chain         = {' → '.join(_AGENT_CHAIN)}")
+    chain = [a.strip() for a in args.chain.split(",") if a.strip()]
+    if args.user_goal:
+        user_goal = args.user_goal
+        print(f"[kf-only] goal          = inline")
+    else:
+        case = _load_case(args.case)
+        user_goal = case["user_goal"]
+        print(f"[kf-only] case          = {case['name']}  category={case['category']}")
+    if args.label:
+        print(f"[kf-only] label         = {args.label}")
+    print(f"[kf-only] chain         = {' → '.join(chain)}")
     print(f"[kf-only] user_goal     = {user_goal[:120]}...")
     print(f"[kf-only] backend       = {args.backend}")
     print(f"[kf-only] FW_USE_REAL_MEDIA_GEN = {os.getenv('FW_USE_REAL_MEDIA_GEN', '<unset>')}")
@@ -172,12 +193,12 @@ def main() -> int:
     msg = client.create_message(content=user_goal, sender_type="user")
     print(f"[kf-only] seeded chat message id={msg.get('id')} (auto-persists creative_brief)")
 
-    step_ids = _persist_plan(client, _AGENT_CHAIN)
-    print(f"[kf-only] persisted plan: {list(zip(_AGENT_CHAIN, step_ids))}")
+    step_ids = _persist_plan(client, chain)
+    print(f"[kf-only] persisted plan: {list(zip(chain, step_ids))}")
     print()
 
     timing: list[tuple[str, str, float]] = []
-    for agent_id, step_id in zip(_AGENT_CHAIN, step_ids):
+    for agent_id, step_id in zip(chain, step_ids):
         print(f"[kf-only] executing {agent_id} (step={step_id}) ...")
         info = _execute_step(client, agent_id, step_id)
         print(f"  → status={info['status']}  elapsed={info['elapsed_s']:.1f}s")
@@ -196,7 +217,8 @@ def main() -> int:
     print()
     print("[kf-only] keyframe artifacts:")
     kf_step_id = next(
-        (sid for ag, sid in zip(_AGENT_CHAIN, step_ids) if ag == "KeyFrameAgent"),
+        (sid for ag, sid in reversed(list(zip(chain, step_ids)))
+         if ag in ("KeyframeSheetAgent", "KeyFrameAgent")),
         None,
     )
     if kf_step_id is None:

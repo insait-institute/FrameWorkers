@@ -33,10 +33,13 @@ checks only the agent's own output for self-consistency.
 
 from __future__ import annotations
 
+from .. import output_language as _OUT_LANG
+from ..output_language import primary_subtag as _primary_subtag
+
 import re
 
 from ..base_evaluator import BaseEvaluator
-from .story_schema import StoryBrainOutput
+from .story_schema import NARRATOR_SPEAKER_IDS, StoryBrainOutput
 
 _SHOT_ID_RE = re.compile(r"^sh_\d{3}$")
 
@@ -52,20 +55,53 @@ _VO_LINE_RE = re.compile(r"^\s*VO\s*[:：]\s*(.+)$", re.MULTILINE)
 _CJK_RE = re.compile(r"[㐀-鿿぀-ヿ가-힯]")
 
 
-def _vo_speaking_seconds(notes: str) -> float:
-    """Seconds of speech in a shot's ``VO:`` notes, at an unhurried read.
+# A line may start in its panel and finish a breath into the next one inside
+# the same continuous generation, so a panel gets this much absolute slack on
+# top of the ratio tolerance; the whole shot gets none (it is a hard window).
+_DIALOGUE_PANEL_GRACE_S = 1.0
 
-    CJK is counted by character and everything else by whitespace word, so a
-    mixed line is measured on both scales rather than mis-scored on one.
+_SPEAKER_PREFIX_RE = re.compile(r"^\s*([^:：]+?)\s*[:：]\s*")
+# Real word tokens only. Splitting on whitespace after removing CJK left the
+# full-width punctuation behind (，。！？、「」 sit outside the CJK ideograph /
+# kana / hangul ranges), and every mark was then billed as a 0.4s English word:
+# "lin: 一、二、三，好了，走吧！" scored 3.6s for ~1.6s of speech and failed a 2s
+# panel on punctuation count alone.
+_WORD_RE = re.compile(r"[^\W_]+")
+
+
+def _speaking_seconds(text: str) -> float:
+    """Seconds needed to say ``text`` at an unhurried pace.
+
+    CJK is counted by character and everything else by whole word, so a mixed
+    line is measured on both scales rather than mis-scored on one. Punctuation
+    is silent and counts as neither.
     """
+    if not text:
+        return 0.0
+    cjk = len(_CJK_RE.findall(text))
+    words = len(_WORD_RE.findall(_CJK_RE.sub(" ", text)))
+    return cjk / _CJK_CHARS_PER_SEC + words / _WORDS_PER_SEC
+
+
+def _dialogue_speaker(dialogue: str | None) -> str:
+    """The lower-cased speaker id of a ``'<id>: <text>'`` line ('' if unparsed)."""
+    m = _SPEAKER_PREFIX_RE.match(str(dialogue or ""))
+    return m.group(1).strip().lower() if m else ""
+
+
+def _vo_speaking_seconds(notes: str) -> float:
+    """Seconds of speech in a shot's ``VO:`` notes, at an unhurried read."""
     if not notes:
         return 0.0
-    total = 0.0
-    for line in _VO_LINE_RE.findall(notes):
-        cjk = len(_CJK_RE.findall(line))
-        words = len([w for w in _CJK_RE.sub(" ", line).split() if w.strip()])
-        total += cjk / _CJK_CHARS_PER_SEC + words / _WORDS_PER_SEC
-    return total
+    return sum(_speaking_seconds(line) for line in _VO_LINE_RE.findall(notes))
+
+
+def _dialogue_speaking_seconds(dialogue: str | None) -> float:
+    """Seconds of speech in a panel's ``dialogue`` ('<id>: <text>' — the id is
+    not spoken, so it is stripped before counting)."""
+    if not dialogue or not str(dialogue).strip():
+        return 0.0
+    return _speaking_seconds(_SPEAKER_PREFIX_RE.sub("", str(dialogue), count=1))
 
 
 class StoryBrainEvaluator(BaseEvaluator[StoryBrainOutput]):
@@ -79,6 +115,26 @@ class StoryBrainEvaluator(BaseEvaluator[StoryBrainOutput]):
          "flow? Judge by the register the content is clearly written in, not by "
          "a one-size 'is it dramatic' bar."),
         ("coherence", "Entities / shots internally consistent?"),
+        # Semantic on purpose. This started as a keyword blocklist in
+        # check_structure and was a mistake twice over (2026-09-11): it could
+        # not be exhaustive ("面庞油亮" walked straight through) and it punished
+        # the right answer — a brain that had understood the rule wrote
+        # "non-photorealistic" / "no pore detail", the substring test called
+        # those violations, and FilmStoryAgent burned all three attempts and
+        # forced a replan on run 710a40a1. Negation, paraphrase and two
+        # languages are what a judge is for; a word list will lose to all
+        # three. The load-bearing fix is upstream anyway — the brains' field
+        # specs no longer ask for face detail at all.
+        ("render_safety",
+         "Do style_anchor and every character's look_description keep human "
+         "skin and faces LOW detail? Asking for pores, wrinkles, laugh lines, "
+         "weathered or leathery skin, skin subsurface scattering, or "
+         "photographic portrait lighting on a face FAILS this: the video "
+         "backend refuses reference images whose people read as real, which "
+         "loses the shot outright. DENYING those things passes — so does "
+         "carrying identity on clothing, hair shape, build, posture and "
+         "carried objects. Rich detail on the WORLD (materials, light, "
+         "weather, props, sets) is wanted and is never a failure here."),
     ]
 
     # ------------------------------------------------------------------
@@ -97,6 +153,33 @@ class StoryBrainEvaluator(BaseEvaluator[StoryBrainOutput]):
         # dialogue but are NEVER rendered, so they must not be listed as an
         # in-frame subject. (sub_agents/story discipline, re-absorbed.)
         voice_only_ids = {ch.id for ch in c.characters if not ch.on_screen}
+
+        # --- Output language is a deployment policy, not a story choice ---
+        # Left to themselves the brains infer the spoken language from `setting`,
+        # so an English brief about a noodle shop shipped Mandarin dialogue AND
+        # Mandarin subtitles (booth run 8b07a94d). The prompt now pins it; this
+        # makes a miss FAIL instead of reaching the screen. Checked by primary
+        # subtag, because the field carries a name ("English") in one place and a
+        # tag ("en" / "en-US") in another.
+        if _OUT_LANG.FORCED:
+            spoken = (c.dialogue_language or "").strip().lower()
+            if spoken and _OUT_LANG.NAME.lower() not in spoken and _primary_subtag(spoken) != _OUT_LANG.TAG:
+                errors.append(
+                    f"dialogue_language is {c.dialogue_language!r} but this "
+                    f"deployment ships {_OUT_LANG.NAME} only — the video model "
+                    f"speaks whatever the dialogue strings are written in, so "
+                    f"write every spoken line in {_OUT_LANG.NAME}."
+                )
+            # Empty is NOT tolerated: downstream an empty value means "burn
+            # every track", which is the exact failure a pinned language exists
+            # to prevent. 'none' stays legal — it is a user intent (an ad the
+            # brief says must carry no captions), not a language.
+            subs = (c.subtitle_language or "").strip().lower()
+            if subs != "none" and _primary_subtag(subs) != _OUT_LANG.TAG:
+                errors.append(
+                    f"subtitle_language is {c.subtitle_language!r}; this "
+                    f"deployment burns {_OUT_LANG.TAG!r} subtitles only."
+                )
 
         # --- Required content ---
         if not c.shots:
@@ -130,6 +213,8 @@ class StoryBrainEvaluator(BaseEvaluator[StoryBrainOutput]):
                 continue
 
             prev_end: float | None = None
+            shot_dialogue_s = 0.0
+            over_budget_panels: list[tuple[int, float, float]] = []
             for j, panel in enumerate(shot.panels):
                 if not panel.categories:
                     errors.append(
@@ -183,6 +268,51 @@ class StoryBrainEvaluator(BaseEvaluator[StoryBrainOutput]):
                             f"shot {shot.shot_id} panel[{j}] dialogue speaker "
                             f"'{m.group(1).strip()}' is not a known character id"
                         )
+
+                    # A line is a speaking budget (brain_common.
+                    # DIALOGUE_SPEAKING_BUDGET). Overfill is producer drift →
+                    # rework; nothing downstream trims a line for the brain.
+                    # Narrator lines are billed to the SHOT (the words still have
+                    # to fit the film) but NOT to the panel: ShotPromptAgent
+                    # strips them before the video prompt, so the video model
+                    # never lip-syncs them inside this particular window.
+                    spoken = _dialogue_speaking_seconds(panel.dialogue)
+                    shot_dialogue_s += spoken
+                    panel_s = max(0.0, end - start)
+                    if panel_s <= 0:
+                        errors.append(
+                            f"shot {shot.shot_id} panel[{j}] time_range "
+                            f"{list(panel.time_range)} has zero duration — a panel "
+                            f"carrying a beat needs a real window"
+                        )
+                    elif (
+                        _dialogue_speaker(panel.dialogue) not in NARRATOR_SPEAKER_IDS
+                        and spoken
+                        > panel_s * _VO_BUDGET_TOLERANCE + _DIALOGUE_PANEL_GRACE_S
+                    ):
+                        over_budget_panels.append((j, spoken, panel_s))
+
+            # ONE error per shot, not one per panel: base_evaluator feeds only the
+            # first few structural errors back as rework notes, so a per-panel
+            # rule would crowd every other finding out of the notes.
+            if over_budget_panels:
+                detail = "; ".join(
+                    f"panel[{j}] needs ~{sp:.1f}s in a {ps:.1f}s window"
+                    for j, sp, ps in over_budget_panels
+                )
+                errors.append(
+                    f"shot {shot.shot_id} has {len(over_budget_panels)} panel(s) whose "
+                    f"dialogue cannot be spoken in the panel's own window ({detail}) — "
+                    f"shorten those lines, give those panels more seconds, or move part "
+                    f"of a line to a neighbouring panel (never rush the read)"
+                )
+
+            if shot_dialogue_s > shot.duration_s * _VO_BUDGET_TOLERANCE:
+                errors.append(
+                    f"shot {shot.shot_id} carries ~{shot_dialogue_s:.0f}s of speech "
+                    f"but is {shot.duration_s:.0f}s long — cut or shorten lines so the "
+                    f"shot's dialogue fits its window (~65 CJK chars / ~37 words per 15s)"
+                )
 
             # A shot's window is a SPEAKING budget. The narration step voices
             # the VO notes as written, so words that cannot be said inside the

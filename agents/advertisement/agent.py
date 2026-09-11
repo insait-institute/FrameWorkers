@@ -32,6 +32,12 @@ from .._shot_craft.brain_common import (
     VO_SPEAKING_BUDGET,
     CATEGORY_LIST,
     OUTPUT_JSON_ONLY,
+    DIALOGUE_SPEAKING_BUDGET,
+    CHARACTER_DETAIL_BUDGET,
+    LOOK_DIVERSITY,
+    OUTPUT_LANGUAGE_RULE,
+    RENDER_QUALITY_FLOOR,
+    STYLIZED_MEDIUM_MENU,
 )
 from .._shot_craft.story_schema import StoryBrainInput, StoryBrainOutput
 from ..base_agent import BaseAgent as LLMBaseAgent
@@ -47,14 +53,14 @@ ADVERTISEMENT_OUTPUT_TEMPLATE = f"""{{
     "title": "string — the product/brand + campaign (e.g. '电动车续航发布' / 'Long Range, One Charge')",
     "logline": "1 sentence: the single value proposition this ad sells + the CTA",
     "setting": "audience / market / usage context. State the look (clean product ad / lifestyle / B2B), generic environment; the real brand enters ONLY via the overlaid reference asset. Required so downstream render doesn't default to its training bias.",
-    "style_anchor": "1-2 sentences. START by naming the visual MEDIUM (写实产品广告实拍质感 / 温暖生活方式短片 / 简洁 B2B 动态图形 / 3D 渲染 等；下游图像+视频生成按此定媒介), then: color palette (often brand colour) / lighting key / texture / contrast / aesthetic reference. Film-wide ONLY — product specifics live in the product entity's look_description, never here. **纯视觉静态**：绝不写 pace / 节奏 / 运镜 / 焦段语言（时间感与运镜归下游 shot prompt 的 [镜头]/[时间轴]），绝不写音频 / 配乐 / foley（归 shot prompt 的 [音效]），绝不写字幕 / 叠加文字（CTA / slogan / 价格全部走旁白 VO + 下游烧字幕，绝不入画）。",
-    "dialogue_language": "the VO / slogan SPOKEN language (drives Seedance 原生旁白语音 + 下游 [对白]/[旁白] 用语). If the brief states a spoken-language preference, USE it; otherwise INFER from the brief / market (西方市场→English；中国市场→Mandarin Chinese；日本市场→Japanese；never hardcode). Free-form string. dialogue is usually empty; this sets the narrator/VO language. Every VO line written below MUST be in THIS language.",
-    "subtitle_language": "the language of the BURNED-IN subtitles — a SEPARATE decision from the VO audio. If the brief states one ('中文字幕' → 'zh'; 'English subtitles' / 'short slogan subtitle' in English → 'en'; '日文字幕' → 'ja'), USE it; if the brief says nothing about subtitles, leave it \\"\\" (empty). If the brief EXPLICITLY declines spoken-line subtitles (旁白不要烧字幕 / 'no subtitles for the VO'), set the sentinel 'none' — zero subtitle tracks are burned while SUBTITLE-marked notes (e.g. the closing slogan) still reach the screen. Short ISO-ish code, NOT a sentence. Do NOT default it to the spoken language — they often differ on purpose.",
+    "style_anchor": "1-2 sentences. START by naming the visual MEDIUM（无人出镜的产品片可用写实产品广告实拍质感；一旦有可辨认的人出镜，必须改用下方 VIDEO-BACKEND CONSTRAINT 的 stylized 菜单；下游图像+视频生成按此定媒介）, then: color palette (often brand colour) / lighting key / texture / contrast —— 全部写成可渲染的具体视觉属性。**绝不引用工作室 / 导演 / 具体影片的名字**（不写「皮克斯风」「吉卜力式」「新海诚光影」——图像模型会把名字渲染成同一张画；写你真正要的具体视觉属性）。 Film-wide ONLY — product specifics live in the product entity's look_description, never here. **纯视觉静态**：绝不写 pace / 节奏 / 运镜 / 焦段语言（时间感与运镜归下游 shot prompt 的 [镜头]/[时间轴]），绝不写音频 / 配乐 / foley（归 shot prompt 的 [音效]），绝不写字幕 / 叠加文字（CTA / slogan / 价格全部走旁白 VO + 下游烧字幕，绝不入画）。",
+    "dialogue_language": "ALWAYS 'English' — see OUTPUT LANGUAGE IS FIXED above. Do not infer it from the setting, the source work or the brief's own language.",
+    "subtitle_language": "ALWAYS 'en' — see OUTPUT LANGUAGE IS FIXED above. Never leave it empty (empty makes the compositor burn EVERY track). The only other legal value is 'none', and only where this prompt already defines that sentinel.",
     "characters": [
       {{
         "id": "snake_case_id",
         "role": "presenter | spokesperson | user | bystander | narrator | ...",
-        "look_description": "concrete visual — face / hair / build / clothing, ≥2 specific markers. ONE canonical look. PEOPLE only (a presenter / spokesperson / a user shown using the product). For a voice-only spokesperson / narrator (on_screen=false) leave this minimal/empty — it is never rendered.",
+        "look_description": "concrete visual — clothing / hair shape+colour / build / posture, ≥2 specific markers, none of them on skin. ONE canonical look. PEOPLE only (a presenter / spokesperson / a user shown using the product). For a voice-only spokesperson / narrator (on_screen=false) leave this minimal/empty — it is never rendered.",
         "voice_description": "concrete VOICE timbre for spoken VO / lines — 性别 + 年龄感 + 音色质感(低沉/磁性/清亮/温暖) + 语速 + 音高 + 口音 + 情绪基调. ONE canonical voice. Fill it for the narrator/VO voice; empty for non-speaking on-screen people.",
         "on_screen": true,
         "reference_image_index": null
@@ -146,7 +152,7 @@ FIELD CHECKLIST (every field below MUST be present in your output):
 
 Output ONE JSON object with a top-level ``content`` key, per the user-message template. Do NOT emit a ``metrics`` block. Do NOT include an artifact_caption block — the system generates it automatically. The ``content`` body carries the ad (title .. shots).
 
-Valid ShotCategory values (multi-label per panel, ≥1 each — for ADS PREFER ``product_hero`` (the product as hero / beauty / material close-up / end-frame), ``lifestyle_use`` (product used by a person in a real scene), ``establishing_wide`` (brand-mood / context wide), ``infographic_motion`` (wordless benefit graphic). The narrative / drama categories — action_fight, transformation_body_horror, dialogue_two_shot, inner_monologue_VO, emotional_close_up — are for story films, NOT product ads; do not use them):
+Valid ShotCategory values (multi-label per panel, ≥1 each — for ADS PREFER ``product_hero`` (the product as hero / beauty / material close-up / end-frame), ``lifestyle_use`` (product used by a person in a real scene), ``establishing_wide`` (brand-mood / context wide), ``infographic_motion`` (wordless benefit graphic). The narrative / drama categories — action_fight, transformation_body_horror, dialogue_two_shot, inner_monologue_VO, emotional_close_up, quiet_slice_of_life — are for story films, NOT product ads; do not use them. ``comedic_beat`` is allowed ONLY when the brief asks for a comic ad, and the product must still be the panel's hero):
 {CATEGORY_LIST}
 
 HARD CONSTRAINTS:
@@ -161,7 +167,7 @@ HARD CONSTRAINTS:
    ✅ clear         : "the SUV glides into a clean low-key studio, body panels catching a slow sweep of light → it settles to a full stop, brand logo facing camera, reflections pooling on the glossy floor"
 7. ``notes`` carries the spoken pitch as ``VO:`` lines (one per beat), in ``dialogue_language``. {VO_SPEAKING_BUDGET} This is where the CTA / slogan / price live — SPOKEN, never drawn. EXCEPTION — the brief rejects VO: then notes carries ONLY ``SUBTITLE (panel N): <verbatim user copy>`` lines on the beats where that copy must appear (CRAFT #2), and ``subtitle_language`` MUST be set to the copy's language. MIXED MODE — VO wanted but on-screen text limited (旁白不烧字幕/只留 slogan): ``VO:`` lines as usual + ``subtitle_language`` = 'none' + one ``SUBTITLE (panel N):`` note for exactly the on-screen text (CRAFT #2 MIXED MODE).
 8. ONE canonical look per entity (product / person) and per location — schema has no ``variants`` field. State / lighting / time-of-day shifts go in panel.moment_description, NOT as separate entries. Each anchor is an independent image-gen call → independent identity drift; ONE anchor, ad-long.
-9. dialogue is usually null. If used, format MUST be `"<character_id>: <text>"` with the speaker's id as prefix (downstream lip-sync needs the mouth), the spoken `<text>` in ``dialogue_language``, and the speaker MUST be in that panel's characters_present (EXCEPT a voice-only narrator, on_screen=false, whose 画外 VO line is NOT in characters_present).
+9. dialogue is usually null. If used, format MUST be `"<character_id>: <text>"` with the speaker's id as prefix (downstream lip-sync needs the mouth), the spoken `<text>` in ``dialogue_language``, and the speaker MUST be in that panel's characters_present (EXCEPT a voice-only narrator, on_screen=false, whose 画外 VO line is NOT in characters_present). {DIALOGUE_SPEAKING_BUDGET}
 10. characters_present: list of character_id values AND prop_id values (the hero product / logo is an in-frame subject too) that VISIBLY appear in this panel. Empty list for a pure environment / wordless graphic panel. A voice-only narrator (on_screen=false) is NEVER listed, even on a panel where its VO plays.
 11. shot_id MUST be globally sequential, zero-padded 3-digit: sh_001, sh_002, … (no gaps, no restarts). primary_location MUST equal one location id.
 
@@ -172,8 +178,7 @@ live-action, plan the WHOLE ad without identifiable on-camera people — carry
 "lifestyle" through the product, environment, light and motion (steam, pour,
 texture, morning light), not through a person in frame; do not cast human
 characters at all in that case. If an on-camera person is ESSENTIAL to the
-pitch, then set style_anchor to a clearly stylized medium (3D animation /
-illustration / anime) instead — stylized humans pass the filter, photoreal ones
+pitch, then set style_anchor to a clearly stylized medium ({STYLIZED_MEDIUM_MENU}) instead — stylized humans pass the filter, photoreal ones
 never do.
 
 PANEL RHYTHM PATTERNS (target 5 panels per 15s shot; pick by the shot's ad beat):
@@ -183,6 +188,14 @@ PANEL RHYTHM PATTERNS (target 5 panels per 15s shot; pick by the shot's ad beat)
 - CTA / clean end-frame on the product:        4 panels: 1 build (3s) + 3 sustained hero holds (4 / 4 / 4s)
 
 Within ONE ad, if there are multiple shots they MUST use DIFFERENT rhythm patterns. **NEVER exceed 6 panels in one shot.**
+
+{LOOK_DIVERSITY}
+
+{RENDER_QUALITY_FLOOR}
+
+{CHARACTER_DETAIL_BUDGET}
+
+{OUTPUT_LANGUAGE_RULE}
 
 Output ONLY the JSON object (top-level content)."""
 

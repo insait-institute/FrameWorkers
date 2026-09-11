@@ -37,6 +37,12 @@ from .._shot_craft.brain_common import (
     VO_SPEAKING_BUDGET,
     CATEGORY_LIST,
     OUTPUT_JSON_ONLY,
+    CHARACTER_DETAIL_BUDGET,
+    LOOK_DIVERSITY,
+    OUTPUT_LANGUAGE_RULE,
+    RENDER_QUALITY_FLOOR,
+    STYLIZED_MEDIUM_MENU,
+    DIALOGUE_SPEAKING_BUDGET,
 )
 from .._shot_craft.story_schema import StoryBrainInput, StoryBrainOutput
 from ..base_agent import BaseAgent as LLMBaseAgent
@@ -53,13 +59,13 @@ EXPLAINER_OUTPUT_TEMPLATE = """{
     "logline": "1 sentence: the single thing this video makes the viewer understand (or, for a behavior video, the single behavior it wants adopted)",
     "setting": "audience / cultural context — e.g. 'a global English-speaking general audience'. Required so downstream image gen doesn't default to a wrong bias. State the clean explainer look (2D info-graphic animation, not live-action film).",
     "style_anchor": "1-2 sentences. START by naming the MEDIUM (e.g. 'clean, clear 2D explainer animation + infographics'). Then: palette (clean, trustworthy), flat clear shapes, calm lighting, composition weighted slightly high with clean negative space along the lower frame (expressed in COMPOSITION language; never write '字幕'/'subtitle'/'caption' words — they tempt the image model to burn text). Film-wide medium + palette + tone ONLY — no per-subject detail. VISUAL-ONLY: no audio / music, no camera / lens / move language (运镜 belongs to the downstream [镜头]).",
-    "dialogue_language": "the language of the NARRATOR — infer from the brief's audience (e.g. global audience → 'English'). Character dialogue is empty (narration-only); this still sets the narrator's spoken language.",
-    "subtitle_language": "the language of the BURNED-IN subtitles — a SEPARATE decision from the narrator's spoken language. If the brief states one ('中文字幕' → 'zh', 'English subtitles'/'英文字幕' → 'en', '日文字幕' → 'ja'), USE it verbatim; else leave \\"\\" (empty) for the caller to decide. Short ISO-ish code, NOT a sentence. Do NOT default it to the spoken language.",
+    "dialogue_language": "ALWAYS 'English' — see OUTPUT LANGUAGE IS FIXED above. Do not infer it from the setting, the source work or the brief's own language.",
+    "subtitle_language": "ALWAYS 'en' — see OUTPUT LANGUAGE IS FIXED above. Never leave it empty (empty makes the compositor burn EVERY track). The only other legal value is 'none', and only where this prompt already defines that sentinel.",
     "characters": [
       {
         "id": "snake_case_id",
         "role": "demonstrator | subject | ...",
-        "look_description": "concrete, clear, ordinary look — ≥2 specific markers. ONE canonical look. For a purely abstract / infographic explainer this list may be empty.",
+        "look_description": "concrete, clear, ordinary look — ≥2 specific markers, all on clothing / hair shape / build / carried objects, never on skin. ONE canonical look. For a purely abstract / infographic explainer this list may be empty.",
         "voice_description": "",
         "on_screen": true,
         "reference_image_index": null
@@ -129,7 +135,7 @@ EXPLAINER CRAFT — read this BEFORE looking at the schema. Form rules and schem
 
 3. NARRATION-ONLY — THE OFF-SCREEN NARRATOR IS THE WHOLE VOICE. The video is carried by an off-screen narrator (calm, informational, plain-spoken — NOT literary, NOT dramatic). There is NO character dialogue: every panel's ``dialogue`` is ``null``; the narrator carries 100% of the words. For EACH shot, write the intended narration as ``shot.notes`` (one short, plain line per panel/beat, prefixed ``VO:``), faithful to the brief — the narration stage voices it. Do NOT model the narrator as a character entry; it is a separate VO track, not on screen.
 
-4. EVERY PANEL IS ONE OF TWO VISUAL MODES — tag it in ``categories``:
+4. EVERY PANEL IS ONE OF TWO PRIMARY VISUAL MODES — tag it in ``categories`` (a calm human beat may additionally carry ``establishing_wide`` / ``emotional_close_up`` / ``quiet_slice_of_life``):
    - ``explainer_demo``: a concrete, relatable, real-world depiction of the idea (a person doing the step; the thing the concept is about shown literally; an event reconstructed). Clean, instructional, non-dramatic; recurring cast/subjects stay identity-consistent.
    - ``infographic_motion``: a clean 2D WORDLESS symbolic / motion-graphic beat carrying an abstract idea (a force, a flow, a comparison, a chain lighting up, a quantity growing, a myth crossed out). Convey the idea through the VISUAL METAPHOR alone — a growing bar, a splitting shape, a path lighting up — NOT through rendered labels or numbers. The actual figure / name / unit is spoken in the narration VO (and shows in the burned subtitle); never write it inside the frame.
    A shot may mix both modes across its panels.
@@ -151,7 +157,7 @@ FIELD CHECKLIST (every field below MUST be present in your output):
 
 Output ONE JSON object with a top-level ``content`` key, per the user-message template. Do NOT emit a ``metrics`` or ``meta`` block. Do NOT include an artifact_caption block — the system generates it automatically. The ``content`` body carries the plan (title .. shots).
 
-Valid ShotCategory values (multi-label per panel, ≥1 each — prefer ``explainer_demo`` and ``infographic_motion``; ``establishing_wide`` / ``emotional_close_up`` are fine for a calm human moment). Do NOT use ``dialogue_two_shot`` or ``inner_monologue_VO`` — there are no spoken characters:
+Valid ShotCategory values (multi-label per panel, ≥1 each — prefer ``explainer_demo`` and ``infographic_motion``; ``establishing_wide`` / ``emotional_close_up`` are fine for a calm human moment). Do NOT use ``dialogue_two_shot`` or ``inner_monologue_VO`` — there are no spoken characters — and do NOT use ``comedic_beat`` / ``action_fight`` / ``transformation_body_horror``:
 {CATEGORY_LIST}
 
 HARD CONSTRAINTS:
@@ -166,6 +172,7 @@ HARD CONSTRAINTS:
 9. ONE canonical look per character / location; state changes go in ``moment_description``. Most explainers leave ``props`` empty (a Prop only for a standalone HERO object that appears as its OWN subject).
 10. ``characters_present`` lists the character_ids (and prop_ids) visible in that panel ([] for pure infographic panels). Locations are at shot level (``primary_location``), not per panel.
 11. shot_id MUST be globally sequential, zero-padded 3-digit: sh_001, sh_002, sh_003, … (no gaps, no restarts). ``primary_location`` MUST equal one location id.
+12. If a panel ever does carry ``dialogue``, {DIALOGUE_SPEAKING_BUDGET}
 
 VIDEO-BACKEND CONSTRAINT (critical — the video backend REJECTS reference images
 containing photorealistic humans as a real-person privacy risk; every shot whose
@@ -173,8 +180,16 @@ storyboard shows one FAILS outright): prefer carrying the
 explanation through objects, environments, processes and wordless symbolic
 visuals — people-free photoreal is safe. If an on-camera presenter or human
 figure is ESSENTIAL to the explanation, set ``style_anchor`` to a clearly
-stylized medium (3D animation / illustration / anime) — stylized humans pass
+stylized medium ({STYLIZED_MEDIUM_MENU}) — stylized humans pass
 the filter, photoreal ones never do.
+
+{LOOK_DIVERSITY}
+
+{RENDER_QUALITY_FLOOR}
+
+{CHARACTER_DETAIL_BUDGET}
+
+{OUTPUT_LANGUAGE_RULE}
 
 Output ONLY the JSON object (top-level content)."""
 

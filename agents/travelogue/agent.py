@@ -31,6 +31,12 @@ from .._shot_craft.brain_common import (
     TARGET_RUNTIME_RULE,
     CATEGORY_LIST,
     OUTPUT_JSON_ONLY,
+    CHARACTER_DETAIL_BUDGET,
+    LOOK_DIVERSITY,
+    OUTPUT_LANGUAGE_RULE,
+    RENDER_QUALITY_FLOOR,
+    STYLIZED_MEDIUM_MENU,
+    DIALOGUE_SPEAKING_BUDGET,
 )
 from .._shot_craft.story_schema import StoryBrainInput, StoryBrainOutput
 from ..base_agent import BaseAgent as LLMBaseAgent
@@ -46,14 +52,14 @@ TRAVELOGUE_OUTPUT_TEMPLATE = """{
     "title": "string — name the subject / concept being toured",
     "logline": "1-2 sentence description of WHAT we're showing (NOT a story summary — describe the subject + the specific facet / time / cinematic lineage)",
     "setting": "Cultural / era / geographic / world context — required so downstream image gen doesn't default to Western/contemporary bias. Also state the cinematic tradition (e.g. 'DJI FPV drone POV' / 'slow-cinema landscape' / 'wildlife documentary' / 'time-lapse compression').",
-    "style_anchor": "1-2 sentence visual style brief. START by naming the visual MEDIUM (写实航拍实拍 / 风格化 3D / 2D 动画 / 绘本插画 等——下游图像+视频生成按此定媒介，务必明确), then: color palette / lighting key / aesthetic reference / texture / contrast. 纯视觉：绝不写音频 / foley / 音效 / 配乐（那是 shot prompt 的 [音效]），绝不写字幕 / 说明文字 / 任何画面叠加文字（字幕由下游 subtitle agent 后期烧录），也不写焦段 / 镜头 mm 语言。注意：tour 的运镜（相机轨迹）是本体裁的内容，写在每个 panel 的 moment_description 里，而不是 style_anchor —— style_anchor 只管全片通用的媒介与色调。",
-    "dialogue_language": "the SPOKEN language of any narrator VO (drives Seedance 原生画外语音 + 下游 [对白] 用语). A tour is usually wordless → leave \\"\\"; if narrated, USE the brief's stated preference, else INFER from `setting` (西方/欧美→English；1937 中国→Mandarin Chinese；江户日本→Japanese；never hardcode). Free-form string, NOT a fixed enum.",
-    "subtitle_language": "the language of the BURNED-IN subtitles — a SEPARATE decision from spoken audio. If the brief states one ('中文字幕'→'zh', 'English subtitles'/'英文字幕'→'en', '日文字幕'→'ja'), USE it verbatim; if the brief says nothing about subtitles, leave it \\"\\" (empty). Short ISO-ish code, NOT a sentence. Do NOT default it to the spoken language.",
+    "style_anchor": "1-2 sentence visual style brief. START by naming the visual MEDIUM（无人出镜的纯风光可用写实航拍实拍；一旦有可辨认的人出镜，必须改用下方 VIDEO-BACKEND CONSTRAINT 的 stylized 菜单——下游图像+视频生成按此定媒介，务必明确）, then: color palette / lighting key / texture / contrast —— 全部写成可渲染的具体视觉属性。**绝不引用工作室 / 导演 / 具体影片的名字**（不写「皮克斯风」「吉卜力式」「新海诚光影」——图像模型会把名字渲染成同一张画；写你真正要的具体视觉属性）。 纯视觉：绝不写音频 / foley / 音效 / 配乐（那是 shot prompt 的 [音效]），绝不写字幕 / 说明文字 / 任何画面叠加文字（字幕由下游 subtitle agent 后期烧录），也不写焦段 / 镜头 mm 语言。注意：tour 的运镜（相机轨迹）是本体裁的内容，写在每个 panel 的 moment_description 里，而不是 style_anchor —— style_anchor 只管全片通用的媒介与色调。",
+    "dialogue_language": "ALWAYS 'English' — see OUTPUT LANGUAGE IS FIXED above. Do not infer it from the setting, the source work or the brief's own language.",
+    "subtitle_language": "ALWAYS 'en' — see OUTPUT LANGUAGE IS FIXED above. Never leave it empty (empty makes the compositor burn EVERY track). The only other legal value is 'none', and only where this prompt already defines that sentinel.",
     "characters": [
       // EMPTY [] for a pure environment tour (drone city flight, time-lapse, abstract concept).
       // At most ONE ON-SCREEN subject (NEVER 2+ on-screen). If used:
       //   { "id": "snake_case_id", "role": "subject" or descriptor,
-      //     "look_description": "concrete visual — ≥2 specific sensory markers", "voice_description": "", "on_screen": true, "reference_image_index": null }
+      //     "look_description": "concrete visual — ≥2 specific markers, all on clothing / hair shape / build / carried objects, never on skin", "voice_description": "", "on_screen": true, "reference_image_index": null }
       // PLUS, only if the tour is NARRATED, ONE voice-only narrator (NEVER rendered, gets NO anchor):
       //   { "id": "narrator", "role": "narrator", "look_description": "",
       //     "voice_description": "音色：性别+年龄感+音色质感+语速+口音+情绪基调", "on_screen": false, "reference_image_index": null }
@@ -160,14 +166,14 @@ HARD CONSTRAINTS (tour mode is looser on arc, stricter on observation discipline
 2. {TARGET_RUNTIME_RULE} Each shot lingers on ONE facet of the subject — choose that many distinct facets (spatial sweep / temporal slice / angle / layered reveal) rather than repeating one from a near-identical angle. {SUPPLIED_AUDIO_RUNTIME}
 3. NO narrative arc. Shots present FACETS of the subject, with no required dramatic ordering. Spatial sweep / temporal slice / multi-angle / layered reveal are all valid. NEVER fake setup → climax → resolution.
 4. Each shot has 4-5 panels (target 4); panel duration averages 3-4s; panels' time_range tiles [0, 15.0] contiguously (no gaps, no overlap). Do NOT use 7+ panels (too dense) or ≤3 (too sparse). Per-panel duration MUST vary with rhythm — do NOT default to uniform splits.
-5. Each panel.categories is multi-label (≥1); pick ALL categories that apply.
+5. Each panel.categories is multi-label (≥1); pick the 1-2 categories whose DEFINITION literally holds for the panel (see the list above). Do not add one because "something moves" or "it feels intense" — a mis-tagged panel loads the wrong craft guidance downstream.
 6. moment_description = OBSERVATIONAL TEXT, NOT an action arc. This is the panel-level expression of TOUR CRAFT #3 and #6 — specific materials, light, ≥3 multi-sensory channels, plus the camera's motion for this beat (camera IS tour content). NEVER write sub-second timing ("微颤 0.1 秒"), focal-length / mm vocabulary, or on-screen text. Do NOT over-stuff into a dozen competing micro-events — a few decisive, well-observed beats >> many tiny ones (over-stuffing dilutes the subject and the video model can't render it).
    ❌ thin-narrative-verb: "drone enters → flies between buildings → exits over rooftop" (verb chain, not observation)
    ❌ static description: "a beautiful sci-fi city at night" (1 channel, abstract)
    ✅ rich observation: "FPV drone glides down the neon-soaked canyon, holographic ads pulse from 200m towers either side, distant aerial vehicles cross the frame at three altitudes, rain droplets streak the lens, a low-frequency engine hum throbs under it"
 7. ONE canonical look per location (and per on-screen subject) — schema has no ``variants`` field. Lighting / weather / time-of-day / state shifts go into panel.moment_description, NOT as separate location/character entries (multiple anchors of the same entity drift independently each render).
 8. characters_present: typically EMPTY [] for environment / atmospheric tours. If a subject character exists (tea master / craftsman / pilot), use 1 id — NEVER multiple. The character serves as a texture tool per TOUR CRAFT #7, not a protagonist. A voice-only narrator (on_screen=false) is NEVER on screen → it MUST NOT appear in any characters_present.
-9. dialogue: usually null (tours are typically wordless). If the tour IS narrated, model the narrator as ONE voice-only character (role="narrator", on_screen=false, filled voice_description, empty look_description) and carry its lines as normal panel.dialogue in the format `"<narrator_id>: <line>"` (rendered 画外, lip-sync skipped). The spoken text MUST be in the tour's ``dialogue_language``. Do NOT put narration in shot.notes.
+9. dialogue: usually null (tours are typically wordless). If the tour IS narrated, model the narrator as ONE voice-only character (role="narrator", on_screen=false, filled voice_description, empty look_description) and carry its lines as normal panel.dialogue in the format `"<narrator_id>: <line>"` (rendered 画外, lip-sync skipped). The spoken text MUST be in the tour's ``dialogue_language``. Do NOT put narration in shot.notes. {DIALOGUE_SPEAKING_BUDGET}
 10. Props: described inline in look_description (character) or in moment_description (environment). A standalone HERO object that appears as its OWN subject earns a Prop entry; most environment tours leave ``props`` empty.
 11. shot_id MUST be globally sequential, zero-padded 3-digit: sh_001, sh_002, sh_003, … (no gaps, no restarts). primary_location MUST equal one location id.
 12. Do NOT fake drama. If the subject doesn't have conflict, don't invent it. A drone flight is just a drone flight — show the WORLD, not a hero's journey.
@@ -187,8 +193,15 @@ storyboard shows one FAILS outright): a visual journey
 rarely needs people at all — keep every shot people-free (or crowds so distant
 they are unidentifiable silhouettes) and a photoreal / aerial / cinematic look
 stays safe. If an on-camera guide or local is ESSENTIAL to the journey, set
-``style_anchor`` to a clearly stylized medium (3D animation / illustration /
-anime) instead — stylized humans pass the filter, photoreal ones never do.
+``style_anchor`` to a clearly stylized medium ({STYLIZED_MEDIUM_MENU}) instead — stylized humans pass the filter, photoreal ones never do.
+
+{LOOK_DIVERSITY}
+
+{RENDER_QUALITY_FLOOR}
+
+{CHARACTER_DETAIL_BUDGET}
+
+{OUTPUT_LANGUAGE_RULE}
 
 Output ONLY the JSON object (top-level content)."""
 

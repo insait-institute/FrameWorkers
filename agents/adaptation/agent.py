@@ -29,6 +29,12 @@ from .._shot_craft.brain_common import (
     TARGET_RUNTIME_RULE,
     CATEGORY_LIST,
     OUTPUT_JSON_ONLY,
+    DIALOGUE_SPEAKING_BUDGET,
+    CHARACTER_DETAIL_BUDGET,
+    LOOK_DIVERSITY,
+    OUTPUT_LANGUAGE_RULE,
+    RENDER_QUALITY_FLOOR,
+    STYLIZED_MEDIUM_MENU,
 )
 from .._shot_craft.story_schema import StoryBrainInput, StoryBrainOutput
 from ..base_agent import BaseAgent as LLMBaseAgent
@@ -44,14 +50,14 @@ ADAPTATION_OUTPUT_TEMPLATE = f"""{{
     "title": "string — usually the work / episode title (faithful to the source)",
     "logline": "1-2 sentences: the core of the adapted passage — its conflict + outcome AS IN THE SOURCE, not a new invention",
     "setting": "the SOURCE's era / place / culture — faithful, NOT modernized. Required so downstream image / video gen don't default to their Western/contemporary training bias.",
-    "style_anchor": "1-2 sentence visual style brief. START by naming the visual MEDIUM exactly as the brief asks (真人实拍电影 / 2D 动漫 / 绘本插画 / 3D 渲染 / 定格动画 / 黑白哥特文学短片 等；下游图像+视频生成按此定媒介，务必明确), matching the work's period and tone, then: color palette / lighting key / aesthetic reference (film, director, era, painter) / texture / contrast. Period-faithful, no anachronism. 只写整片通用的媒介+色调+基调；绝不写任何角色/场景专属的戏服/脸谱/道具/武器——那些归该角色的 look_description。**纯视觉** —— 绝不写音频 / foley / 音效 / 配乐（那是 shot prompt 的 [音效]），也绝不写字幕 / 说明文字 / 任何画面叠加文字（字幕由下游 subtitle agent 后期烧录），也绝不写运镜 / 镜头运动 / 焦段语言（运镜是下游 shot prompt [镜头] 的事）。",
-    "dialogue_language": "the language the characters SPEAK + the narrator reads aloud (drives Seedance 原生对白/画外语音 + 口型同步 + 下游 [对白] 用语). If the brief states a spoken-language preference, USE it; otherwise INFER from the SOURCE / `setting` (never hardcode). Free-form string. EVERY `dialogue` string below MUST be written in THIS language. Preserve the source's ICONIC lines verbatim in this language.",
-    "subtitle_language": "the language of the BURNED-IN subtitles — a SEPARATE decision from spoken audio. If the brief states one ('中文字幕' → 'zh'; 'English subtitles' / '英文字幕' → 'en'; '日文字幕' → 'ja'), USE it; if the brief says nothing about subtitles, leave it \\"\\" (empty). Short ISO-ish code, NOT a sentence. Do NOT default it to the spoken language — they often differ on purpose.",
+    "style_anchor": "1-2 sentence visual style brief. START by naming the visual MEDIUM exactly as the brief asks（从下方 VIDEO-BACKEND CONSTRAINT 的 stylized 菜单里选；下游图像+视频生成按此定媒介，务必明确）, matching the work's period and tone, then: color palette / lighting key / texture / contrast —— 全部写成可渲染的具体视觉属性。**绝不引用工作室 / 导演 / 具体影片的名字**（不写「皮克斯风」「吉卜力式」「新海诚光影」——图像模型会把名字渲染成同一张画；写你真正要的具体视觉属性）。 Period-faithful, no anachronism. 只写整片通用的媒介+色调+基调；绝不写任何角色/场景专属的戏服/脸谱/道具/武器——那些归该角色的 look_description。**纯视觉** —— 绝不写音频 / foley / 音效 / 配乐（那是 shot prompt 的 [音效]），也绝不写字幕 / 说明文字 / 任何画面叠加文字（字幕由下游 subtitle agent 后期烧录），也绝不写运镜 / 镜头运动 / 焦段语言（运镜是下游 shot prompt [镜头] 的事）。",
+    "dialogue_language": "ALWAYS 'English' — see OUTPUT LANGUAGE IS FIXED above. Do not infer it from the setting, the source work or the brief's own language.",
+    "subtitle_language": "ALWAYS 'en' — see OUTPUT LANGUAGE IS FIXED above. Never leave it empty (empty makes the compositor burn EVERY track). The only other legal value is 'none', and only where this prompt already defines that sentinel.",
     "characters": [
       {{
         "id": "snake_case_id",
         "role": "protagonist | antagonist | ally | mentor | foil | bystander | narrator | ...",
-        "look_description": "concrete visual DERIVED FROM THE SOURCE + era + medium (do NOT redesign against the text) — face / hair / build / clothing / handheld equipment inline. ≥2 concrete visual markers. ONE canonical look for the entire film. For a voice-only narrator (on_screen=false) leave this minimal/empty — it is never rendered.",
+        "look_description": "concrete visual DERIVED FROM THE SOURCE + era + medium (do NOT redesign against the text) — clothing / silhouette / hair shape+colour / build / posture / handheld equipment inline. ≥2 concrete visual markers, every one of them OFF the skin (no lines, pores or weathering — those lose the shot at the video backend). ONE canonical look for the entire film. For a voice-only narrator (on_screen=false) leave this minimal/empty — it is never rendered.",
         "voice_description": "concrete VOICE timbre for spoken lines — 性别 + 年龄感 + 音色质感(低沉/沙哑/清亮/磁性) + 语速 + 音高 + 口音/方言 + 情绪基调. ONE canonical voice. Empty string ok for non-speaking characters.",
         "on_screen": true,
         "reference_image_index": null
@@ -139,11 +145,11 @@ HARD CONSTRAINTS:
 2. {TARGET_RUNTIME_RULE} Select the SOURCE beats that fill those shots faithfully — how much of the passage you cover follows from the count, not the other way round. Do not cram unrelated source beats into one shot; do not pad by re-showing "the next step of the same action in the same location". {SUPPLIED_AUDIO_RUNTIME}
 3. VISUAL DISTINCTNESS — each shot must be meaningfully different from its neighbors on ≥2 axes (CRAFT #5). If two consecutive shots fail this test, MERGE or DROP.
 4. Each shot has **~5 panels (target 5, hard range 4-6)**. Panels' time_range tiles [0, 15.0] contiguously (no gaps, no overlap). Panel duration averages 2.5-4s, VARIED with rhythm (do NOT default to uniform splits). Do NOT use 7+ panels — too dense; the storyboard image gets cluttered and the video model can't bind. Do NOT use ≤3 panels — too sparse for 15s. Panels are INTERNAL beats inside ONE continuous video generation — they encode timeline in the text prompt, NOT separate generations or cuts.
-5. Each panel.categories is multi-label (≥1); pick ALL categories that apply.
+5. Each panel.categories is multi-label (≥1); pick the 1-2 categories whose DEFINITION literally holds for the panel (see the list above). Do not add one because "something moves" or "it feels intense" — a mis-tagged panel loads the wrong craft guidance downstream.
 6. moment_description is a CLEAR, concrete action arc — the panel's KEY visible beats in order (verb chain), anchored on the main subject(s) + the ONE main action / state-shift, faithful to the source. Concrete visible action, NOT abstract feeling words. NEVER write camera directives (镜头推近 / 镜头急停 — 运镜归下游 shot prompt 的 [镜头]). NEVER write sub-second timing (微颤 0.1 秒). A few decisive beats >> a dozen tiny ones — over-stuffing dilutes the main subject and the model can't render fleeting detail. VISUAL ONLY: never any rendered in-frame text/letters/numbers/logos (words live in dialogue audio + narration + burned subtitle).
 7. ONE canonical look per character — schema has no ``variants`` field, period. ALL state changes (wounded, aged, ruined, dirtied, transformed) are described in panels' ``moment_description`` and rendered into the storyboard image, NOT as separate character entries. Rationale: each anchor is an independent image-gen call → independent identity drift → multiple anchors of the same person never look like the same person. ONE anchor, film-long. Same rule for locations: 1 canonical look per location; lighting / weather / time-of-day / destruction shifts go in panel.moment_description, NOT as separate location entries.
 8. Props described inline in Character.look_description (handheld weapon / signature equipment / always-worn items). No separate prop entities, UNLESS a standalone HERO object from the source (a signature object that appears as its OWN subject — e.g. the black feather, a cursed crown) earns its own anchor → then add a Prop entry. Most adaptations leave ``props`` empty or carry only the source's true hero objects.
-9. dialogue is per panel (null if silent). When not null, format MUST be `"<character_id>: <text>"` with the speaker's id as prefix (mandatory — downstream lip-sync needs to know which mouth moves). The spoken `<text>` MUST be written in the story's `dialogue_language`, and ICONIC source lines preserved verbatim. Speaker MUST be one of the panel's characters_present list — EXCEPT a voice-only narrator (on_screen=false), whose 画外 line is addressed by id but who is NOT added to characters_present.
+9. dialogue is per panel (null if silent). When not null, format MUST be `"<character_id>: <text>"` with the speaker's id as prefix (mandatory — downstream lip-sync needs to know which mouth moves). The spoken `<text>` MUST be written in the story's `dialogue_language`, and ICONIC source lines preserved verbatim. Speaker MUST be one of the panel's characters_present list — EXCEPT a voice-only narrator (on_screen=false), whose 画外 line is addressed by id but who is NOT added to characters_present. {DIALOGUE_SPEAKING_BUDGET}
 10. characters_present: list of character_id values (and prop_id values for hero props) that VISIBLY appear in this panel. Empty list if no character in the panel (pure environment / object insert). A voice-only narrator (on_screen=false) is NEVER on screen → it MUST NOT appear in any characters_present, even on panels where it speaks (its line is 画外).
 11. NARRATOR / 画外旁白: model it as ONE character with role="narrator", on_screen=false, a filled voice_description, and a minimal/empty look_description. It gets NO anchor and is NEVER in characters_present; its prose lines are normal panel dialogue (rendered 画外, lip-sync skipped), faithful to the source wording. A character's OWN first-person inner monologue is NOT this case — that speaker stays on_screen=true and IS in characters_present (the line is simply delivered 画外); only a separate, never-shown voice is on_screen=false.
 12. shot_id MUST be globally sequential, zero-padded 3-digit: sh_001, sh_002, sh_003, … (no gaps, no restarts). primary_location MUST equal one location id.
@@ -162,11 +168,18 @@ VIDEO-BACKEND CONSTRAINT (critical — the video backend REJECTS reference image
 containing photorealistic humans as a real-person privacy risk; every shot whose
 storyboard shows one FAILS outright): an adaptation almost
 always puts its characters on camera, so whenever characters appear in frame,
-``style_anchor`` MUST name a clearly stylized medium (3D animation / 2D anime /
-illustration / ink-wash / painterly) — stylized humans pass the filter,
+``style_anchor`` MUST name a clearly stylized medium ({STYLIZED_MEDIUM_MENU}) — stylized humans pass the filter,
 photoreal ones never do; faithfulness lives in plot, character and tone, not in
 photorealism. A photoreal look is safe ONLY if the whole piece shows no
 identifiable people in frame.
+
+{LOOK_DIVERSITY}
+
+{RENDER_QUALITY_FLOOR}
+
+{CHARACTER_DETAIL_BUDGET}
+
+{OUTPUT_LANGUAGE_RULE}
 
 Output ONLY the JSON object (top-level content)."""
 

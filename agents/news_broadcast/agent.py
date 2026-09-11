@@ -30,6 +30,12 @@ from .._shot_craft.brain_common import (
     VO_SPEAKING_BUDGET,
     CATEGORY_LIST,
     OUTPUT_JSON_ONLY,
+    CHARACTER_DETAIL_BUDGET,
+    LOOK_DIVERSITY,
+    OUTPUT_LANGUAGE_RULE,
+    RENDER_QUALITY_FLOOR,
+    STYLIZED_MEDIUM_MENU,
+    DIALOGUE_SPEAKING_BUDGET,
 )
 from .._shot_craft.story_schema import StoryBrainInput, StoryBrainOutput
 from ..base_agent import BaseAgent as LLMBaseAgent
@@ -45,14 +51,14 @@ NEWS_BROADCAST_OUTPUT_TEMPLATE = """{
     "title": "the bulletin topic (e.g. 'Today in Tech')",
     "logline": "1 sentence: what this bulletin covers",
     "setting": "audience / region context (e.g. 'a tech-news bulletin for a global English-speaking audience; modern studio'). State it is a clean broadcast look, generic studio, no real brands.",
-    "style_anchor": "1-2 sentences. START by naming the MEDIUM (e.g. 'clean professional modern news-studio live-action look' or 'sleek 2D news-broadcast motion graphics'), then palette / lighting / composition weighted slightly high with a clean horizontal band of space along the lower edge (expressed as composition, NOT the words 'subtitle' / 'lower-third' — those induce the model to burn text). Film-wide only. VISUAL-ONLY: no audio / music, no camera / lens language (运镜 belongs to the downstream [镜头]); any on-screen text is forbidden everywhere (see HARD CONSTRAINTS).",
-    "dialogue_language": "the anchor / narrator language — from the brief (e.g. 'English'). News-broadcast style: panel dialogue is empty; this sets the narrator/anchor language.",
-    "subtitle_language": "the language of the BURNED-IN subtitles — a SEPARATE decision from the spoken broadcast language. If the brief states one ('中文字幕'→'zh', 'English subtitles'/'英文字幕'→'en', '日文字幕'→'ja'), USE it verbatim; else leave \\"\\" (empty) for the caller to decide. Short ISO-ish code, NOT a sentence. Do NOT default it to the spoken language.",
+    "style_anchor": "1-2 sentences. START by naming the MEDIUM (e.g. 'sleek 2D news-broadcast motion graphics' or 'stylized 3D news studio'; a live-action look is allowed ONLY for the no-presenter b-roll format — see the VIDEO-BACKEND CONSTRAINT below), then palette / lighting / composition weighted slightly high with a clean horizontal band of space along the lower edge (expressed as composition, NOT the words 'subtitle' / 'lower-third' — those induce the model to burn text). Film-wide only. VISUAL-ONLY: no audio / music, no camera / lens language (运镜 belongs to the downstream [镜头]); any on-screen text is forbidden everywhere (see HARD CONSTRAINTS).",
+    "dialogue_language": "ALWAYS 'English' — see OUTPUT LANGUAGE IS FIXED above. Do not infer it from the setting, the source work or the brief's own language.",
+    "subtitle_language": "ALWAYS 'en' — see OUTPUT LANGUAGE IS FIXED above. Never leave it empty (empty makes the compositor burn EVERY track). The only other legal value is 'none', and only where this prompt already defines that sentinel.",
     "characters": [
       {
         "id": "anchor",
         "role": "anchor",
-        "look_description": "professional, neutral anchor — ≥2 concrete visual markers (hair / build / wardrobe color); ONE canonical look for the whole bulletin",
+        "look_description": "professional, neutral anchor — ≥2 concrete visual markers (hair / build / wardrobe color — never skin); ONE canonical look for the whole bulletin",
         "voice_description": "clear, measured, professional broadcast voice (gender / age / timbre / pace / accent)",
         "on_screen": true,
         "reference_image_index": null
@@ -138,7 +144,7 @@ FIELD CHECKLIST (every field below MUST be present in your output):
 
 Output ONE JSON object with a top-level ``content`` key, per the user-message template. Do NOT emit a ``metrics`` or ``meta`` block. Do NOT include an artifact_caption block — the system generates it automatically. The ``content`` body carries the bulletin (title .. shots).
 
-Valid ShotCategory values (multi-label per panel, ≥1 each — for news prefer ``establishing_wide`` (studio / B-roll), ``explainer_demo`` (anchor presenting / on-the-ground), ``infographic_motion`` (WORDLESS data graphic)). Do NOT use ``dialogue_two_shot`` / ``inner_monologue_VO`` (no acted speech):
+Valid ShotCategory values (multi-label per panel, ≥1 each — for news prefer ``establishing_wide`` (studio / B-roll), ``explainer_demo`` (anchor presenting / on-the-ground), ``infographic_motion`` (WORDLESS data graphic)). Do NOT use ``dialogue_two_shot`` / ``inner_monologue_VO`` (no acted speech), nor ``comedic_beat`` / ``quiet_slice_of_life`` / ``action_fight`` / ``transformation_body_horror`` — a bulletin reports, it does not dramatise, and a human-interest item is still ``establishing_wide`` B-roll:
 {CATEGORY_LIST}
 
 HARD CONSTRAINTS:
@@ -152,15 +158,23 @@ HARD CONSTRAINTS:
 8. Props are usually empty for a broadcast; add a Prop ONLY for a standalone HERO object that appears as its OWN subject (e.g. a product unit being demoed). Handheld / set-dressing items stay inline in look_description.
 9. characters_present lists the in-frame subject ids in each panel — ``["anchor"]`` for studio beats, ``[]`` for pure B-roll / wordless-graphic panels.
 10. shot_id MUST be globally sequential, zero-padded 3-digit: sh_001, sh_002, sh_003, … (no gaps, no restarts). primary_location MUST equal one location id.
+11. If a panel ever does carry ``dialogue``, {DIALOGUE_SPEAKING_BUDGET}
 
 VIDEO-BACKEND CONSTRAINT (critical — the video backend REJECTS reference images
 containing photorealistic humans as a real-person privacy risk; every shot whose
 storyboard shows one FAILS outright): a broadcast is
 presenter-centric, so the anchor / host / reporter MUST be stylized: set
-``style_anchor`` to a clearly stylized medium (3D animation / illustration /
-anime) — stylized presenters pass the filter, photoreal ones never do. The only
+``style_anchor`` to a clearly stylized medium ({STYLIZED_MEDIUM_MENU}) — stylized presenters pass the filter, photoreal ones never do. The only
 safe photoreal alternative is a no-presenter format: b-roll visuals of the
 story subjects (objects, places, screens, hands) carried entirely by VO.
+
+{LOOK_DIVERSITY}
+
+{RENDER_QUALITY_FLOOR}
+
+{CHARACTER_DETAIL_BUDGET}
+
+{OUTPUT_LANGUAGE_RULE}
 
 Output ONLY the JSON object (top-level content)."""
 

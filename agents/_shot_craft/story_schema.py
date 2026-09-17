@@ -151,6 +151,18 @@ class Prop(BaseModel):
     )
 
 
+# Speaker ids that mean "not an on-screen mouth". ShotPromptAgent deletes these
+# lines before building the video prompt (narration is the Voiceover stage's
+# job, and leaving it in makes the video model voice it as well), so the
+# per-panel speaking budget must not bill them to the video model's window —
+# the shot-level budget still counts them, because the words still have to fit
+# the film's timeline whoever speaks them. Single source of truth: imported by
+# agents/shot_prompt/agent.py and agents/_shot_craft/brain_evaluator.py.
+NARRATOR_SPEAKER_IDS = frozenset(
+    {"narrator", "narration", "旁白", "vo", "voiceover", "voice_over"}
+)
+
+
 class StoryboardPanel(BaseModel):
     """One frame inside a shot's storyboard sheet.
 

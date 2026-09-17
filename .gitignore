@@ -30,3 +30,10 @@ Thumbs.db
 .vscode/
 .pytest_cache/
 *.bak
+
+# Scratch output from booth testing — films, frame grids, A/B contact sheets.
+# Hundreds of MB of generated media; the runs themselves live in demo/runs/.
+style_ab/
+sim_runs/
+xiaoniu_demo/
+videoplayback.mp4

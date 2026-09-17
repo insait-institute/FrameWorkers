@@ -93,6 +93,24 @@ PYTHON = os.getenv("FW_DEMO_PYTHON", sys.executable)
 # falls back to Gemini automatically at its next recycle instead of dying.
 ROUTER_URL = os.getenv("FW_DEMO_ROUTER_URL", "").rstrip("/")
 ROUTER_MODEL = os.getenv("FW_DEMO_ROUTER_MODEL", "qwen3-8b")
+# The visitor's line goes to the director VERBATIM. A booth-side framing prefix
+# ("Make a short film: " + goal) was built and measured here on 2026-09-09, and
+# then REMOVED — do not re-add it. It worked (67 booth-realistic inputs x 3
+# samples, gemini-3.8-flash: 150/201 -> 195/201 plans produced a film by the
+# run-time metric) but it is the wrong layer, three ways:
+#   * It leaks. slot.submit() posts it as a sender_type=user message, and the
+#     kiosk board renders /api/messages/list straight through, so the projector
+#     showed the visitor's own bubble as "Make a short film: hello".
+#   * It contaminates. /api/messages/create auto-persists any user message as
+#     the [creative_brief] artifact, so every content agent downstream would
+#     read a brief that literally begins "Make a short film: ".
+#   * It overrides stated intent. "a story from my voice memo" (audio upload)
+#     went from the illustrated-audiobook chain 3/3 unframed to a cine chain
+#     3/3 framed, discarding the visitor's own recording as a mere premise.
+# The failure it targeted — a thin brief routed to a lone story agent, which
+# ships a JSON planning artifact and no video — is now handled where it belongs:
+# director_agent/router.py rule 5 (a creative head implies its render tail),
+# enforced in code for every routing model and without touching any prompt.
 # Public-exposure hardening. Both are OPT-IN: unset means open (developer
 # mode). booth.sh generates and wires them for the public deployment.
 #   ADMIN_TOKEN  — required by /admin and /featured/<n> (?token= or X-Booth-Admin)
@@ -116,7 +134,10 @@ UPLOAD_MAX_FILES = int(os.getenv("FW_DEMO_UPLOAD_MAX_FILES", "6"))
 UPLOAD_MAX_VIDEO_SEC = float(os.getenv("FW_DEMO_UPLOAD_MAX_VIDEO_SEC", "30"))
 GOAL_MAX_CHARS = 500
 # Visitor originals are deleted from demo/runs/<id>/uploads once the run ends
-# (the pipeline keeps its own intake copies). Set 0 to keep them.
+# (the pipeline keeps its own intake copies). Set 0 to keep them. NOTE: a
+# display copy of each submission is staged into demo/runs/<id>/media by
+# _stage_input_previews and is NOT covered by this flag — the visitor's own
+# page shows what the visitor gave us, and that page outlives the run.
 DELETE_UPLOADS_AFTER_RUN = os.getenv("FW_DEMO_DELETE_UPLOADS_AFTER_RUN", "1").strip().lower() not in {"0", "false", "no", "off"}
 
 POLL_SECONDS = 2.0
@@ -269,6 +290,48 @@ def _push_uploads(slot: "Slot", run_id: str) -> int:
             raise RuntimeError(f"slot{slot.index} rejected {f.name}: HTTP {r.status_code} {r.text[:200]}")
         n += 1
     return n
+
+
+# A submission is already capped at UPLOAD_MAX_MB; the ceiling here is the
+# second guard for the copy that PERSISTS with the run page.
+_INPUT_PREVIEW_MAX_BYTES = 60 * 1024 * 1024
+
+
+def _stage_input_previews(run_id: str) -> List[Dict[str, Any]]:
+    """Copy a run's guest uploads into runs/<id>/media so its page can show them.
+
+    The visitor's own photo/clip/recording is never a workspace *product* —
+    it is registered with ``agent_id="user"`` and no ``step_id``, which is
+    exactly what _harvest_incremental skips — so without this it appears
+    nowhere on the phone page. The staging copy also has to exist here rather
+    than be read from ``uploads/``: that directory is wiped by
+    _cleanup_uploads when the run ends, while the run page lives on.
+
+    Returns the ``inputs`` rows for status.json: ``{name, mime, file}``, with
+    ``file`` empty for anything too large to keep (listed by name only).
+    """
+    updir = run_dir(run_id) / "uploads"
+    manifest = (read_status(run_id) or {}).get("uploads") or []
+    if not manifest:
+        return []
+    media_dir = run_dir(run_id) / "media"
+    media_dir.mkdir(parents=True, exist_ok=True)
+    rows: List[Dict[str, Any]] = []
+    for entry in manifest:
+        stored = str(entry.get("stored") or "")
+        src = updir / stored
+        row = {
+            "name": str(entry.get("name") or stored),
+            "mime": str(entry.get("mime") or ""),
+            "file": "",
+        }
+        if src.is_file() and src.stat().st_size <= _INPUT_PREVIEW_MAX_BYTES:
+            dest = media_dir / f"input_{stored}"
+            if not dest.is_file():
+                shutil.copy2(src, dest)
+            row["file"] = f"media/{dest.name}"
+        rows.append(row)
+    return rows
 
 
 def _cleanup_uploads(run_id: str) -> None:
@@ -781,8 +844,14 @@ def _harvest_incremental(
         }
 
 
-def _harvest(slot: Slot, run_id: str) -> Dict[str, Any]:
-    """Copy the deliverable + stills next to status.json so the run outlives the slot."""
+def _harvest(slot: Slot, run_id: str, *, with_video: bool = True) -> Dict[str, Any]:
+    """Copy the deliverable + stills next to status.json so the run outlives the slot.
+
+    ``with_video=False`` harvests the stills only. A run that FAILED partway has
+    usually already drawn its anchors and storyboard sheets, and the booth's job
+    is to hand the visitor SOMETHING rather than a bare error string — so the
+    failure path calls this too, and only the film itself is missing.
+    """
     files = slot.workspace_files()
     media_dir = run_dir(run_id) / "media"
     video: Optional[str] = None
@@ -798,7 +867,7 @@ def _harvest(slot: Slot, run_id: str) -> Dict[str, Any]:
 
     videos = sorted(
         [f for f in files if str(f.get("mime") or "").startswith("video/")], key=rank
-    )
+    ) if with_video else []
     if videos:
         best = videos[0]
         dest = media_dir / "film.mp4"
@@ -867,6 +936,11 @@ def _run_one(slot: Slot, run_id: str) -> None:
         return
     if n_up:
         print(f"[slot{slot.index}] pushed {n_up} guest upload(s) for run {run_id}", flush=True)
+    # Staged before the brief is submitted, so the page shows the visitor's own
+    # material from the first poll — not only once the run finishes.
+    staged = _stage_input_previews(run_id)
+    if staged:
+        write_status(run_id, inputs=staged)
 
     try:
         slot.submit(goal)
@@ -923,7 +997,9 @@ def _run_one(slot: Slot, run_id: str) -> None:
         terminal = _terminal_message(messages)
         if terminal:
             ok = "complete" in terminal.lower()
-            media = _harvest(slot, run_id) if ok else {"video": None, "stills": []}
+            # A failed run still shows what it drew (see _harvest): the visitor
+            # came for a film and must not leave with only an error string.
+            media = _harvest(slot, run_id, with_video=ok)
             write_status(
                 run_id,
                 state="done" if ok else "failed",
@@ -1291,6 +1367,9 @@ details.art-text summary{font-family:ui-monospace,Menlo,monospace;font-size:12px
 .artpre{font-size:10.5px;line-height:1.45;background:#f4f6fc;border-radius:9px;padding:10px;
   overflow-x:auto;max-height:320px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
 .goal.original{margin-top:8px;color:var(--muted);font-size:13px}
+.inputs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.inputs>*{width:100%;border-radius:10px;display:block;background:#eee}
+.inputs .file{background:none;font-size:11.5px;color:var(--muted);word-break:break-all}
 .pulse{display:inline-block;width:9px;height:9px;border-radius:99px;background:var(--accent);
   animation:pu 1.2s ease-in-out infinite}
 @keyframes pu{50%{opacity:.25}}
@@ -1315,6 +1394,23 @@ function artifactHtml(a){
   return `<details class="art-text" data-url="${url}"><summary>${esc(a.filename)}</summary>` +
          (a.caption ? `<div class="artcap">${esc(a.caption)}</div>` : "") +
          `<pre class="artpre">loading…</pre></details>`;
+}
+
+// What the visitor themself submitted. Their own upload is not a product of
+// any step, so it never reaches planHtml — it belongs next to their words.
+function inputsHtml(st){
+  const ins = (st.inputs || []).filter(x => x && (x.file || x.name));
+  if (!ins.length) return "";
+  const cell = x => {
+    const url = base + x.file, mime = x.mime || "";
+    if (!x.file) return `<div class="file">📎 ${esc(x.name)}</div>`;
+    if (mime.startsWith("image/")) return `<img src="${url}" loading="lazy" alt="${esc(x.name)}">`;
+    if (mime.startsWith("video/")) return `<video controls playsinline preload="metadata" src="${url}"></video>`;
+    if (mime.startsWith("audio/")) return `<audio controls src="${url}"></audio>`;
+    return `<div class="file">📎 ${esc(x.name)}</div>`;
+  };
+  return `<p class="sub" style="margin:14px 0 0">What you gave us</p>` +
+         `<div class="inputs">` + ins.map(cell).join("") + `</div>`;
 }
 
 function planHtml(st){
@@ -1382,7 +1478,13 @@ function headHtml(st){
     return `<div class="card"><div class="statebar"><h1>Your film</h1><span class="elapsed">${total} steps · ${el}s</span></div>
       ${video}${stills ? `<div class="stills">${stills}</div>` : ""}${planHtml(st)}</div>`;
   }
+  // Failed, but usually not empty-handed: show the storyboards it did draw
+  // before the error line. (Framework-facing copy stays English by the booth's
+  // language rule; only the visitor's own words are never translated.)
+  const drawn = (st.stills || []).map(x => `<img src="${base + x}" alt="storyboard">`).join("");
   return `<div class="card"><h1>This one didn't finish</h1>
+    ${drawn ? `<p class="sub">It never reached a finished film — here is what it had already drawn.</p>
+      <div class="stills">${drawn}</div>` : ""}
     <p class="sub">${esc(st.error || st.terminal_message || "unknown error")}</p>${planHtml(st)}</div>`;
 }
 
@@ -1392,7 +1494,7 @@ function render(){
   document.getElementById("app").innerHTML =
     headHtml(S) + feedHtml(S) +
     `<div class="card"><p class="sub" style="margin-bottom:6px">The idea</p>` +
-    `<div class="goal">${esc(S.goal)}</div>${original}</div>`;
+    `<div class="goal">${esc(S.goal)}</div>${original}${inputsHtml(S)}</div>`;
   wireOpenState();
 }
 

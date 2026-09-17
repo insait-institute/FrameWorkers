@@ -898,6 +898,16 @@ class HunyuanVideoService(VideoService, LazyHttpxClientMixin):
         )
 
 
+def _is_privacy_refusal(err: str) -> bool:
+    """Is this ARK's reference-image privacy screen (and not a real error)?
+
+    Matched on the error CODE, which ARK returns verbatim, rather than on the
+    prose message — the message is localised and has changed wording before.
+    """
+    e = (err or "").lower()
+    return "inputimagesensitivecontentdetected" in e or "privacyinformation" in e
+
+
 class ArkVideoService(VideoService, LazyHttpxClientMixin):
     """ByteDance Seedance 2.0 reference-to-video via the OFFICIAL Volcano Engine
     (火山引擎) ARK endpoint. Direct ARK billing; up to 9 ref images, 4-15s,
@@ -966,6 +976,24 @@ class ArkVideoService(VideoService, LazyHttpxClientMixin):
             else float(os.getenv("ARK_VIDEO_TIMEOUT_SEC", "1800"))
         )
         self.poll_interval = poll_interval
+        # ARK screens the REFERENCE IMAGE and refuses anything whose people read
+        # as real (InputImageSensitiveContentDetected.PrivacyInformation). Three
+        # properties make that worth retrying hard, and retrying HERE:
+        #   * it is not deterministic. Measured 2026-09-11 on one refused sheet:
+        #     refused 4x then accepted on the 5th; a second took 12 tries; a
+        #     third was still refused at 12. So per-attempt acceptance on a
+        #     "bad" image runs about 8-20%.
+        #   * a refusal is rejected at SUBMIT — it comes back in a second and
+        #     bills nothing. Only the eventual acceptance costs, and that is the
+        #     cost of the shot anyway.
+        #   * the alternative is losing the film. The generic per-asset retry is
+        #     3 attempts, which recovers 22-49% of these; run b36f0b64 fell in
+        #     the other half and the visitor got nothing after ten minutes.
+        # Kept out of DEFAULT_ASSET_RETRIES on purpose: that budget also covers
+        # slow and expensive failure modes, which must NOT spin 40 times.
+        self.privacy_retries = int(
+            os.getenv("ARK_PRIVACY_REFUSAL_RETRIES", "40") or 40
+        )
         self._http: httpx.AsyncClient | None = None
         if len(self._api_keys) > 1:
             logger.info("[ark] %d API keys in rotation", len(self._api_keys))
@@ -1089,9 +1117,32 @@ class ArkVideoService(VideoService, LazyHttpxClientMixin):
         # account, so its key polls and its slot stays held until download.
         tried: set[int] = set()
         last_err = ""
+        privacy_round = 0
         while True:
             idx = self._pick_key(tried)
             if idx < 0:
+                # Every account refused. If they all refused for the privacy
+                # screen, that is the stochastic one — clear the tried set and
+                # offer the same image again rather than losing the shot.
+                if _is_privacy_refusal(last_err) and privacy_round < self.privacy_retries:
+                    privacy_round += 1
+                    tried.clear()
+                    logger.warning(
+                        "[ark] shot=%s refused by the privacy screen on every key; "
+                        "resubmitting unchanged (round %d/%d — the screen is not "
+                        "deterministic and a refusal is not billed)",
+                        shot_id, privacy_round, self.privacy_retries,
+                    )
+                    await asyncio.sleep(min(2.0 + privacy_round * 0.5, 10.0))
+                    continue
+                if _is_privacy_refusal(last_err):
+                    raise RuntimeError(
+                        f"[ark] shot={shot_id} refused by the privacy screen "
+                        f"{privacy_round + 1} times on every key — the reference "
+                        f"image reads as a real person. Regenerate the keyframe "
+                        f"with plainly animated people rather than resubmitting. "
+                        f"last: {last_err}"
+                    )
                 raise RuntimeError(
                     f"[ark] create-task failed on all {len(self._api_keys)} "
                     f"key(s); last: {last_err}"
@@ -1102,10 +1153,31 @@ class ArkVideoService(VideoService, LazyHttpxClientMixin):
                 "Content-Type": "application/json",
             }
             async with self._slot(idx):
-                resp = await client.post(
-                    f"{self.base_url}/contents/generations/tasks",
-                    json=body, headers=headers, timeout=60.0,
-                )
+                # A transport error here used to propagate straight out of
+                # generate_clip and kill the shot. httpx timeout exceptions
+                # carry an EMPTY message (str(httpx.ReadTimeout()) == ""), so
+                # the director wrote "" into failed_error and the replanner had
+                # nothing to reason about — the same blindness that the HTTP-404
+                # wrapping fixed on the backend side (see api_client). Treat it
+                # like any other refusal: name it, move to the next account.
+                try:
+                    resp = await client.post(
+                        f"{self.base_url}/contents/generations/tasks",
+                        json=body, headers=headers, timeout=60.0,
+                    )
+                except Exception as exc:  # noqa: BLE001 — reported, then rotated
+                    last_err = (
+                        f"{type(exc).__name__} on create-task"
+                        + (f": {exc}" if str(exc) else " (no message — a timeout)")
+                    )
+                    tried.add(idx)
+                    logger.warning(
+                        "[ark] shot=%s create-task transport error on key %s "
+                        "(%d/%d): %s",
+                        shot_id, self._mask(key), len(tried),
+                        len(self._api_keys), last_err,
+                    )
+                    continue
                 if resp.status_code >= 400:
                     last_err = f"HTTP {resp.status_code}: {resp.text[:300]}"
                     task_id = ""

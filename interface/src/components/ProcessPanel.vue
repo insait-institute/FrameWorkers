@@ -34,8 +34,28 @@
 
     <!-- Unified body: inputs + flat process timeline with products inline -->
     <div class="panel-body" :class="{ 'is-canvas': mode === 'edit' && flatSteps.length }">
-      <!-- 可视模式 = 只读线性时间线 (输入不在此重复，见右侧聊天) -->
+      <!-- 可视模式 = 只读线性时间线 -->
       <template v-if="mode === 'view'">
+        <!-- What came IN. A guest's upload belongs to no step (registered with
+             agent_id=user, step_id=""), so it can never appear under a step
+             card; and when the brief arrives from the phone the chat column
+             only carries the typed words. Without this section the visitor's
+             own photo / clip / recording is shown nowhere at all. -->
+        <template v-if="inputArtifacts.length">
+          <div class="section-label">Inputs</div>
+          <div class="inputs-grid">
+            <ArtifactView
+              v-for="art in inputArtifacts"
+              :key="art.path"
+              :artifact="art"
+              :editable="false"
+              :produced="false"
+              @open="openMedia"
+              @action="handleAction"
+            />
+          </div>
+        </template>
+
         <!-- Generation process: flat steps (no layers), each with its products inline -->
         <div class="section-label" v-if="flatSteps.length">Generation</div>
         <div class="timeline" v-if="flatSteps.length">
@@ -69,8 +89,13 @@
       </div>
     </div>
 
-    <!-- Image lightbox -->
+    <!-- Image lightbox / fullscreen player. The video is deliberately
+         full-bleed (100vw × 100vh, for the projector) and swallows its own
+         clicks so seeking never dismisses it — which left the backdrop with
+         zero hittable area and the player with no way out but a page reload.
+         The exits are therefore explicit: this button, or Esc. -->
     <div v-if="selectedMedia" class="media-modal" @click="selectedMedia = null">
+      <button class="modal-close" title="Close (Esc)" aria-label="Close" @click.stop="selectedMedia = null">✕</button>
       <video v-if="selectedMedia.type === 'video'" :src="selectedMedia.url" class="modal-video" controls autoplay @click.stop></video>
       <img v-else :src="selectedMedia.url" class="modal-image" :alt="selectedMedia.caption" />
     </div>
@@ -97,12 +122,13 @@
 import { planStackAPI, stepsAPI, executionPointerAPI, workspaceAPI, fileURL } from '../services/api'
 import pollingService from '../services/polling'
 import StepCard from './StepCard.vue'
+import ArtifactView from './ArtifactView.vue'
 import CanvasView from './CanvasView.vue'
 import AnnotationModal from './AnnotationModal.vue'
 
 export default {
   name: 'ProcessPanel',
-  components: { StepCard, CanvasView, AnnotationModal },
+  components: { StepCard, ArtifactView, CanvasView, AnnotationModal },
   data() {
     return {
       layers: [],        // [{layer_index, steps:[{step_id}]}] — only for ordering
@@ -134,6 +160,19 @@ export default {
         ;(m[a.step_id] = m[a.step_id] || []).push(a)
       }
       return m
+    },
+    // The complement of artifactsByStep: rows no step produced — the user's
+    // uploads and their typed brief, registered at upload time when no task
+    // exists yet. Oldest first, i.e. the order they were handed in.
+    inputArtifacts() {
+      // Scripted demo (?demo=1): the run is loaded up front but must not be
+      // on screen before the simulated send — the visitor's own upload is
+      // part of that reveal, not a spoiler shown ahead of it.
+      if (this.pbOn && this.pbCurrent < 0) return []
+      return this.artifacts
+        .filter(a => !a.step_id)
+        .slice()
+        .sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')))
     },
     totalSteps() {
       return this.layers.reduce((n, l) => n + (l.steps ? l.steps.length : 0), 0)
@@ -296,6 +335,7 @@ export default {
     }
     // ?demo=1 → run the scripted "user input → results" demo (no live polling);
     // otherwise poll the backend live.
+    window.addEventListener('keydown', this.onKeydown)
     const demo = typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo')
     if (demo) {
       this.startDemo()
@@ -304,6 +344,7 @@ export default {
     }
   },
   beforeUnmount() {
+    window.removeEventListener('keydown', this.onKeydown)
     pollingService.stopPolling('process-panel')
     if (this.lastActionTimer) clearTimeout(this.lastActionTimer)
     if (this.pbTimer) clearInterval(this.pbTimer)
@@ -332,6 +373,12 @@ export default {
       this.steps = Array.isArray(d.steps) ? d.steps : []
       this.pointer = d.pointer && !d.pointer.message ? d.pointer : null
       this.artifacts = Array.isArray(d.files) ? d.files : []
+    },
+    onKeydown(e) {
+      // Esc is the reflex for "get me out of this". Inside the browser's OWN
+      // fullscreen the first Esc leaves that and this never fires — the second
+      // one closes the overlay, which is the expected two-step.
+      if (e.key === 'Escape' && this.selectedMedia) this.selectedMedia = null
     },
     openMedia(payload) {
       if (payload && (payload.type === 'image' || payload.type === 'video')) this.selectedMedia = payload
@@ -614,6 +661,14 @@ export default {
 }
 
 
+.inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 10px;
+  align-items: start;
+  margin-bottom: 22px;
+}
+
 .section-label {
   display: flex;
   align-items: center;
@@ -681,6 +736,35 @@ export default {
   justify-content: center;
   z-index: 1000;
   cursor: zoom-out;
+}
+
+/* Sits above the full-bleed video; sized as a touch target, not a glyph. */
+.modal-close {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 1001;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 19px;
+  line-height: 1;
+  color: var(--text-bright);
+  background: rgba(20, 24, 44, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modal-close:hover {
+  background: var(--accent);
+  box-shadow: 0 0 18px var(--accent-glow);
 }
 
 .modal-image {

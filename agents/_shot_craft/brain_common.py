@@ -110,8 +110,8 @@ TARGET_RUNTIME_RULE = _target_runtime_rule()
 
 # The stylized-medium menu the ARK/Seedance backend forces on any piece with
 # people on camera (it rejects photoreal humans as a real-person privacy risk —
-# IMAGE_GEN_ISSUES.md E1). One list, shared by all six brains. Keep it free of
-# bracketed tokens: a line-initial [BRACKETED] word inside a style string
+# docs/visual-output-troubleshooting.md E1). One list, shared by all six brains.
+# Keep it free of bracketed tokens: a line-initial [BRACKETED] word inside a style string
 # truncates the extracted style in keyframe_sheet/materializer's standalone path.
 #
 # 2026-09-10: this list DEFAULTS to polished 3D CG, reversing the 2026-09-09

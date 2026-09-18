@@ -15,7 +15,15 @@ interface/dist/
 Runtime/
 _workspaces/
 _trace/
-evals/
+# Eval harness: the scripts and case sets SHIP (they are the only way to
+# reproduce the routing-accuracy numbers this project claims). Their run
+# output does not — see evals/director_routing/.gitignore for results/.
+evals/*
+!evals/director_routing/
+evals/director_routing/*
+!evals/director_routing/*.py
+!evals/director_routing/cases/
+
 demo/.booth/
 demo/runs/
 demo/logs/

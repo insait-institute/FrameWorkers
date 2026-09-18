@@ -32,6 +32,8 @@ import tempfile
 from pathlib import Path
 from typing import Any, TYPE_CHECKING
 
+from inference.generation._srt import format_srt_time
+
 from ..descriptor import BaseMaterializer, MediaAsset
 
 if TYPE_CHECKING:
@@ -78,23 +80,12 @@ def _atempo(in_path: Path, out_path: Path, tempo: float) -> bool:
         return False
 
 
-def _format_srt_time(seconds: float) -> str:
-    seconds = max(0.0, seconds)
-    h = int(seconds // 3600)
-    m = int((seconds % 3600) // 60)
-    s = int(seconds % 60)
-    ms = int(round((seconds - int(seconds)) * 1000))
-    if ms == 1000:
-        ms, s = 0, s + 1
-    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
-
-
 def _build_srt(cues: list[dict]) -> str:
     """One SRT from placed narrator cues (each {start, end, text}), sorted."""
     ordered = sorted(cues, key=lambda c: c["start"])
     lines: list[str] = []
     for i, c in enumerate(ordered, start=1):
-        lines += [str(i), f"{_format_srt_time(c['start'])} --> {_format_srt_time(c['end'])}", c["text"], ""]
+        lines += [str(i), f"{format_srt_time(c['start'])} --> {format_srt_time(c['end'])}", c["text"], ""]
     return "\n".join(lines)
 
 

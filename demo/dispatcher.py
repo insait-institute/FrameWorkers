@@ -1128,13 +1128,6 @@ a{color:var(--accent)}
 """
 
 
-def _page(title: str, body: str, refresh: Optional[int] = None) -> str:
-    meta = f'<meta http-equiv="refresh" content="{refresh}">' if refresh else ""
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">{meta}
-<title>{title}</title><style>{_PAGE_CSS}</style></head><body><div class="wrap">{body}</div></body></html>"""
-
-
 @app.get("/")
 def index() -> Any:
     """No standalone submit page: the Vue interface is the only kiosk UI
@@ -1366,7 +1359,6 @@ details.step > summary::-webkit-details-marker{display:none}
 details.art-text summary{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--accent);cursor:pointer}
 .artpre{font-size:10.5px;line-height:1.45;background:#f4f6fc;border-radius:9px;padding:10px;
   overflow-x:auto;max-height:320px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
-.goal.original{margin-top:8px;color:var(--muted);font-size:13px}
 .inputs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
 .inputs>*{width:100%;border-radius:10px;display:block;background:#eee}
 .inputs .file{background:none;font-size:11.5px;color:var(--muted);word-break:break-all}
@@ -1489,12 +1481,10 @@ function headHtml(st){
 }
 
 function render(){
-  const original = S.goal_original
-    ? `<div class="goal original">${esc(S.goal_original)}</div>` : "";
   document.getElementById("app").innerHTML =
     headHtml(S) + feedHtml(S) +
     `<div class="card"><p class="sub" style="margin-bottom:6px">The idea</p>` +
-    `<div class="goal">${esc(S.goal)}</div>${original}${inputsHtml(S)}</div>`;
+    `<div class="goal">${esc(S.goal)}</div>${inputsHtml(S)}</div>`;
   wireOpenState();
 }
 

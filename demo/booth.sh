@@ -61,7 +61,6 @@ load_env() {
 }
 
 start_tunnel() {
-  if port_pid 0 >/dev/null 2>&1; then :; fi
   if [ -f "$STATE/tunnel.pid" ] && kill -0 "$(cat "$STATE/tunnel.pid")" 2>/dev/null; then
     say "tunnel: already running (pid $(cat "$STATE/tunnel.pid"))"
   elif [ -s "$STATE/tunnel_token" ]; then

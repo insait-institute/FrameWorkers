@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Unified screenplay JSON to KeyFrameAgent (LLM + fal) to VideoAgent (skeleton + fal) to MP4.
+"""Unified screenplay JSON to KeyFrameAgent (LLM + images) to VideoAgent (skeleton + clips) to MP4.
 
 One-shot offline pipeline (no Task Stack, no POST /api/assistant/execute). VideoAgent is
 skeleton-only (no LLM): shot list and durations come from the screenplay; clips are rendered
 from keyframe PNGs via VideoMaterializer / select_video_service (ARK).
 
-Requires: chat model env (same as pipeline) + FAL_API_KEY for images and video unless
-you use --no-keyframe-materialize / --no-video-materialize to skip the corresponding fal steps.
+Requires: chat model env (same as pipeline), plus the image and video backend keys
+(GEMINI_API_KEY, ARK_API_KEY by default) unless you pass --no-keyframe-materialize /
+--no-video-materialize to skip the corresponding generation steps.
 
 Example::
 
@@ -28,8 +29,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# This is an explicit "produce a real video" entry point — opt into real
-# fal.ai backends before any descriptor's service_factories run. The
+# This is an explicit "produce a real video" entry point — opt into the real
+# media backends before any descriptor's service_factories run. The
 # default for the assistant pipeline is mocks-on (see
 # ``inference.generation.select_*_service``); this script's whole purpose
 # is the opposite, so we flip the env var unless the caller already set it.
@@ -145,7 +146,7 @@ async def _run_video_agent_local(
     out_dir: Path,
     materialize: bool,
 ) -> tuple[int, dict[str, Any] | None]:
-    """Run VideoAgent (skeleton + optional fal clips); persist under ``out_dir``."""
+    """Run VideoAgent (skeleton + optional rendered clips); persist under ``out_dir``."""
     out_dir.mkdir(parents=True, exist_ok=True)
 
     resolved_artifacts = {
@@ -297,7 +298,7 @@ def main() -> None:
     p.add_argument(
         "--no-keyframe-materialize",
         action="store_true",
-        help="KeyFrame LLM only (no fal PNGs); cannot run video fal afterward",
+        help="KeyFrame LLM only (no rendered PNGs); cannot render video afterward",
     )
     p.add_argument(
         "--no-video-materialize",
@@ -325,7 +326,7 @@ def main() -> None:
     code = asyncio.run(
         _pipeline_async(
             screenplay=screenplay,
-            step_id=str(args.step_id),
+            step_id=str(args.task_id),
             out_dir=out_dir,
             keyframe_materialize=not args.no_keyframe_materialize,
             video_materialize=not args.no_video_materialize,

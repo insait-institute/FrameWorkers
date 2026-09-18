@@ -43,15 +43,6 @@ from director_agent.api_client import BackendAPIClient, BackendAPIError  # noqa:
 _AGENT_CHAIN = ["NarrativeAgent", "KeyframeSheetAgent"]
 
 
-def _load_case(name: str) -> dict[str, Any]:
-    cases_path = _REPO_ROOT / "assistant_test" / "assistant_test_cases.json"
-    cases = json.loads(cases_path.read_text())
-    for c in cases:
-        if c["name"] == name:
-            return c
-    raise KeyError(f"case {name!r} not found in {cases_path}")
-
-
 def _wait_backend(base_url: str, *, timeout_s: float = 30.0) -> None:
     deadline = time.time() + timeout_s
     last_err: Exception | None = None
@@ -159,11 +150,9 @@ def _execute_step(client: BackendAPIClient, agent_id: str, step_id: str) -> dict
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--case", default="cr_009",
-                    help="assistant_test_cases name; ignored when --user-goal is given")
-    ap.add_argument("--user-goal", default=None,
-                    help="Inline brief. Skips the case lookup — this is the "
-                         "usual way to A/B one brief across a prompt change.")
+    ap.add_argument("--user-goal", required=True,
+                    help="The brief to run. This is the usual way to A/B one "
+                         "brief across a prompt change; pair it with --label.")
     ap.add_argument("--chain", default=",".join(_AGENT_CHAIN),
                     help=f"Comma-separated agent chain (default: {','.join(_AGENT_CHAIN)})")
     ap.add_argument("--label", default=None,
@@ -172,13 +161,7 @@ def main() -> int:
     args = ap.parse_args()
 
     chain = [a.strip() for a in args.chain.split(",") if a.strip()]
-    if args.user_goal:
-        user_goal = args.user_goal
-        print(f"[kf-only] goal          = inline")
-    else:
-        case = _load_case(args.case)
-        user_goal = case["user_goal"]
-        print(f"[kf-only] case          = {case['name']}  category={case['category']}")
+    user_goal = args.user_goal
     if args.label:
         print(f"[kf-only] label         = {args.label}")
     print(f"[kf-only] chain         = {' → '.join(chain)}")

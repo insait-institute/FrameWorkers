@@ -16,7 +16,17 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # --- env: conda (python) + nvm (npm) ---
 source "$HOME/.bashrc" 2>/dev/null || true
 conda activate frameworkers 2>/dev/null || true
-command -v npm >/dev/null 2>&1 || export PATH="$HOME/.nvm/versions/node/v18.20.8/bin:$PATH"
+# nvm installs npm outside the default PATH for a non-login shell. Pick the
+# newest node it has rather than pinning one machine's version.
+if ! command -v npm >/dev/null 2>&1; then
+  if [ -s "$HOME/.nvm/nvm.sh" ]; then
+    . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1 || true
+  fi
+  if ! command -v npm >/dev/null 2>&1; then
+    _node_bin="$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1)"
+    [ -n "$_node_bin" ] && export PATH="$_node_bin:$PATH"
+  fi
+fi
 
 # --- kill any stale listeners so re-runs are clean (idempotent) ---
 for port in 3000 5002; do

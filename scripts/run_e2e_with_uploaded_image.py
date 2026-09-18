@@ -176,7 +176,6 @@ def main() -> int:
             "ref_image": str(ref_image) if ref_image else None,
             "skip_upload": skip_upload,
             "user_goal": args.user_goal,
-            "with_scaffolds": args.with_scaffolds,
             "FW_USE_REAL_MEDIA_GEN": os.getenv("FW_USE_REAL_MEDIA_GEN"),
             "FW_WORKSPACE_ROOT": os.getenv("FW_WORKSPACE_ROOT"),
             # The backends actually exercised by the run. Without these the

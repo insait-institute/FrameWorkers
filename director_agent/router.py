@@ -148,9 +148,6 @@ class LlmSubAgentPlanner:
         self,
         model: Optional[str] = None,
         llm_client: Any = None,
-        *,
-        schema_variant: str = "with_rationale",
-        chat_extra_body: Optional[Dict[str, Any]] = None,
     ) -> None:
         raw = (model or DIRECTOR_ROUTING_MODEL or DIRECTOR_MEMORY_MODEL or "").strip()
         self._model = raw or "gpt-3.5-turbo"
@@ -165,16 +162,7 @@ class LlmSubAgentPlanner:
         # The routing prompt is always the bare CORE (task + schema + rules +
         # full agent catalog). The scaffold layers and their toggles were
         # removed from this release — see the note in prompts.py.
-        # schema_variant="no_rationale" uses the CORE variant whose output
-        # schema drops rationale/intent (matches the LoRA *_no_rationale
-        # training prompt byte-for-byte).
-        if schema_variant == "no_rationale":
-            self._core = prompts.PLAN_UPFRONT_CORE_NO_RATIONALE
-        else:
-            self._core = prompts.PLAN_UPFRONT_CORE
-        self._chat_extra_body: Optional[Dict[str, Any]] = (
-            dict(chat_extra_body) if chat_extra_body else None
-        )
+        self._core = prompts.PLAN_UPFRONT_CORE
 
     # ------------------------------------------------------------------
     # LLM client plumbing
@@ -226,33 +214,23 @@ class LlmSubAgentPlanner:
             )
         cap = _ROUTING_CHAT_JSON_MAX_TOKENS if max_tokens is None else max_tokens
 
-        async def _call(
-            model: str,
-            *,
-            max_tokens: Optional[int],
-            extra_body: Optional[Dict[str, Any]],
-        ) -> Dict[str, Any]:
-            kwargs: Dict[str, Any] = dict(
+        async def _call(model: str, *, max_tokens: Optional[int]) -> Dict[str, Any]:
+            out = await chat_json_fn(
                 system_prompt=system,
                 user_prompt=user,
                 model=model,
                 max_tokens=max_tokens,
             )
-            if extra_body:
-                kwargs["extra_body"] = extra_body
-            out = await chat_json_fn(**kwargs)
             if not isinstance(out, dict):
                 raise ValueError(f"chat_json returned non-dict: {type(out)}")
             return out
 
         if self._fallback_model == self._model:
-            return await _call(self._model, max_tokens=cap, extra_body=self._chat_extra_body)
+            return await _call(self._model, max_tokens=cap)
 
         if time.monotonic() >= self._router_down_until:
             try:
-                return await _call(
-                    self._model, max_tokens=cap, extra_body=self._chat_extra_body
-                )
+                return await _call(self._model, max_tokens=cap)
             except Exception as exc:  # noqa: BLE001 — any router failure → fallback
                 self._router_down_until = (
                     time.monotonic() + _ROUTER_FALLBACK_COOLDOWN_SECONDS
@@ -268,10 +246,10 @@ class LlmSubAgentPlanner:
                 "routing model %r in fallback cooldown — planning on %r",
                 self._model, self._fallback_model,
             )
-        # No token cap and no router-specific extra_body on the fallback leg: the
-        # cap the dispatcher sets for the LoRA (1024, its eval budget) would be
-        # eaten by a Gemini thinking model's thoughts and the JSON never arrives.
-        return await _call(self._fallback_model, max_tokens=None, extra_body=None)
+        # No token cap on the fallback leg: the cap the dispatcher sets for the
+        # LoRA (1024, its eval budget) would be eaten by a Gemini thinking
+        # model's thoughts and the JSON never arrives.
+        return await _call(self._fallback_model, max_tokens=None)
 
     # ------------------------------------------------------------------
     # merge_session_goal

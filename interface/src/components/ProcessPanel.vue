@@ -27,34 +27,24 @@
       </div>
     </div>
 
-    <!-- Edit-mode banner: backend not wired this round -->
-    <div v-if="mode === 'edit'" class="edit-banner">
-      Review mode · inspect generated artifacts on the canvas, mark issues and redo. <strong>Backend re-run not wired</strong> — actions are not actually sent.
-    </div>
-
     <!-- Unified body: inputs + flat process timeline with products inline -->
-    <div class="panel-body" :class="{ 'is-canvas': mode === 'edit' && flatSteps.length }">
-      <!-- 可视模式 = 只读线性时间线 -->
-      <template v-if="mode === 'view'">
-        <!-- What came IN. A guest's upload belongs to no step (registered with
-             agent_id=user, step_id=""), so it can never appear under a step
-             card; and when the brief arrives from the phone the chat column
-             only carries the typed words. Without this section the visitor's
-             own photo / clip / recording is shown nowhere at all. -->
-        <template v-if="inputArtifacts.length">
-          <div class="section-label">Inputs</div>
-          <div class="inputs-grid">
-            <ArtifactView
-              v-for="art in inputArtifacts"
-              :key="art.path"
-              :artifact="art"
-              :editable="false"
-              :produced="false"
-              @open="openMedia"
-              @action="handleAction"
-            />
-          </div>
-        </template>
+    <div class="panel-body">
+      <!-- What came IN. A guest's upload belongs to no step (registered with
+           agent_id=user, step_id=""), so it can never appear under a step
+           card; and when the brief arrives from the phone the chat column
+           only carries the typed words. Without this section the visitor's
+           own photo / clip / recording is shown nowhere at all. -->
+      <template v-if="inputArtifacts.length">
+        <div class="section-label">Inputs</div>
+        <div class="inputs-grid">
+          <ArtifactView
+            v-for="art in inputArtifacts"
+            :key="art.path"
+            :artifact="art"
+            :produced="false"
+            @open="openMedia"
+          />
+        </div>
 
         <!-- Generation process: flat steps (no layers), each with its products inline -->
         <div class="section-label" v-if="flatSteps.length">Generation</div>
@@ -67,22 +57,10 @@
             :is-current="cell.isCurrent"
             :artifacts="cell.artifacts"
             :force-open="cell.forceOpen"
-            :editable="false"
             @open="openMedia"
-            @action="handleAction"
           />
         </div>
       </template>
-
-      <!-- 审核模式 = 节点画布(只读边) -->
-      <CanvasView
-        v-else-if="flatSteps.length"
-        :nodes="canvasGraph.nodes"
-        :edges="canvasGraph.edges"
-        @open="openMedia"
-        @action="handleAction"
-        @annotate="openAnnotate"
-      />
 
       <div v-if="totalSteps === 0 && artifacts.length === 0" class="empty-state">
         Nothing yet — send a message on the right to have the Director plan.
@@ -99,22 +77,6 @@
       <video v-if="selectedMedia.type === 'video'" :src="selectedMedia.url" class="modal-video" controls autoplay @click.stop></video>
       <img v-else :src="selectedMedia.url" class="modal-image" :alt="selectedMedia.caption" />
     </div>
-
-    <!-- Review annotation modal (审核模式：标注问题并重做) -->
-    <AnnotationModal
-      v-if="annotateTarget"
-      :artifact="annotateTarget.artifact"
-      :url="annotateTarget.url"
-      :agent="annotateTarget.agent"
-      @close="annotateTarget = null"
-      @submit="submitAnnotate"
-    />
-
-    <!-- Phase-2 stub action toast -->
-    <div v-if="lastAction" class="action-toast" @click="lastAction = null">
-      <span class="toast-tag">Backend not wired</span>
-      <span class="toast-text">Captured “{{ lastAction.label }}”<template v-if="lastAction.target">· {{ lastAction.target }}</template></span>
-    </div>
   </div>
 </template>
 
@@ -123,12 +85,10 @@ import { planStackAPI, stepsAPI, executionPointerAPI, workspaceAPI, fileURL } fr
 import pollingService from '../services/polling'
 import StepCard from './StepCard.vue'
 import ArtifactView from './ArtifactView.vue'
-import CanvasView from './CanvasView.vue'
-import AnnotationModal from './AnnotationModal.vue'
 
 export default {
   name: 'ProcessPanel',
-  components: { StepCard, ArtifactView, CanvasView, AnnotationModal },
+  components: { StepCard, ArtifactView },
   data() {
     return {
       layers: [],        // [{layer_index, steps:[{step_id}]}] — only for ordering
@@ -136,10 +96,6 @@ export default {
       pointer: null,     // {current_layer_index, current_step_index} | null
       artifacts: [],     // workspace/files rows
       selectedMedia: null,
-      mode: 'view',       // 'view' = readonly timeline | 'edit' = review canvas
-      annotateTarget: null, // {artifact,url,agent,step} while the annotation modal is open
-      lastAction: null,   // stub notice for Phase-2 edit actions (backend not wired)
-      lastActionTimer: null,
       // playback / 回放: reveal steps one-by-one for a recordable "live run"
       pbOn: false,
       pbCurrent: 0,
@@ -196,52 +152,6 @@ export default {
         })
       }
       return cells
-    },
-    // Node-and-edge graph for the review (edit) canvas: steps positioned by
-    // plan-stack layer (x = layer, y = index within layer); edges = inferred
-    // data flow between consecutive layers (display-only, not user-drawable —
-    // FrameWorkers is Director-orchestrated, the user audits, doesn't rewire).
-    canvasGraph() {
-      const nodes = []
-      const edges = []
-      const COLW = 320
-      const ROWH = 240   // > node height (~190px) so stacked nodes never overlap
-      this.layers.forEach((layer, li) => {
-        const steps = layer.steps || []
-        steps.forEach((entry, si) => {
-          const step = this.stepsById[entry.step_id] ||
-            { id: entry.step_id, description: {}, status: 'PENDING' }
-          const arts = this.artifactsByStep[entry.step_id] || []
-          const thumb = arts.find(a => (a.mime || '').startsWith('image/'))
-          nodes.push({
-            id: String(entry.step_id),
-            type: 'fw',
-            position: { x: li * COLW, y: si * ROWH },
-            data: {
-              agent: (step.description && step.description.agent_id) || entry.step_id,
-              status: step.status || 'PENDING',
-              isCurrent: !!this.pointer &&
-                this.pointer.current_layer_index === layer.layer_index &&
-                this.pointer.current_step_index === si,
-              artCount: arts.length,
-              thumbUrl: thumb ? fileURL(thumb.path) : '',
-              artifact: thumb || arts[0] || null,
-              step
-            }
-          })
-        })
-        const next = this.layers[li + 1]
-        if (next) {
-          steps.forEach(a => (next.steps || []).forEach(b => {
-            edges.push({
-              id: `e-${a.step_id}-${b.step_id}`,
-              source: String(a.step_id),
-              target: String(b.step_id)
-            })
-          }))
-        }
-      })
-      return { nodes, edges }
     },
     currentIndex() {
       return this.flatSteps.findIndex(c => c.isCurrent)
@@ -346,7 +256,6 @@ export default {
   beforeUnmount() {
     window.removeEventListener('keydown', this.onKeydown)
     pollingService.stopPolling('process-panel')
-    if (this.lastActionTimer) clearTimeout(this.lastActionTimer)
     if (this.pbTimer) clearInterval(this.pbTimer)
     if (this.demoTimer) clearTimeout(this.demoTimer)
   },
@@ -422,46 +331,6 @@ export default {
       const cards = this.$el && this.$el.querySelectorAll('.timeline .step-card')
       if (cards && cards[i]) cards[i].scrollIntoView({ behavior: 'smooth', block: 'center' })
     },
-    openAnnotate(payload) {
-      this.annotateTarget = {
-        artifact: payload.artifact,
-        url: payload.artifact ? fileURL(payload.artifact.path) : '',
-        agent: payload.agent || '',
-        step: payload.step
-      }
-    },
-    submitAnnotate(data) {
-      const t = this.annotateTarget
-      this.annotateTarget = null
-      this.handleAction({
-        kind: 'regenerate',
-        artifact: t && t.artifact,
-        step: t && t.step,
-        payload: { note: data.note, region: data.region, time: data.time }
-      })
-    },
-    // Phase-2 stub: collect the edit/rerun payload and surface it. The
-    // actual backend write + re-run path isn't defined yet, so nothing is
-    // sent — this is where the future POST will plug in.
-    handleAction(evt) {
-      const labels = {
-        'save-draft': 'Save draft',
-        'save-and-rerun': 'Save & re-run from this artifact',
-        'regenerate': 'Regenerate (media)',
-        'rerun-from-step': 'Re-run from this step'
-      }
-      const target = evt.artifact ? (evt.artifact.filename || evt.artifact.path)
-        : (evt.step ? (evt.step.description && evt.step.description.agent_id) : '')
-      this.lastAction = {
-        label: labels[evt.kind] || evt.kind,
-        target,
-        payload: evt.payload || {}
-      }
-      // eslint-disable-next-line no-console
-      console.log('[Phase2 stub] action (not sent to backend):', evt.kind, evt)
-      if (this.lastActionTimer) clearTimeout(this.lastActionTimer)
-      this.lastActionTimer = setTimeout(() => { this.lastAction = null }, 6000)
-    }
   }
 }
 </script>
@@ -550,52 +419,6 @@ export default {
   display: block;
 }
 
-.mode-switch {
-  display: flex;
-  background: var(--surface-sunken);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--pill);
-  padding: 3px;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.mode-btn {
-  padding: 5px 15px;
-  border: none;
-  background: none;
-  color: var(--text-muted);
-  font-size: 12.5px;
-  font-family: inherit;
-  cursor: pointer;
-  border-radius: var(--pill);
-  transition: all 0.16s ease;
-}
-
-.mode-btn:hover {
-  color: var(--text-bright);
-}
-
-.mode-btn.active {
-  background-color: var(--accent);
-  color: var(--text-bright);
-  font-weight: 600;
-  box-shadow: 0 0 16px var(--accent-glow);
-}
-
-.edit-banner {
-  padding: 11px 26px;
-  background: var(--accent-soft);
-  backdrop-filter: blur(var(--blur));
-  -webkit-backdrop-filter: blur(var(--blur));
-  border-bottom: 1px solid var(--accent-line);
-  box-shadow: inset 0 1px 0 var(--glass-hi);
-  color: var(--accent-text);
-  font-size: 12px;
-}
-
-.edit-banner strong { font-weight: 600; }
-
 .header-stats {
   display: flex;
   align-items: center;
@@ -652,12 +475,6 @@ export default {
   overflow-y: auto;
   padding: 24px 26px;
   background-color: transparent;
-}
-
-/* review canvas fills the panel edge-to-edge (vue-flow handles pan/zoom) */
-.panel-body.is-canvas {
-  padding: 0;
-  overflow: hidden;
 }
 
 
@@ -787,45 +604,5 @@ export default {
 @keyframes fw-zoomin {
   from { transform: scale(0.5); opacity: 0.3; }
   to   { transform: scale(1); opacity: 1; }
-}
-
-.action-toast {
-  position: absolute;
-  left: 50%;
-  bottom: 22px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px 18px;
-  background: var(--glass);
-  backdrop-filter: blur(var(--blur));
-  -webkit-backdrop-filter: blur(var(--blur));
-  color: var(--text-bright);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius);
-  box-shadow: inset 0 1px 0 var(--glass-hi), var(--shadow-pop);
-  font-size: 13px;
-  cursor: pointer;
-  z-index: 900;
-  max-width: 90%;
-  animation: fw-rise 0.3s ease both;
-}
-
-.toast-tag {
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  background-color: var(--accent);
-  color: var(--text-bright);
-  box-shadow: 0 0 16px var(--accent-glow);
-  flex-shrink: 0;
-}
-
-.toast-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 </style>

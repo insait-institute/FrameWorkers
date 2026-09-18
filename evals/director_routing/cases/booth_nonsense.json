@@ -1,0 +1,30 @@
+[
+ {
+  "name": "nonsense_1",
+  "goal": "rate probe 5",
+  "uploads": [],
+  "category": "nonsense",
+  "source": "synthetic"
+ },
+ {
+  "name": "nonsense_2",
+  "goal": "asdf qwer",
+  "uploads": [],
+  "category": "nonsense",
+  "source": "synthetic"
+ },
+ {
+  "name": "nonsense_3",
+  "goal": "test 123",
+  "uploads": [],
+  "category": "nonsense",
+  "source": "synthetic"
+ },
+ {
+  "name": "nonsense_4",
+  "goal": "...",
+  "uploads": [],
+  "category": "nonsense",
+  "source": "synthetic"
+ }
+]

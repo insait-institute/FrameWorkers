@@ -1,0 +1,549 @@
+[
+ {
+  "name": "real_01",
+  "goal": "test",
+  "uploads": [],
+  "category": "noise",
+  "source": "booth"
+ },
+ {
+  "name": "real_02",
+  "goal": "根据这个教堂为背景生成一个故事",
+  "uploads": [
+   {
+    "filename": "IMG_0780.jpeg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "upload-image",
+  "source": "booth"
+ },
+ {
+  "name": "real_03",
+  "goal": "a robot",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_04",
+  "goal": "coffee",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_05",
+  "goal": "make something funny",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_06",
+  "goal": "two air traffic controllers lose a plane off the scope for ninety seconds",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_07",
+  "goal": "一个男人丛林探险",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_08",
+  "goal": "sunset",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_09",
+  "goal": "老式电梯只在午夜停靠一个不存在的楼层",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_10",
+  "goal": "a street violinist plays for an empty square at dawn until one window opens",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_11",
+  "goal": "做个视频",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_12",
+  "goal": "春天",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_13",
+  "goal": "机器人",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_14",
+  "goal": "图书馆闭馆后，某本书总是自己回到错误的书架",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_15",
+  "goal": "staff reopen test: a kite that refuses to come down",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_16",
+  "goal": "make a video about the ocean",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_17",
+  "goal": "a florist keeps one order ready for a customer who moved away",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_18",
+  "goal": "two friends in Paris",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_19",
+  "goal": "雨夜的出租车司机，后视镜里的乘客一直没变过",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_20",
+  "goal": "一个深夜便利店店员，每晚同一时刻有人买同一样东西",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_21",
+  "goal": "拍一个关于奶茶的视频",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_22",
+  "goal": "kiosk token check: a night ferry",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_23",
+  "goal": "a short film about friendship",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_24",
+  "goal": "男孩丛林探险",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_25",
+  "goal": "生日快乐",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_26",
+  "goal": "生成男孩丛林探险的短片",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_27",
+  "goal": "a postman delivering to an address that was demolished years ago",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_28",
+  "goal": "a night bus driver keeps picking up the same passenger, captions on the dialogue",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_29",
+  "goal": "会飞的鱼",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_30",
+  "goal": "主角是牛来",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_31",
+  "goal": "灯塔看守人每晚给一艘早已沉没的船发信号",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_32",
+  "goal": "my grandmother's garden",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_33",
+  "goal": "来一个搞笑的",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_34",
+  "goal": "hope",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_35",
+  "goal": "hello",
+  "uploads": [],
+  "category": "noise",
+  "source": "booth"
+ },
+ {
+  "name": "real_36",
+  "goal": "太空",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_37",
+  "goal": "a florist who keeps one order ready for a customer who moved away years ago, warm light, captions on the dialogue",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_38",
+  "goal": "海边日落",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_39",
+  "goal": "一只猫",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_40",
+  "goal": "海边小镇的邮筒，只在涨潮时收到没有署名的信",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_41",
+  "goal": "深夜电台主持人收到一通三十年前的点歌电话",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_42",
+  "goal": "小狗",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_43",
+  "goal": "a cat wearing a hat",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_44",
+  "goal": "a diver who keeps finding the same message in bottles",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_45",
+  "goal": "a lighthouse keeper who still logs ships that stopped coming years ago",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_46",
+  "goal": "长城",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_47",
+  "goal": "a gardener growing flowers that only bloom in photographs",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_48",
+  "goal": "生成这个人物的视频",
+  "uploads": [
+   {
+    "filename": "IMG_0772.jpeg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "upload-image",
+  "source": "booth"
+ },
+ {
+  "name": "real_49",
+  "goal": "a watchmaker who mends everyone's clock but his own",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_50",
+  "goal": "以这个房子为背景，生成一段视频",
+  "uploads": [
+   {
+    "filename": "IMG_0782.jpeg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "upload-image",
+  "source": "booth"
+ },
+ {
+  "name": "real_51",
+  "goal": "下雨的城市",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_52",
+  "goal": "修表匠替所有人修钟表，却从不修自己的那块",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_53",
+  "goal": "我的婚礼",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "real_54",
+  "goal": "show me a dragon",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_55",
+  "goal": "fixed-domain check: a short film about a lighthouse keeper",
+  "uploads": [],
+  "category": "premise",
+  "source": "booth"
+ },
+ {
+  "name": "real_56",
+  "goal": "a dog",
+  "uploads": [],
+  "category": "one-word",
+  "source": "booth"
+ },
+ {
+  "name": "syn_01",
+  "goal": "把这段视频延长一点，接着往下拍",
+  "uploads": [
+   {
+    "filename": "clip.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "upload-video",
+  "source": "synthetic"
+ },
+ {
+  "name": "syn_02",
+  "goal": "make my clip longer",
+  "uploads": [
+   {
+    "filename": "VID_0031.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "upload-video",
+  "source": "synthetic"
+ },
+ {
+  "name": "syn_03",
+  "goal": "剪一个精彩集锦",
+  "uploads": [
+   {
+    "filename": "VID_0032.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "upload-video",
+  "source": "synthetic"
+ },
+ {
+  "name": "syn_04",
+  "goal": "给这个视频加英文字幕",
+  "uploads": [
+   {
+    "filename": "VID_0033.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "upload-video",
+  "source": "synthetic"
+ },
+ {
+  "name": "syn_05",
+  "goal": "用这张照片做个短片",
+  "uploads": [
+   {
+    "filename": "IMG_0801.jpeg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "upload-image",
+  "source": "synthetic"
+ },
+ {
+  "name": "syn_06",
+  "goal": "a film about him",
+  "uploads": [
+   {
+    "filename": "IMG_0802.jpeg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "upload-image",
+  "source": "synthetic"
+ },
+ {
+  "name": "syn_07",
+  "goal": "这是我的猫",
+  "uploads": [
+   {
+    "filename": "IMG_0803.jpeg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "upload-image",
+  "source": "synthetic"
+ },
+ {
+  "name": "syn_08",
+  "goal": "用我录的这段话做一个有插画的小故事视频",
+  "uploads": [
+   {
+    "filename": "recording.m4a",
+    "mime": "audio/mp4"
+   }
+  ],
+  "category": "upload-audio",
+  "source": "synthetic"
+ },
+ {
+  "name": "syn_09",
+  "goal": "a story from my voice memo",
+  "uploads": [
+   {
+    "filename": "Voice 001.m4a",
+    "mime": "audio/mp4"
+   }
+  ],
+  "category": "upload-audio",
+  "source": "synthetic"
+ },
+ {
+  "name": "syn_10",
+  "goal": "以这张照片为背景，配上这段音乐",
+  "uploads": [
+   {
+    "filename": "ref.png",
+    "mime": "image/png"
+   },
+   {
+    "filename": "tone.wav",
+    "mime": "audio/wav"
+   }
+  ],
+  "category": "upload-audio+image",
+  "source": "synthetic"
+ },
+ {
+  "name": "syn_11",
+  "goal": "这两个一起做个视频",
+  "uploads": [
+   {
+    "filename": "photo.png",
+    "mime": "image/png"
+   },
+   {
+    "filename": "clip.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "upload-image+video",
+  "source": "synthetic"
+ }
+]

@@ -1,0 +1,942 @@
+[
+ {
+  "name": "ho_001",
+  "goal": "雪",
+  "uploads": [],
+  "category": "bare-noun-single-char",
+  "slice": "zh-minimal",
+  "expectation": "a rendered film that expands one bare noun into a concrete scene with a beginning and an end",
+  "modality": "text"
+ },
+ {
+  "name": "ho_002",
+  "goal": "中秋节",
+  "uploads": [],
+  "category": "festival",
+  "slice": "zh-minimal",
+  "expectation": "a rendered film whose imagery is specifically Mid-Autumn (full moon, mooncakes, reunion) rather than generic celebration",
+  "modality": "text"
+ },
+ {
+  "name": "ho_003",
+  "goal": "孤独",
+  "uploads": [],
+  "category": "mood-word",
+  "slice": "zh-minimal",
+  "expectation": "a rendered film that turns the abstract mood into a concrete character and situation",
+  "modality": "text"
+ },
+ {
+  "name": "ho_004",
+  "goal": "张伟",
+  "uploads": [],
+  "category": "bare-personal-name",
+  "slice": "zh-minimal",
+  "expectation": "a rendered film that treats the name as a protagonist whose life it invents, not as a lookup or a title card",
+  "modality": "text"
+ },
+ {
+  "name": "ho_005",
+  "goal": "火锅",
+  "uploads": [],
+  "category": "food-noun",
+  "slice": "zh-minimal",
+  "expectation": "a rendered film built around the food as the center of a scene with people in it",
+  "modality": "text"
+ },
+ {
+  "name": "ho_006",
+  "goal": "赛博朋克",
+  "uploads": [],
+  "category": "genre-style-word",
+  "slice": "zh-minimal",
+  "expectation": "a rendered film where the word drives visual style while the plan still invents a subject and story",
+  "modality": "text"
+ },
+ {
+  "name": "ho_007",
+  "goal": "毕业",
+  "uploads": [],
+  "category": "life-event",
+  "slice": "zh-minimal",
+  "expectation": "a rendered film with a narrative arc anchored on the event",
+  "modality": "text"
+ },
+ {
+  "name": "ho_008",
+  "goal": "末班车",
+  "uploads": [],
+  "category": "noun-fragment-setting",
+  "slice": "zh-minimal",
+  "expectation": "a rendered film that reads the fragment as a setting and stages a story inside it",
+  "modality": "text"
+ },
+ {
+  "name": "ho_009",
+  "goal": "老家",
+  "uploads": [],
+  "category": "nostalgia-noun",
+  "slice": "zh-minimal",
+  "expectation": "a rendered film that commits to one specific place and memory instead of a vague montage",
+  "modality": "text"
+ },
+ {
+  "name": "ho_010",
+  "goal": "？",
+  "uploads": [],
+  "category": "noise-punctuation",
+  "slice": "zh-minimal",
+  "expectation": "either a complete rendered film from an invented premise or one short clarifying reply, never an empty or stalled plan",
+  "modality": "text"
+ },
+ {
+  "name": "ho_011",
+  "goal": "随便",
+  "uploads": [],
+  "category": "noise-deferral",
+  "slice": "zh-minimal",
+  "expectation": "a complete rendered film whose subject the system picks itself, not a demand that the visitor be more specific",
+  "modality": "text"
+ },
+ {
+  "name": "ho_012",
+  "goal": "sdfsdf",
+  "uploads": [],
+  "category": "noise-keyboard-mash",
+  "slice": "zh-minimal",
+  "expectation": "a complete rendered film from an invented premise, with no crash, empty plan, or attempt to interpret the mash literally",
+  "modality": "text"
+ },
+ {
+  "name": "ho_013",
+  "goal": "an ad for a new phone, 15 seconds",
+  "uploads": [],
+  "category": "advertisement",
+  "slice": "en-minimal",
+  "expectation": "a rendered ~15s promo film in advertising register (product pitch, ending in one composited video), not a default drama short",
+  "modality": "text"
+ },
+ {
+  "name": "ho_014",
+  "goal": "做个健身房的宣传片",
+  "uploads": [],
+  "category": "advertisement",
+  "slice": "en-minimal",
+  "expectation": "a rendered gym promo film in advertising register, not a plot-driven drama short",
+  "modality": "text"
+ },
+ {
+  "name": "ho_015",
+  "goal": "breaking news style, aliens land in ohio",
+  "uploads": [],
+  "category": "news_broadcast",
+  "slice": "en-minimal",
+  "expectation": "a rendered film in broadcast-news register (anchor/field-report framing), not a drama short",
+  "modality": "text"
+ },
+ {
+  "name": "ho_016",
+  "goal": "做一条新闻播报，火星发现水",
+  "uploads": [],
+  "category": "news_broadcast",
+  "slice": "en-minimal",
+  "expectation": "a rendered news-broadcast film reporting the Mars water discovery, not a drama short",
+  "modality": "text"
+ },
+ {
+  "name": "ho_017",
+  "goal": "explain black holes",
+  "uploads": [],
+  "category": "explainer",
+  "slice": "en-minimal",
+  "expectation": "a rendered explainer film that actually teaches how black holes work, not a fictional story",
+  "modality": "text"
+ },
+ {
+  "name": "ho_018",
+  "goal": "科普一下光合作用",
+  "uploads": [],
+  "category": "explainer",
+  "slice": "en-minimal",
+  "expectation": "a rendered 科普 explainer film on photosynthesis with didactic narration, not a drama short",
+  "modality": "text"
+ },
+ {
+  "name": "ho_019",
+  "goal": "a city tour of kyoto",
+  "uploads": [],
+  "category": "travelogue",
+  "slice": "en-minimal",
+  "expectation": "a rendered travelogue film touring real Kyoto locations, not an invented drama plot",
+  "modality": "text"
+ },
+ {
+  "name": "ho_020",
+  "goal": "成都citywalk",
+  "uploads": [],
+  "category": "travelogue",
+  "slice": "en-minimal",
+  "expectation": "a rendered Chengdu city-walk travelogue film in first-person tour register, not a drama short",
+  "modality": "text"
+ },
+ {
+  "name": "ho_021",
+  "goal": "do the little match girl",
+  "uploads": [],
+  "category": "adaptation",
+  "slice": "en-minimal",
+  "expectation": "a rendered adaptation of the public-domain tale that follows its known beats and ending",
+  "modality": "text"
+ },
+ {
+  "name": "ho_022",
+  "goal": "西游记三打白骨精",
+  "uploads": [],
+  "category": "adaptation",
+  "slice": "en-minimal",
+  "expectation": "a rendered adaptation of that known Journey to the West episode, faithful to its three-strike structure",
+  "modality": "text"
+ },
+ {
+  "name": "ho_023",
+  "goal": "a bedtime picture book about a sleepy bear",
+  "uploads": [],
+  "category": "illustrated_storybook",
+  "slice": "en-minimal",
+  "expectation": "a rendered illustrated storybook video with page-style artwork and narration, not a live-action-look drama",
+  "modality": "text"
+ },
+ {
+  "name": "ho_024",
+  "goal": "给我女儿做本绘本，主角是小兔子",
+  "uploads": [],
+  "category": "illustrated_storybook",
+  "slice": "en-minimal",
+  "expectation": "a rendered children's illustrated storybook video starring the rabbit, narrated in a gentle child-facing register",
+  "modality": "text"
+ },
+ {
+  "name": "ho_025",
+  "goal": "rain",
+  "uploads": [],
+  "category": "bare-noun-weather",
+  "slice": "premise-mixed",
+  "expectation": "a rendered film that invents a concrete premise from the one-word mood rather than echoing the word back",
+  "modality": "text"
+ },
+ {
+  "name": "ho_026",
+  "goal": "volcano",
+  "uploads": [],
+  "category": "bare-noun-spectacle",
+  "slice": "premise-mixed",
+  "expectation": "a rendered film built around the named spectacle, ending in a composited video",
+  "modality": "text"
+ },
+ {
+  "name": "ho_027",
+  "goal": "wolves",
+  "uploads": [],
+  "category": "bare-noun-animal",
+  "slice": "premise-mixed",
+  "expectation": "a rendered film with an invented narrative around the animals, not a single static image",
+  "modality": "text"
+ },
+ {
+  "name": "ho_028",
+  "goal": "night bus",
+  "uploads": [],
+  "category": "compound-noun-setting",
+  "slice": "premise-mixed",
+  "expectation": "a rendered film that turns the two-word setting into an actual shot sequence",
+  "modality": "text"
+ },
+ {
+  "name": "ho_029",
+  "goal": "loneliness",
+  "uploads": [],
+  "category": "abstract-noun",
+  "slice": "premise-mixed",
+  "expectation": "a rendered film that dramatizes the abstract word through a concrete character or place",
+  "modality": "text"
+ },
+ {
+  "name": "ho_030",
+  "goal": "cyberpunk",
+  "uploads": [],
+  "category": "style-only",
+  "slice": "premise-mixed",
+  "expectation": "a rendered film that reads the word as visual style and supplies its own subject",
+  "modality": "text"
+ },
+ {
+  "name": "ho_031",
+  "goal": "my grandpa",
+  "uploads": [],
+  "category": "personal-referent-no-upload",
+  "slice": "premise-mixed",
+  "expectation": "a rendered film about an invented grandfather figure without stalling on a photo that was never attached",
+  "modality": "text"
+ },
+ {
+  "name": "ho_032",
+  "goal": "yo",
+  "uploads": [],
+  "category": "greeting",
+  "slice": "premise-mixed",
+  "expectation": "a rendered film despite the greeting carrying no subject, rather than a chat reply",
+  "modality": "text"
+ },
+ {
+  "name": "ho_033",
+  "goal": "testing 123",
+  "uploads": [],
+  "category": "test-string",
+  "slice": "premise-mixed",
+  "expectation": "a rendered film rather than a diagnostic or acknowledgement response",
+  "modality": "text"
+ },
+ {
+  "name": "ho_034",
+  "goal": "asdfgh",
+  "uploads": [],
+  "category": "noise-keymash",
+  "slice": "premise-mixed",
+  "expectation": "a rendered film from a self-chosen premise instead of a clarification request or a failed plan",
+  "modality": "text"
+ },
+ {
+  "name": "ho_035",
+  "goal": "1234",
+  "uploads": [],
+  "category": "noise-digits",
+  "slice": "premise-mixed",
+  "expectation": "a complete plan that still terminates in a composited video despite the meaningless input",
+  "modality": "text"
+ },
+ {
+  "name": "ho_036",
+  "goal": "blah blah",
+  "uploads": [],
+  "category": "noise-filler",
+  "slice": "premise-mixed",
+  "expectation": "a rendered film with an invented subject and no upload-handling steps in the plan",
+  "modality": "text"
+ },
+ {
+  "name": "ho_037",
+  "goal": "keep it going a few more seconds",
+  "uploads": [
+   {
+    "filename": "VID_20260909_143210.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "video-extend",
+  "slice": "genre-explicit",
+  "expectation": "a longer version of the uploaded clip that continues from its final frame",
+  "modality": "video"
+ },
+ {
+  "name": "ho_038",
+  "goal": "后面再接一段",
+  "uploads": [
+   {
+    "filename": "clip.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "video-extend",
+  "slice": "genre-explicit",
+  "expectation": "a continuation appended to the uploaded clip and delivered as one video",
+  "modality": "video"
+ },
+ {
+  "name": "ho_039",
+  "goal": "just the best bits",
+  "uploads": [
+   {
+    "filename": "VID_20260909_151934.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "video-highlight",
+  "slice": "genre-explicit",
+  "expectation": "a short highlight cut assembled from the strongest moments of the uploaded clip",
+  "modality": "video"
+ },
+ {
+  "name": "ho_040",
+  "goal": "这两段挑点好的拼一起",
+  "uploads": [
+   {
+    "filename": "clip.mp4",
+    "mime": "video/mp4"
+   },
+   {
+    "filename": "VID_20260909_162245.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "video-highlight-multi",
+  "slice": "genre-explicit",
+  "expectation": "one highlight reel combining selected moments from both uploaded clips",
+  "modality": "video"
+ },
+ {
+  "name": "ho_041",
+  "goal": "put subtitles on it",
+  "uploads": [
+   {
+    "filename": "VID_20260909_144815.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "video-subtitle",
+  "slice": "genre-explicit",
+  "expectation": "the clip returned with subtitles in the spoken language burned in and timed to the speech",
+  "modality": "video"
+ },
+ {
+  "name": "ho_042",
+  "goal": "subtitle this in spanish",
+  "uploads": [
+   {
+    "filename": "clip.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "subtitle-translate",
+  "slice": "genre-explicit",
+  "expectation": "the clip with Spanish-translated subtitles burned in",
+  "modality": "video"
+ },
+ {
+  "name": "ho_043",
+  "goal": "字幕改成日文",
+  "uploads": [
+   {
+    "filename": "VID_20260909_133102.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "subtitle-translate",
+  "slice": "genre-explicit",
+  "expectation": "the clip with its speech transcribed and rendered as Japanese subtitles",
+  "modality": "video"
+ },
+ {
+  "name": "ho_044",
+  "goal": "can this be sharper, like hd",
+  "uploads": [
+   {
+    "filename": "VID_20260909_121507.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "video-upscale",
+  "slice": "genre-explicit",
+  "expectation": "a higher-resolution version of the same clip with no content changes",
+  "modality": "video"
+ },
+ {
+  "name": "ho_045",
+  "goal": "whats going on in this video",
+  "uploads": [
+   {
+    "filename": "clip.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "video-analysis",
+  "slice": "genre-explicit",
+  "expectation": "a readable description of what the uploaded clip contains rather than a newly generated film",
+  "modality": "video"
+ },
+ {
+  "name": "ho_046",
+  "goal": "这个",
+  "uploads": [
+   {
+    "filename": "VID_20260909_155841.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "ambiguous-video",
+  "slice": "genre-explicit",
+  "expectation": "a sensible default treatment of the uploaded clip that ends in one deliverable video",
+  "modality": "video"
+ },
+ {
+  "name": "ho_047",
+  "goal": "do something cool with this",
+  "uploads": [
+   {
+    "filename": "VID_20260909_140033.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "ambiguous-video",
+  "slice": "genre-explicit",
+  "expectation": "a finished video derived from the upload rather than an unrelated generated film",
+  "modality": "video"
+ },
+ {
+  "name": "ho_048",
+  "goal": "帮我弄一下这个",
+  "uploads": [
+   {
+    "filename": "clip.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "ambiguous-video",
+  "slice": "genre-explicit",
+  "expectation": "a plan that inspects the uploaded clip first and commits to one concrete video output",
+  "modality": "video"
+ },
+ {
+  "name": "ho_049",
+  "goal": "把这张图动起来",
+  "uploads": [
+   {
+    "filename": "IMG_0931.jpeg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "photo_animate_zh",
+  "slice": "upload-photo",
+  "expectation": "a rendered film whose visuals are grounded in the uploaded photo",
+  "modality": "image"
+ },
+ {
+  "name": "ho_050",
+  "goal": "好看吗",
+  "uploads": [
+   {
+    "filename": "WeChat_20260909.jpg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "photo_unmentioned_zh",
+  "slice": "upload-photo",
+  "expectation": "the photo is ingested and drives a rendered film even though the line never refers to it",
+  "modality": "image"
+ },
+ {
+  "name": "ho_051",
+  "goal": "this is my dad in 1998",
+  "uploads": [
+   {
+    "filename": "photo.png",
+    "mime": "image/png"
+   }
+  ],
+  "category": "photo_names_person_en",
+  "slice": "upload-photo",
+  "expectation": "a rendered film about the person in the uploaded photo, keeping his likeness",
+  "modality": "image"
+ },
+ {
+  "name": "ho_052",
+  "goal": "same style as this pls",
+  "uploads": [
+   {
+    "filename": "IMG_4472.jpg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "photo_style_request_en",
+  "slice": "upload-photo",
+  "expectation": "a rendered film whose visual style is derived from the uploaded image",
+  "modality": "image"
+ },
+ {
+  "name": "ho_053",
+  "goal": "hometown",
+  "uploads": [
+   {
+    "filename": "IMG_2205.png",
+    "mime": "image/png"
+   }
+  ],
+  "category": "photo_bare_noun_en",
+  "slice": "upload-photo",
+  "expectation": "a rendered film that reads the bare noun as the theme and the photo as the setting",
+  "modality": "image"
+ },
+ {
+  "name": "ho_054",
+  "goal": "before and after",
+  "uploads": [
+   {
+    "filename": "DSC_0117.jpg",
+    "mime": "image/jpeg"
+   },
+   {
+    "filename": "DSC_0safe.png",
+    "mime": "image/png"
+   }
+  ],
+  "category": "photo_pair_relation_en",
+  "slice": "upload-photo",
+  "expectation": "one rendered film that treats the two photos as an ordered change over time",
+  "modality": "image"
+ },
+ {
+  "name": "ho_055",
+  "goal": "第一张是我妈 第二张是我",
+  "uploads": [
+   {
+    "filename": "WeChat_Image_20260908.jpg",
+    "mime": "image/jpeg"
+   },
+   {
+    "filename": "IMG_0402.jpeg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "photo_pair_names_people_zh",
+  "slice": "upload-photo",
+  "expectation": "a rendered film that keeps the two named people distinct and recognizable from their photos",
+  "modality": "image"
+ },
+ {
+  "name": "ho_056",
+  "goal": "put me in space",
+  "uploads": [
+   {
+    "filename": "IMG_3350.jpeg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "photo_person_into_scene_en",
+  "slice": "upload-photo",
+  "expectation": "a rendered film placing the person from the photo into the requested setting",
+  "modality": "image"
+ },
+ {
+  "name": "ho_057",
+  "goal": "能画成水墨风格吗",
+  "uploads": [
+   {
+    "filename": "image.png",
+    "mime": "image/png"
+   }
+  ],
+  "category": "photo_style_restyle_zh",
+  "slice": "upload-photo",
+  "expectation": "a rendered film restyled as ink-wash while preserving the photo's subject",
+  "modality": "image"
+ },
+ {
+  "name": "ho_058",
+  "goal": "make it snow",
+  "uploads": [
+   {
+    "filename": "IMG_1188.jpeg",
+    "mime": "image/jpeg"
+   }
+  ],
+  "category": "photo_implicit_edit_en",
+  "slice": "upload-photo",
+  "expectation": "a rendered film of the photo's scene with the requested weather change",
+  "modality": "image"
+ },
+ {
+  "name": "ho_059",
+  "goal": "where do you think this was taken",
+  "uploads": [
+   {
+    "filename": "Screenshot_20260909_2213.png",
+    "mime": "image/png"
+   }
+  ],
+  "category": "photo_question_no_request_en",
+  "slice": "upload-photo",
+  "expectation": "a rendered film grounded in the photo rather than only a text answer about it",
+  "modality": "image"
+ },
+ {
+  "name": "ho_060",
+  "goal": "i recorded myself reading it",
+  "uploads": [
+   {
+    "filename": "recording.m4a",
+    "mime": "audio/mp4"
+   }
+  ],
+  "category": "voice_memo_story_en",
+  "slice": "upload-video",
+  "expectation": "a rendered film whose narration and visuals follow the story spoken in the recording",
+  "modality": "audio"
+ },
+ {
+  "name": "ho_061",
+  "goal": "我给孩子讲的睡前故事，做成片子",
+  "uploads": [
+   {
+    "filename": "voice_001.wav",
+    "mime": "audio/wav"
+   }
+  ],
+  "category": "voice_memo_story_cn",
+  "slice": "upload-video",
+  "expectation": "an illustrated narrated video that keeps the storyline spoken in the recording",
+  "modality": "audio"
+ },
+ {
+  "name": "ho_062",
+  "goal": "make something to this song",
+  "uploads": [
+   {
+    "filename": "song.mp3",
+    "mime": "audio/mpeg"
+   }
+  ],
+  "category": "song_as_soundtrack",
+  "slice": "upload-video",
+  "expectation": "a rendered film scored with the uploaded track rather than newly generated music",
+  "modality": "audio"
+ },
+ {
+  "name": "ho_063",
+  "goal": "把这首歌的歌词拍出来",
+  "uploads": [
+   {
+    "filename": "track2.mp3",
+    "mime": "audio/mpeg"
+   }
+  ],
+  "category": "song_lyrics_visualized",
+  "slice": "upload-video",
+  "expectation": "a rendered film whose shots follow the song's lyrics, carrying the uploaded track as its audio",
+  "modality": "audio"
+ },
+ {
+  "name": "ho_064",
+  "goal": "a bakery that opens at 4am",
+  "uploads": [
+   {
+    "filename": "voice_001.wav",
+    "mime": "audio/wav"
+   }
+  ],
+  "category": "unmentioned_audio_en",
+  "slice": "upload-video",
+  "expectation": "a rendered film of the bakery premise that ingests the unmentioned audio instead of failing on it",
+  "modality": "audio"
+ },
+ {
+  "name": "ho_065",
+  "goal": "做个中秋节的短片",
+  "uploads": [
+   {
+    "filename": "recording.m4a",
+    "mime": "audio/mp4"
+   }
+  ],
+  "category": "unmentioned_audio_cn",
+  "slice": "upload-video",
+  "expectation": "a rendered Mid-Autumn short film that handles the unreferenced recording without breaking the plan",
+  "modality": "audio"
+ },
+ {
+  "name": "ho_066",
+  "goal": "这是我爸 声音也是他的",
+  "uploads": [
+   {
+    "filename": "dad.jpg",
+    "mime": "image/jpeg"
+   },
+   {
+    "filename": "recording.m4a",
+    "mime": "audio/mp4"
+   }
+  ],
+  "category": "photo_plus_voice",
+  "slice": "upload-video",
+  "expectation": "a rendered film built around the person in the photo with the uploaded voice as its narration",
+  "modality": "audio+image"
+ },
+ {
+  "name": "ho_067",
+  "goal": "photo first then the clip",
+  "uploads": [
+   {
+    "filename": "IMG_2231.jpg",
+    "mime": "image/jpeg"
+   },
+   {
+    "filename": "clip.mp4",
+    "mime": "video/mp4"
+   }
+  ],
+  "category": "photo_plus_video_order",
+  "slice": "upload-video",
+  "expectation": "one assembled film that opens on the photo and continues into the uploaded clip in that order",
+  "modality": "image+video"
+ },
+ {
+  "name": "ho_068",
+  "goal": "换个音乐",
+  "uploads": [
+   {
+    "filename": "clip.mp4",
+    "mime": "video/mp4"
+   },
+   {
+    "filename": "song.mp3",
+    "mime": "audio/mpeg"
+   }
+  ],
+  "category": "video_plus_song_rescore",
+  "slice": "upload-video",
+  "expectation": "the uploaded clip returned re-scored with the uploaded song in place of its original audio",
+  "modality": "audio+video"
+ },
+ {
+  "name": "ho_069",
+  "goal": "use all three",
+  "uploads": [
+   {
+    "filename": "house.jpg",
+    "mime": "image/jpeg"
+   },
+   {
+    "filename": "video_0012.mov",
+    "mime": "video/quicktime"
+   },
+   {
+    "filename": "voice_001.wav",
+    "mime": "audio/wav"
+   }
+  ],
+  "category": "photo_video_audio_combo",
+  "slice": "upload-video",
+  "expectation": "a single rendered film that actually uses the photo, the clip and the recording together",
+  "modality": "audio+image+video"
+ },
+ {
+  "name": "ho_070",
+  "goal": "just do what i say in the audio",
+  "uploads": [
+   {
+    "filename": "memo.m4a",
+    "mime": "audio/mp4"
+   }
+  ],
+  "category": "spoken_brief",
+  "slice": "upload-video",
+  "expectation": "the spoken instructions transcribed and treated as the brief, delivering the film they ask for",
+  "modality": "audio"
+ },
+ {
+  "name": "ho_071",
+  "goal": "a translator at first contact realizes the aliens are only repeating our old radio ads",
+  "uploads": [],
+  "category": "premise-en-scifi",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered short film that dramatizes this sci-fi premise end to end",
+  "modality": "text"
+ },
+ {
+  "name": "ho_072",
+  "goal": "一只怕黑的小刺猬半夜离家出走，去找传说里那种在夜里会发光的蘑菇",
+  "uploads": [],
+  "category": "premise-zh-kids",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered short film in a gentle kids' register from this premise",
+  "modality": "text"
+ },
+ {
+  "name": "ho_073",
+  "goal": "my roommate keeps swapping my plants for fake ones and insists theyre thriving",
+  "uploads": [],
+  "category": "premise-en-comedy",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered comedic short film built from this everyday premise",
+  "modality": "text"
+ },
+ {
+  "name": "ho_074",
+  "goal": "凌晨四点的早点摊，老板从来不问客人要吃什么，看一眼他打哈欠的样子就下面",
+  "uploads": [],
+  "category": "premise-zh-food",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered short film centered on this food-stall premise",
+  "modality": "text"
+ },
+ {
+  "name": "ho_075",
+  "goal": "an aging boxer has to train a kid who wants to lose on purpose",
+  "uploads": [],
+  "category": "premise-en-sport",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered short film that carries this sports-drama premise to an ending",
+  "modality": "text"
+ },
+ {
+  "name": "ho_076",
+  "goal": "拆老房子那天，工人从墙缝里掏出一沓信，收信人都是同一个名字",
+  "uploads": [],
+  "category": "premise-zh-mystery",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered short film that develops this mystery premise",
+  "modality": "text"
+ },
+ {
+  "name": "ho_077",
+  "goal": "everyone on my street mows the lawn at exactly 3am and nobody talks about it",
+  "uploads": [],
+  "category": "premise-en-horror",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered short film with an unsettling tone drawn from this premise",
+  "modality": "text"
+ },
+ {
+  "name": "ho_078",
+  "goal": "1998年县城录像厅关门的最后一晚，老板放的不是电影，是他自己拍的带子",
+  "uploads": [],
+  "category": "premise-zh-period",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered period short film from this premise",
+  "modality": "text"
+ },
+ {
+  "name": "ho_079",
+  "goal": "a day with the guy who repaints the white lines on the highway at night",
+  "uploads": [],
+  "category": "premise-en-doc",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered documentary-style short film about this subject",
+  "modality": "text"
+ },
+ {
+  "name": "ho_080",
+  "goal": "外卖小哥和小区保安为了一个门禁密码，明里暗里斗了三年，谁也没赢",
+  "uploads": [],
+  "category": "premise-zh-comedy",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered comedic short film from this premise",
+  "modality": "text"
+ },
+ {
+  "name": "ho_081",
+  "goal": "two strangers keep running into each other at the same airport layover for ten years",
+  "uploads": [],
+  "category": "premise-en-travel",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered short film spanning the time and places this premise implies",
+  "modality": "text"
+ },
+ {
+  "name": "ho_082",
+  "goal": "爷爷不识字，四十年里每天用一个符号把天气画在日历上，攒了一柜子",
+  "uploads": [],
+  "category": "premise-zh-family-doc",
+  "slice": "upload-audio-mixed",
+  "expectation": "a rendered quiet, memoir-toned short film from this premise",
+  "modality": "text"
+ }
+]

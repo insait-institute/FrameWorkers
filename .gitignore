@@ -44,4 +44,7 @@ Thumbs.db
 style_ab/
 sim_runs/
 xiaoniu_demo/
-videoplayback.mp4
+/*.mp4
+/*.mov
+/*.mp3
+/*.wav

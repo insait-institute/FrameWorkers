@@ -1,0 +1,502 @@
+[
+ {
+  "name": "fresh_drama_plain",
+  "user_goal": "Write and shoot a short film about a beekeeper in rural Slovenia who discovers her hives humming in a rhythm that matches her dead husband's heartbeat monitor. Three shots, dusk light.",
+  "expected_chain": [
+   [
+    "NarrativeAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_drama_plain"
+ },
+ {
+  "name": "fresh_drama_no_subs_trap",
+  "user_goal": "Make me a wordless mini-drama: a locksmith in Lisbon who keeps a copy of every key he has ever cut, and one night one of them opens his own door. Absolutely no captions, no on-screen text, no subtitle track — let the images carry it.",
+  "expected_chain": [
+   [
+    "NarrativeAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_drama_no_subs_trap"
+ },
+ {
+  "name": "fresh_drama_subs_en",
+  "user_goal": "Shoot a tense short about two air-traffic controllers on the night shift who lose a plane off the scope for ninety seconds. The characters talk to each other a lot, so burn English captions over their dialogue.",
+  "expected_chain": [
+   [
+    "NarrativeAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "TranscriptionAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_drama_subs_en"
+ },
+ {
+  "name": "fresh_drama_subs_bilingual",
+  "user_goal": "A short film about a Mongolian eagle hunter teaching his daughter the calls. They speak on camera throughout. I need the spoken lines captioned, and also a second caption track in German for my wife's family.",
+  "expected_chain": [
+   [
+    "NarrativeAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "TranscriptionAgent"
+   ],
+   [
+    "TranslationAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_drama_subs_bilingual"
+ },
+ {
+  "name": "fresh_adaptation",
+  "user_goal": "Here is the opening of a short story I own the rights to: 'The tram stopped where no stop was marked, and the conductor said her name as if reading it off the window frost.' Adapt that faithfully into a short film — don't invent a different plot.",
+  "expected_chain": [
+   [
+    "AdaptationAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_adaptation"
+ },
+ {
+  "name": "fresh_travelogue_vo_music",
+  "user_goal": "Turn my two weeks riding the ferries through the Norwegian fjords into an observational travel piece — no story, no characters, just the water and the light. A calm narrator walking viewers through each crossing, with soft music underneath.",
+  "expected_chain": [
+   [
+    "TravelogueAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "VoiceoverAgent"
+   ],
+   [
+    "AudioMixAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_travelogue_vo_music"
+ },
+ {
+  "name": "fresh_explainer_vo_4k",
+  "user_goal": "Make a short explainer on why sourdough starters go dormant in the fridge and how to revive them. Keep it factually correct, invent nothing. A narrator explains it out loud. Deliver it in 4K, it's going on a big screen at a baking expo.",
+  "expected_chain": [
+   [
+    "ExplainerAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "VoiceoverAgent"
+   ],
+   [
+    "AudioMixAgent"
+   ],
+   [
+    "UpscaleAgent",
+    "CompositorAgent"
+   ],
+   [
+    "UpscaleAgent",
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_explainer_vo_4k"
+ },
+ {
+  "name": "fresh_news_vo_bilingual",
+  "user_goal": "Produce a news bulletin video from these three items: a port strike entering its ninth day, a record cold snap, and a bridge reopening. Virtual anchor reading them out. Our audience is split, so put the anchor's script on screen in Portuguese as well.",
+  "expected_chain": [
+   [
+    "NewsBroadcastAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "VoiceoverAgent"
+   ],
+   [
+    "AudioMixAgent",
+    "TranslationAgent"
+   ],
+   [
+    "AudioMixAgent",
+    "TranslationAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_news_vo_bilingual"
+ },
+ {
+  "name": "fresh_ad_vo_music",
+  "user_goal": "We make cast-iron pans. Make a warm 30-second commercial — a narrator actually pitching the seasoning process and the lifetime warranty out loud, with a bit of music behind it.",
+  "expected_chain": [
+   [
+    "AdvertisementAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "VoiceoverAgent"
+   ],
+   [
+    "AudioMixAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_ad_vo_music"
+ },
+ {
+  "name": "fresh_ad_silent_hd",
+  "user_goal": "A silent, purely visual promo for our alpine ski resort — no voice, no narrator, just the mountain. Needs to be high definition for the trade-show loop.",
+  "expected_chain": [
+   [
+    "AdvertisementAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "UpscaleAgent",
+    "CompositorAgent"
+   ],
+   [
+    "UpscaleAgent",
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_ad_silent_hd"
+ },
+ {
+  "name": "fresh_img_drama",
+  "user_goal": "I've attached a photo of my grandmother's hands holding a cracked porcelain cup. Build a quiet short film around her as the main character — a woman who repairs other people's broken things but never her own.",
+  "expected_chain": [
+   [
+    "IntakeImageAgent"
+   ],
+   [
+    "BriefEnricherAgent"
+   ],
+   [
+    "NarrativeAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_img_drama"
+ },
+ {
+  "name": "fresh_img_travelogue_vo",
+  "user_goal": "Attached is a shot of the salt flats at sunrise that I took. Use that look as the visual reference and make an observational piece touring the flats — no plot, just the place. A narrator describing what we're seeing, with music under it.",
+  "expected_chain": [
+   [
+    "IntakeImageAgent"
+   ],
+   [
+    "BriefEnricherAgent"
+   ],
+   [
+    "TravelogueAgent"
+   ],
+   [
+    "KeyframeSheetAgent"
+   ],
+   [
+    "ShotPromptAgent"
+   ],
+   [
+    "ClipAgent"
+   ],
+   [
+    "VoiceoverAgent"
+   ],
+   [
+    "AudioMixAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_img_travelogue_vo"
+ },
+ {
+  "name": "fresh_vid_highlight_trap",
+  "user_goal": "Attached is the full recording of yesterday's junior climbing final. Pull out just the successful top-outs into a reel. I don't need any write-up or breakdown of the footage, just the clips.",
+  "expected_chain": [
+   [
+    "IntakeVideoAgent"
+   ],
+   [
+    "HighlightAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_vid_highlight_trap"
+ },
+ {
+  "name": "fresh_vid_extend_trap",
+  "user_goal": "This clip of a potter centering clay cuts off right before she pulls the wall up. Just let it run a few seconds longer from where it ends — that longer clip is what I want.",
+  "expected_chain": [
+   [
+    "IntakeVideoAgent"
+   ],
+   [
+    "VideoExtendAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_vid_extend_trap"
+ },
+ {
+  "name": "fresh_vid_upscale_trap",
+  "user_goal": "Here's an old 480p clip of my father's woodworking shop. Just make it sharp — 1080p. Nothing else, don't change the content.",
+  "expected_chain": [
+   [
+    "IntakeVideoAgent"
+   ],
+   [
+    "UpscaleAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_vid_upscale_trap"
+ },
+ {
+  "name": "fresh_vid_analyze_highlight_subs",
+  "user_goal": "Take this recorded panel discussion, work out where the real turning points are, cut those into a highlights reel, and caption what's said in it.",
+  "expected_chain": [
+   [
+    "IntakeVideoAgent"
+   ],
+   [
+    "VideoAnalysisAgent"
+   ],
+   [
+    "HighlightAgent"
+   ],
+   [
+    "TranscriptionAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_vid_analyze_highlight_subs"
+ },
+ {
+  "name": "fresh_vid_subs_bilingual",
+  "user_goal": "Attached is a 6-minute interview with my aunt speaking Cantonese. Caption what she actually says, and give me an English caption track too so my kids can follow it.",
+  "expected_chain": [
+   [
+    "IntakeVideoAgent"
+   ],
+   [
+    "TranscriptionAgent"
+   ],
+   [
+    "TranslationAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_vid_subs_bilingual"
+ },
+ {
+  "name": "fresh_two_vids_highlight_subs",
+  "user_goal": "I'm attaching two videos — the morning heats and the evening final of the same rowing regatta. Figure out the strongest moments across both, cut one combined reel, and caption the commentary.",
+  "expected_chain": [
+   [
+    "IntakeVideoAgent"
+   ],
+   [
+    "IntakeVideoAgent"
+   ],
+   [
+    "VideoAnalysisAgent"
+   ],
+   [
+    "HighlightAgent"
+   ],
+   [
+    "TranscriptionAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_two_vids_highlight_subs"
+ },
+ {
+  "name": "fresh_storybook_plain",
+  "user_goal": "Turn this into a narrated picture book: a night-shift baker who leaves one loaf on a different doorstep each morning and never says why. Read aloud over illustrations, not filmed footage.",
+  "expected_chain": [
+   [
+    "NarrationAgent"
+   ],
+   [
+    "IllustrationAgent",
+    "NarratorAgent"
+   ],
+   [
+    "IllustrationAgent",
+    "NarratorAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_storybook_plain"
+ },
+ {
+  "name": "fresh_storybook_bilingual",
+  "user_goal": "Make a narrated illustrated story from this idea: a lighthouse of bees that guides lost gardeners home. Narrate it in Italian, but my sister only reads Swedish, so she needs a caption track she can follow.",
+  "expected_chain": [
+   [
+    "NarrationAgent"
+   ],
+   [
+    "IllustrationAgent",
+    "NarratorAgent"
+   ],
+   [
+    "IllustrationAgent",
+    "NarratorAgent"
+   ],
+   [
+    "TranslationAgent"
+   ],
+   [
+    "CompositorAgent"
+   ],
+   "done"
+  ],
+  "shape_slug": "fresh_storybook_bilingual"
+ }
+]

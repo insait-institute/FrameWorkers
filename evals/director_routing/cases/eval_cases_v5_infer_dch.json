@@ -1,0 +1,4552 @@
+[
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_01",
+    "user_goal": "This is a recording of my daughter's violin recital — look into how the performance actually builds first, then extend that last shot because it cuts off right before she finishes her bow, and make sure it can hold up on a big screen since we're showing it at the conservatory gala. Half our relatives only read Mandarin and the rest only read English, so both need to be able to follow what's said even with the sound low.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_02",
+    "user_goal": "Here's the footage from my grandfather's retirement speech — figure out where the emotional high point actually lands, then extend the ending because it cuts off too abruptly right after his last line. This needs to hold up projected large at the retirement dinner, and since half the guests only read Tagalog and the rest only read English, both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_03",
+    "user_goal": "This is a clip from the community theater's closing monologue — study how the tension actually builds through the scene, then extend the final shot since it stops before he's really done speaking. It's showing at the theater's fundraising gala on their big screen, so it needs to hold up large, and our patrons split between French readers and English readers, so both need to follow the dialogue even with the volume down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_04",
+    "user_goal": "Here's the video from my mother's citizenship ceremony — understand what's actually happening in the room first, then extend that last shot because it cuts off right as she's raising her hand. We're showing it at the family reunion on the big projector, so it needs to look sharp at that size, and since half the family only reads Spanish and the rest only reads English, both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_05",
+    "user_goal": "This is footage of the shop's ribbon-cutting ceremony — look into the actual flow of the event first, then extend the final shot since it ends too abruptly right after the ribbon drops. It's playing at the chamber of commerce gala on their big screen, so it needs to hold up large, and our audience splits between Korean readers and English readers, so both need to follow the speeches even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_06",
+    "user_goal": "Here's the clip from my son's baseball championship celebration — figure out where the actual peak moment is in the huddle first, then extend that ending shot because it cuts off before the team finishes celebrating. This is showing at the league's award night on the big screen, so it needs to stay sharp at that scale, and half our families only read Vietnamese while the rest only read English, so both need to follow along even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_07",
+    "user_goal": "This is the recording of the lab's grant announcement — understand the actual arc of the reveal first, then extend the final shot since it stops right as everyone starts applauding. It's playing at the department's symposium on the big screen, so it needs to hold up large, and our audience splits between German readers and English readers, so both need to follow it even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_08",
+    "user_goal": "Here's footage from my aunt's vow renewal — look into how the moment actually builds emotionally first, then extend the last shot because it cuts off right before they kiss. We're showing it at the anniversary gala on the big screen, so it needs to look crisp at that size, and half the guests only read Italian while the rest only read English, so both need to follow along even with the volume low.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_09",
+    "user_goal": "This is the clip from the volunteer fire department's award ceremony — figure out the actual emotional beat of the moment first, then extend the final shot since it ends too abruptly right after the medal is pinned. It's shown at the department's gala on the big screen, so it needs to hold up large, and our crowd splits between Polish readers and English readers, so both need to follow the speeches even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_10",
+    "user_goal": "Here's the video from my nephew's eagle scout ceremony — study how the moment actually plays out first, then extend that last shot because it cuts off right as his father shakes his hand. We're showing it at the troop's award banquet on the big screen, so it needs to stay sharp at that size, and half our families only read Korean while the rest only read English, so both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_11",
+    "user_goal": "This is footage from the choir's final performance of the season — look into how the piece actually builds to its ending first, then extend the last shot since it stops right before the final note fades. It's playing at the concert hall gala on the big screen, so it needs to hold up large, and our audience splits between Russian readers and English readers, so both need to follow along even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_12",
+    "user_goal": "Here's the clip from my grandmother's 90th birthday toast — figure out where the actual emotional high point lands first, then extend that ending shot because it cuts off right before everyone raises their glasses. We're showing it at the family gathering on the big projector, so it needs to look crisp at that size, and half the family only reads Portuguese while the rest only reads English, so both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_13",
+    "user_goal": "This is the recording of the startup's funding announcement — understand the actual arc of the reveal first, then extend the final shot since it ends too abruptly right as the room starts clapping. It's shown at the investor gala on the big screen, so it needs to hold up large, and our guests split between Hindi readers and English readers, so both need to follow it even with the volume down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_01",
+    "user_goal": "I've got the raw footage from our store's grand opening and I'm attaching our logo and a few product shots too — pull together the moments that actually felt like the highlight of the day, weaving in our branding, into one finished recap. Half our customers only read Spanish and the rest only read English, so both crowds need to be able to follow what's said even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_02",
+    "user_goal": "Here's the footage from our pop-up market weekend, plus I'm attaching our brand mark and photos of the products we featured — cut together the moments that actually captured the energy of the event, with our branding woven in, into a finished piece. Our mailing list splits between Korean readers and English readers, so both need to follow the dialogue even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_03",
+    "user_goal": "I've got the video from our brewery's anniversary tasting, and here's our logo plus a few bottle shots — pull the moments that actually felt like the heart of the night, with our branding included, into one polished recap. Half our members only read German and the rest only read English, so both need to follow along even with the volume down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_04",
+    "user_goal": "Here's the raw footage from our gym's reopening event, plus I'm attaching our logo and photos of the new equipment — cut together whatever moments actually felt like the highlight of the day, with our branding worked in, into a finished piece. Our members split between Portuguese readers and English readers, so both need to be able to follow what's said even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_05",
+    "user_goal": "I've got footage from our bakery's tasting event, and here's our logo along with photos of the pastries — pull together the moments that actually captured the best of the day, with our branding included, into one finished recap. Half our customers only read Vietnamese and the rest only read English, so both need to follow the dialogue even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_06",
+    "user_goal": "Here's the raw video from our salon's rebrand launch party, plus I'm attaching our new logo and photos of the products we're carrying — cut together whatever moments actually felt like the highlight, with our branding woven in, into a polished piece. Our clientele splits between Tagalog readers and English readers, so both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_07",
+    "user_goal": "I've got footage from our brewery's tap takeover night, and here's our logo plus a few can label shots — pull the moments that actually captured the best energy of the event, with our branding included, into one finished recap. Half our regulars only read Polish and the rest only read English, so both need to follow what's said even with the volume down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_08",
+    "user_goal": "Here's the raw footage from our boutique's anniversary sale event, plus I'm attaching our logo and photos of the featured collection — cut together whatever moments actually felt like the highlight of the day, with our branding worked in, into a finished piece. Our customer base splits between Russian readers and English readers, so both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_09",
+    "user_goal": "I've got video from our coffee shop's roastery tour open house, and here's our logo along with photos of the beans and equipment — pull together the moments that actually captured the heart of the event, with our branding included, into one polished recap. Half our visitors only read Italian and the rest only read English, so both need to follow the dialogue even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_10",
+    "user_goal": "Here's the raw footage from our garden center's spring festival, plus I'm attaching our logo and photos of the plants we featured — cut together whatever moments actually felt like the best of the day, with our branding woven in, into a finished piece. Our customers split between Hindi readers and English readers, so both need to follow what's said even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_11",
+    "user_goal": "I've got footage from our record shop's anniversary in-store performance, and here's our logo plus photos of the vinyl we stock — pull the moments that actually captured the highlight of the night, with our branding included, into one finished recap. Half our regulars only read French and the rest only read English, so both need to follow along even with the volume down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_12",
+    "user_goal": "Here's the raw video from our bike shop's group ride kickoff, plus I'm attaching our logo and photos of the bikes we sell — cut together whatever moments actually felt like the heart of the event, with our branding worked in, into a polished piece. Our riders split between Somali readers and English readers, so both need to follow the dialogue even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_13",
+    "user_goal": "I've got footage from our winery's harvest festival, and here's our logo along with photos of the bottles we released — pull together the moments that actually captured the highlight of the day, with our branding included, into one finished recap. Half our guests only read Greek and the rest only read English, so both need to follow what's said even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_01",
+    "user_goal": "Here's the clip of my daughter blowing out her birthday candles — it cuts off right after, can you let it run a few seconds longer so we see her actually make a wish? We're showing it at the family reunion on the big screen, so it needs to look sharp at that size, and half our relatives only read Mandarin while the rest only read English, so both need to follow along even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_02",
+    "user_goal": "This is the video of our dog catching the frisbee for the first time — it stops right as she lands, just let it run a little longer to catch her victory lap. It's going up on the big screen at the dog park's anniversary event, so it needs to hold up large, and half our members only read Spanish while the rest only read English, so both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_03",
+    "user_goal": "Here's the clip of my son's graduation walk across the stage — it cuts off too abruptly right after the handshake, let it run a bit longer so we catch him turning to wave at us. This is playing at the family gathering on the big projector, so it needs to stay crisp at that size, and half the relatives only read Korean while the rest only read English, so both need to follow along even with the volume down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_04",
+    "user_goal": "This is the footage of the fireworks finale from our block party — it ends too soon, right before the last burst, let it run longer to catch the full finish. We're showing it at the neighborhood gala on the big screen, so it needs to hold up large, and half our guests only read Vietnamese while the rest only read English, so both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_05",
+    "user_goal": "Here's the clip of my grandmother cutting the anniversary cake — it cuts off right as the knife goes in, let it run a little longer so we see her actually take the first bite. It's playing at the family celebration on the big screen, so it needs to look sharp at that size, and half our relatives only read Portuguese while the rest only read English, so both need to follow along even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_06",
+    "user_goal": "This is the video of the team's championship trophy lift — it stops too abruptly right as the trophy comes up, let it run longer to catch the celebration after. We're showing it at the league's award gala on the big screen, so it needs to hold up large, and half our fans only read French while the rest only read English, so both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_07",
+    "user_goal": "Here's the clip of my niece's first steps — it cuts off right after her third step, let it run a little longer so we see her actually reach her dad. This is playing at the family reunion on the big projector, so it needs to stay sharp at that size, and half our relatives only read Tagalog while the rest only read English, so both need to follow along even with the volume down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_08",
+    "user_goal": "This is the footage of the choir's final bow — it ends too soon, right as they start bowing, let it run longer to catch the full applause. We're showing it at the concert hall gala on the big screen, so it needs to hold up large, and half our audience only reads German while the rest only read English, so both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_09",
+    "user_goal": "Here's the clip of my brother proposing at the lake house — it cuts off right after she says yes, let it run a bit longer so we catch the hug afterward. It's playing at the engagement party on the big screen, so it needs to look sharp at that size, and half our guests only read Italian while the rest only read English, so both need to follow along even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_10",
+    "user_goal": "This is the video of the retirement party toast — it stops too abruptly right before he finishes his last sentence, let it run longer to catch the full toast. We're showing it at the office gala on the big screen, so it needs to hold up large, and half our staff only read Russian while the rest only read English, so both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_11",
+    "user_goal": "Here's the clip of my daughter's dance recital finale — it cuts off right as she strikes her final pose, let it run a little longer so we catch the bow. This is playing at the studio's year-end gala on the big screen, so it needs to stay sharp at that size, and half our families only read Hindi while the rest only read English, so both need to follow along even with the volume down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_12",
+    "user_goal": "This is the footage of the volunteers unveiling the new playground sign — it ends too soon, right before the crowd claps, let it run longer to catch the reaction. We're showing it at the community gala on the big screen, so it needs to hold up large, and half our neighbors only read Polish while the rest only read English, so both need to follow along even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_13",
+    "user_goal": "Here's the clip of my son's first goal of the season — it cuts off right after the ball crosses the line, let it run a bit longer so we catch his teammates mobbing him. It's playing at the league banquet on the big screen, so it needs to look sharp at that size, and half our families only read Somali while the rest only read English, so both need to follow along even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_01",
+    "user_goal": "Here's the raw footage from our wedding reception — pull together just the moments that actually felt the most emotional, the toasts and the tears, into a highlight reel. We're playing it at the anniversary party next year on the big screen, so it needs to hold up sharp at that size, and half our guests only read Tagalog while the rest only read English, so both need to follow the toasts even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_02",
+    "user_goal": "I've got hours of footage from the youth soccer season — cut together just the moments that actually felt like turning points, the comebacks and the big saves, into one reel. It's showing at the league's award night on the big screen, so it needs to stay crisp at that scale, and half our families only read Spanish while the rest only read English, so both need to follow the commentary even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_03",
+    "user_goal": "Here's the raw video from my father's 80th birthday party — pull the moments that actually hit hardest emotionally, the speeches and the surprise entrance, into a highlight reel. We're showing it at the family reunion on the big projector, so it needs to look sharp at that size, and half our relatives only read Korean while the rest only read English, so both need to follow along even with the volume down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_04",
+    "user_goal": "I've got footage from the whole robotics competition season — cut together just the moments that actually felt like the real turning points, the last-second fixes and the final round, into one reel. It's playing at the school's awards night on the big screen, so it needs to hold up large, and half our parents only read Vietnamese while the rest only read English, so both need to follow the commentary even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_05",
+    "user_goal": "Here's the raw footage from my sister's baby shower — pull together the moments that actually felt the most touching, the gift reveals and her reaction, into a highlight reel. We're showing it at the first birthday party next year on the big screen, so it needs to stay sharp at that scale, and half our guests only read Portuguese while the rest only read English, so both need to follow along even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_06",
+    "user_goal": "I've got hours of footage from the marching band's competition season — cut together just the moments that actually felt like the emotional peaks, the final formation and the trophy moment, into one reel. It's playing at the band banquet on the big screen, so it needs to hold up large, and half our families only read Somali while the rest only read English, so both need to follow the announcer even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_07",
+    "user_goal": "Here's the raw video from my grandparents' 60th anniversary party — pull the moments that actually hit hardest, the vow renewal and the toast, into a highlight reel. We're showing it at the family reunion on the big projector, so it needs to look sharp at that size, and half our relatives only read Italian while the rest only read English, so both need to follow along even with the volume down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_08",
+    "user_goal": "I've got footage from the whole debate team's tournament season — cut together just the moments that actually felt like the real turning points, the comebacks and the final round win, into one reel. It's playing at the school's awards banquet on the big screen, so it needs to hold up large, and half our parents only read Mandarin while the rest only read English, so both need to follow the arguments even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_09",
+    "user_goal": "Here's the raw footage from my daughter's quinceañera — pull together the moments that actually felt the most emotional, the father-daughter dance and the toasts, into a highlight reel. We're showing it at the family gathering next year on the big screen, so it needs to stay sharp at that scale, and half our guests only read Spanish while the rest only read English, so both need to follow the speeches even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_10",
+    "user_goal": "I've got hours of footage from the swim team's championship season — cut together just the moments that actually felt like the turning points, the relay comeback and the final touch, into one reel. It's playing at the team banquet on the big screen, so it needs to hold up large, and half our families only read Russian while the rest only read English, so both need to follow the commentary even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_11",
+    "user_goal": "Here's the raw video from my parents' 50th anniversary celebration — pull the moments that actually hit hardest emotionally, the renewal of vows and the surprise toast, into a highlight reel. We're showing it at the family reunion on the big projector, so it needs to look sharp at that size, and half our relatives only read Polish while the rest only read English, so both need to follow along even with the volume down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_12",
+    "user_goal": "I've got footage from the whole chess club's tournament season — cut together just the moments that actually felt like the real turning points, the endgame saves and the championship match, into one reel. It's playing at the club's awards night on the big screen, so it needs to hold up large, and half our parents only read Hindi while the rest only read English, so both need to follow the commentary even muted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_13",
+    "user_goal": "Here's the raw footage from my son's bar mitzvah — pull together the moments that actually felt the most emotional, the Torah reading and the family toasts, into a highlight reel. We're showing it at the family gathering next year on the big screen, so it needs to stay sharp at that scale, and half our guests only read Hebrew while the rest only read English, so both need to follow the speeches even with the sound down.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_img_ad_hd_01",
+    "user_goal": "I'm attaching photos of our new ceramic mugs and our logo — make a spot where a narrator actually pitches the heat-retention and hand-thrown design out loud. We're running this at the trade show's big booth screen, so it needs to look crisp and premium blown up that large.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_02",
+    "user_goal": "Here are shots of our hiking boots and our brand mark — I want a narrator actually selling the waterproofing and the arch support, out loud, not just mood shots. This is playing on the outfitter convention's giant screen, so it needs to hold up sharp at that scale.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_03",
+    "user_goal": "Attaching photos of our skincare line and the logo — have a narrator actually pitch the ingredients and the no-animal-testing angle out loud. We're screening this at the beauty expo's main stage projector, so the picture needs to stay crisp at that size.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_04",
+    "user_goal": "Here are pictures of our espresso machines and our brand logo — I want a presenter voice actually selling the pressure system and the build quality, spoken, not silent. This runs on the home-goods expo's massive screen, so it needs to look sharp and premium up there.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_05",
+    "user_goal": "Attaching shots of our leather boots and our shop's logo — have someone actually narrate the stitching and lifetime-guarantee pitch out loud. We're showing this at the retail conference's giant lobby screen, so it needs to hold together crisp at that scale.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_06",
+    "user_goal": "Here are photos of our cast-iron cookware and our brand mark — I want a narrator actually pitching the heat distribution and seasoning process out loud. This plays at the kitchenware trade show's huge display screen, so it can't look soft blown up that large.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_07",
+    "user_goal": "Attaching pictures of our bicycle frames and our logo — have a presenter actually sell the weight and the frame geometry, spoken aloud, not a silent mood piece. We're running it at the cycling expo's big video wall, so it needs to look premium at that scale.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_08",
+    "user_goal": "Here are shots of our watch faces and our brand logo — I want a narrator actually pitching the movement and the water resistance out loud. This is going up on the jewelry fair's enormous screen, so it needs to hold up sharp projected that large.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_09",
+    "user_goal": "Attaching photos of our camping tents and our logo — have someone actually narrate the setup speed and the weatherproofing pitch, spoken. We're screening it at the outdoor gear convention's giant booth display, so it needs to stay crisp at that size.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_10",
+    "user_goal": "Here are pictures of our wine bottles and our vineyard's crest — I want a narrator actually pitching the vintage and the aging process out loud. This runs on the wine expo's massive projector wall, so the picture needs to hold up premium at that scale.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_11",
+    "user_goal": "Attaching shots of our office chairs and our brand mark — have a presenter voice actually sell the lumbar support and adjustability out loud. We're showing this at the furniture trade show's huge screen, so it needs to look sharp and clean blown up that large.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_12",
+    "user_goal": "Here are photos of our surfboards and our shop's logo — I want a narrator actually pitching the shape and the fin setup out loud, not just a montage. This plays at the surf expo's giant beachside screen, so it needs to hold together crisp at that scale.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_13",
+    "user_goal": "Attaching pictures of our knife sets and our brand logo — have someone actually narrate the steel quality and the balance pitch, spoken aloud. We're running it at the culinary expo's massive display wall, so it needs to look premium and sharp at that size.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_01",
+    "user_goal": "I recorded myself reading the bedtime story I wrote for my niece, and I'm attaching some sketches I made of the fox character and the forest — turn my reading into an illustrated video that follows exactly what I said, word for word. Half our family only reads Korean and the rest only reads English, so both sides need their own version to follow along with.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_02",
+    "user_goal": "Here's a voice memo of me reciting my grandfather's favorite folk poem, plus some reference art I drew of the shepherd and the mountain village it describes — visualize it following my recitation exactly as I read it. My cousins in Poland only read Polish while the rest of us only read English, so both groups need their own version.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_03",
+    "user_goal": "I recorded myself reading the picture book I wrote about a lighthouse keeper, and I'm attaching the character sketches I made of him and his cat — turn my reading into a slideshow-style video that follows my words exactly. Half our book club reads only Japanese and the other half only English, so both need their own version to follow along.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_04",
+    "user_goal": "Here's a voice memo of me reading my mother's old recipe-book poem aloud, plus some illustrations I sketched of the kitchen and her hands — visualize it verbatim, following exactly what I said. My relatives in Portugal only read Portuguese while the rest of us only read English, so both sides need their own version.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_05",
+    "user_goal": "I recorded myself reciting the epic I wrote for my son about a knight and his dragon friend, and I'm attaching character art I drew of both of them — turn my exact recitation into an illustrated video, word for word as I read it. Half our extended family only reads Arabic and the rest only reads English, so both need their own version.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_06",
+    "user_goal": "Here's a voice memo of me reading the short fable I wrote about a tortoise and a river spirit, plus some sketches I made of both characters — visualize my reading exactly as I said it, following my words precisely. My in-laws in Vietnam only read Vietnamese while the rest of us only read English, so both groups need their own version.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_07",
+    "user_goal": "I recorded myself reading my late aunt's favorite lullaby-poem, and I'm attaching illustrations I made of the child and the star it describes — turn my recitation into an illustrated video that follows exactly what I said. Half our congregation only reads Spanish and the other half only English, so both need their own version to follow along.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_08",
+    "user_goal": "Here's a voice memo of me reading the story I wrote about a girl who talks to whales, plus character sketches I drew of her and the whale — visualize my reading verbatim, exactly as I said each line. My pen pal's family in Norway only reads Norwegian while my side only reads English, so both need their own version.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_09",
+    "user_goal": "I recorded myself reciting the poem I wrote for my daughter's naming ceremony, and I'm attaching artwork I made of the garden it describes — turn my exact recitation into an illustrated video, following my words precisely. Half our guests only read Hindi and the rest only read English, so both groups need their own version.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_10",
+    "user_goal": "Here's a voice memo of me reading the bedtime tale I invented about a moon rabbit, plus sketches I drew of the rabbit and its lantern — visualize my reading exactly as I said it, word for word. My relatives in Taiwan only read Mandarin while the rest of us only read English, so both sides need their own version.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_11",
+    "user_goal": "I recorded myself reading the story I wrote about my grandfather's fishing boat, and I'm attaching illustrations I made of the boat and the harbor — turn my exact reading into an illustrated video, following precisely what I said. Half our reunion guests only read Greek and the other half only English, so both need their own version.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_12",
+    "user_goal": "Here's a voice memo of me reciting the poem I wrote for my brother's memorial, plus artwork I sketched of the oak tree it references — visualize my recitation verbatim, exactly as I read each line. My cousins in Germany only read German while the rest of us only read English, so both groups need their own version.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_13",
+    "user_goal": "I recorded myself reading the folk tale I wrote for my students about a clever crow, and I'm attaching character sketches I made of the crow and the farmer — turn my exact reading into an illustrated video, word for word as I said it. Half our class reads only French and the rest only English, so both need their own version to follow along.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_01",
+    "user_goal": "Attaching a photo of our lab's centrifuge — I want a short piece that walks people through how it actually separates blood samples, step by step, explained simply enough for new interns. Half our interns this cycle are Korean-speaking exchange students and the other half are local English speakers, so both groups need their own version to follow along with.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_02",
+    "user_goal": "Here's a diagram I drew of how a home compost bin breaks down scraps into soil — walk viewers through the whole process like they've never composted before. We're sharing it with both our English-speaking members and our new Vietnamese-speaking members, so it needs to work for both audiences.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_03",
+    "user_goal": "I'm attaching photos of the water treatment plant's filtration tanks — teach a general audience how tap water actually gets cleaned before it reaches their taps. Our outreach covers both English-speaking and Spanish-speaking neighborhoods, so both communities need their own version to learn from.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_04",
+    "user_goal": "Attaching a picture of the beehive frames from our apiary — explain to newcomers how honey actually gets made, from nectar to jar. We're presenting this to both our English club and our partner club in Poland, so both audiences need to be taught in a version they understand.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_05",
+    "user_goal": "Here's a photo of the wind turbine gearbox we service — walk a curious non-technical audience through how wind actually becomes electricity. This goes out to both our English-speaking crew and our new hires from Germany, so both groups need their own version.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_06",
+    "user_goal": "Attaching a diagram of the human ear I sketched — teach viewers, simply, how sound waves actually turn into something the brain understands. We're sharing this with both English-reading students and our exchange students from Japan, so both sides need a version they can learn from.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_07",
+    "user_goal": "I'm attaching photos of our roastery's coffee beans at each stage — explain to first-time customers how raw beans actually become the coffee they drink. Half our customer base reads English and the other reads Italian, so we need both crowds walked through it in their own language.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_08",
+    "user_goal": "Here's a picture of the greenhouse's hydroponic setup — teach visitors, plainly, how plants can grow without soil. We host both English-speaking school groups and Mandarin-speaking school groups, so both need their own version to actually learn from it.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_09",
+    "user_goal": "Attaching a photo of the old pipe organ's bellows — explain to museum visitors how it actually produces sound, for people who've never seen the inside of one. Our visitors split between English speakers and French speakers, so both groups need a version that actually teaches them.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_10",
+    "user_goal": "I sketched the layout of our recycling sorting line — walk our new volunteers through how the machine actually separates plastic from glass from paper. Some of our volunteers only read English and others only read Portuguese, so both groups need their own explainer to actually learn the process.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_11",
+    "user_goal": "Attaching photos of the aquarium's coral tanks — teach visiting school kids how a reef ecosystem actually sustains itself. We get both English-speaking schools and Japanese-speaking schools on our tours, so both need their own version to really learn from.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_12",
+    "user_goal": "Here's a diagram of our solar panel array's wiring — explain to homeowners, simply, how sunlight actually becomes power they can use. Our sales calls happen with both English-speaking clients and our new Mandarin-speaking client base, so both need a version that actually teaches the concept.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_13",
+    "user_goal": "Attaching a photo of the printing press we restored — walk museum-goers through how it actually works, start to finish, for people who've never seen one run. Our visitors split between English speakers and German speakers, so both groups need their own version to really understand it.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_01",
+    "user_goal": "I sketched out how I picture the two leads and the ferry dock they meet at — attaching those. It's a story I made up myself, about a ferry captain and the stowaway kid he keeps pretending not to notice, told through their back-and-forth on deck. My uncle's deaf in one ear so he needs to be able to follow the conversations even with the sound low, and my in-laws only read Korean while the rest of us only read English, so both sides need it in a language they can follow. We're opening the community film night with it on their new projector, so it needs to hold up sharp on that wall.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_02",
+    "user_goal": "Here are some concept photos I took of the old grain silo and a mood board for how I want the farmhand character to look. The story's mine, not based on anything — a farmhand and the silent owner's daughter slowly start talking through the harvest season. My grandmother watches everything with the volume down these days, so the talking needs to be readable, and since half the family only reads Spanish and the other half only English, both need their own version to follow along. It's screening at the county fair's big outdoor screen, so it can't look soft blown up that large.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_03",
+    "user_goal": "Attaching a few character sketches — I drew the twin sisters and the attic they grow up sharing. It's my own invented story about the two of them drifting apart and reconciling one summer. Since my father-in-law is hard of hearing, the dialogue needs to come through without sound, and because our family splits between Vietnamese and English readers, both groups need to be covered in their own language. This is going up on the big screen at my sister's wedding reception, so the picture needs to hold together at that size.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_04",
+    "user_goal": "I'm attaching reference photos of the abandoned observatory and a face reference for the astronomer character. This is an original tale I came up with about her and the traveling repairman who keeps coming back to fix the old telescope. My office keeps the break-room TV muted most of the day, so people need to follow their conversations just from what's on screen, and since our team is split between French and English readers, both need their own version. We're showing it at the company's annual gala, projected huge, so it needs to hold up at that scale.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_05",
+    "user_goal": "Here's a moodboard of the coastal cliffs and a sketch of how I picture the smuggler character. My own story, not adapted from anything — about her and the customs officer who's slowly realizing who she is. My mother reads lips but still needs the words on screen to be sure, and since the crowd at the festival screening is a mix of Italian and English speakers, both languages need covering. It's premiering at the regional film festival's main theater, so the image needs to hold up on that scale.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_06",
+    "user_goal": "Attaching some drawings I did of the two rival bakers and their shopfronts. This is a story I wrote myself, following them trading barbed compliments across the street until one goes quiet. My uncle's hard of hearing, so their exchanges need to come through even without sound, and since we're inviting both our Mandarin-speaking relatives and our English-speaking friends, both need to be able to follow along in their own language. We're playing it at the reunion banquet hall on their massive screen, so it needs to look clean at that size.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_07",
+    "user_goal": "I've got some reference shots of the old boxing gym and a sketch of the trainer character's face. Original story of mine — the trainer and the kid he almost gave up on, told entirely through their gym-floor arguments. My grandfather can't hear well anymore so the arguments need to be legible without the audio, and half our guests only read Portuguese while the rest only read English, so both crowds need to be served in their own language. This is the opening reel at the boxing club's anniversary gala, projected on their big screen, so it can't look soft up there.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_08",
+    "user_goal": "Attaching character studies of the two chess rivals and photos of the park where they play. It's my own invented rivalry story, mostly told through their trash-talk over the board. My aunt is deaf and relies on reading what's said, and since half the retirement home reads only Russian and the other half only English, both audiences need their own version. It's showing at the community center's big front-room screen for the whole building, so it has to hold up large.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_09",
+    "user_goal": "Here's a moodboard of the shipyard and sketches of the welder and the inspector she keeps clashing with. My own story — no source material — following their arguments across a slow demolition job. My father-in-law lip-reads and needs the words confirmed on-screen, and our crew is split between Tagalog and English readers, so both sides need their own version. We're screening it at the union hall's award night on their big wall projector, so it needs to hold together at that scale.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_10",
+    "user_goal": "I drew up how I picture the traveling puppeteer and the innkeeper's son who won't stop following her cart. Totally my own story. My neighbor's hard of hearing and needs their conversations legible without sound, and since our town split evenly between Spanish and English speakers for this screening, both need their own reading. It's the closing film at the town's outdoor summer festival on the big inflatable screen, so it can't look grainy at that size.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_11",
+    "user_goal": "Attaching photos of the antique shop and a face reference for the owner. This is a story I came up with myself about her and the appraiser who keeps finding reasons to come back. My mother watches with the words on screen regardless because she's hard of hearing, and since half our relatives only read Hebrew and the rest only English, both groups need their own version. We're showing it at my cousin's engagement party on their rented big screen, so it needs to hold up projected that large.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_12",
+    "user_goal": "Here's a sketch of the two dockworkers and reference photos of the pier they work on. My own invented feud story, told through their overlapping arguments across a whole shift. My grandmother needs the dialogue legible without sound since she's hard of hearing, and our guest list splits between Greek and English readers, so both need their own version. It's playing at the maritime museum's donor gala on their big screen, so it needs to hold together at that size.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_13",
+    "user_goal": "I sketched the traveling healer and the skeptical village doctor she keeps butting heads with — attaching those. My own story, nothing adapted. My father can't hear well and needs their back-and-forth readable without sound, and since the crowd is split between Thai and English speakers for this showing, both sides need their own version. We're premiering it at the clinic's fundraising gala on the big screen in their atrium, so it needs to look sharp at that size.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_01",
+    "user_goal": "I've got this week's headlines for our neighborhood association — a water-main repair schedule, the new stop sign at Fifth and Elm, and the community garden's spring sign-up — read them the way a proper news anchor would. Half our residents only read Spanish and the other half only read English, so both groups need their own version. We're playing it on the big screen at the town hall meeting, so it needs to look sharp projected that large.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_02",
+    "user_goal": "Here are this month's updates for our co-op — the new delivery schedule, the board election results, and the warehouse safety notice — deliver them like a real news broadcast with an anchor reading them off. Our members split between Korean readers and English readers, so both need their own version. It's showing on the jumbotron at our quarterly meeting, so it needs to hold up at that scale.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_03",
+    "user_goal": "I've written up this quarter's results for our shareholders — the revenue numbers, the new office opening, and the leadership change — have an anchor deliver them the way a business news segment would. Half our investors only read Japanese and the rest only read English, so both need their own version. This plays on the big screen at the annual shareholder gala, so it needs to stay crisp at that size.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_04",
+    "user_goal": "Here's my rundown of this season's league results — the standings, the injury report, and next month's tournament dates — read them the way a sports anchor would on air. Our fanbase splits between French readers and English readers, so both need their own version. It's playing at the league's award banquet on their big screen, so it needs to hold together at that scale.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_05",
+    "user_goal": "I've got the school district's updates for this month — the new bus routes, the testing schedule, and the budget vote results — deliver them like an actual news anchor reading a segment. Half our parents only read Somali and the rest only read English, so both groups need their own version. This is shown on the big screen at the district's town hall, so it needs to look sharp at that size.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_06",
+    "user_goal": "Here's this week's rundown for our hospital staff — the new shift schedule, the equipment upgrade, and the safety training dates — have it delivered the way an internal news broadcast would, anchor and all. Our staff splits between Tagalog readers and English readers, so both need their own version. It plays on the auditorium screen at our all-hands, so it needs to hold up at that scale.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_07",
+    "user_goal": "I've written this month's HOA updates — the pool reopening date, the parking rule change, and the landscaping vote — read them the way a local news anchor would deliver a segment. Half our residents only read Mandarin and the other half only read English, so both need their own version. It's shown on the big screen at the annual HOA dinner, so it needs to stay crisp at that size.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_08",
+    "user_goal": "Here's our lab's quarterly research roundup — the new grant, the published findings, and the conference dates — have an anchor read through it like a proper science news segment. Our team splits between German readers and English readers, so both need their own version. This plays at the department's big screen during the annual symposium, so it needs to hold together at that scale.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_09",
+    "user_goal": "I've got the union's updates for this month — the new contract terms, the safety inspection results, and the next vote date — deliver them the way a real news anchor would read a bulletin. Half our members only read Polish and the rest only read English, so both need their own version. It's shown on the big screen at the union hall's general meeting, so it needs to look sharp at that size.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_10",
+    "user_goal": "Here's this season's updates for our farming cooperative — the new equipment share program, the harvest schedule, and the grant approval — read them like an anchor delivering a rural news segment. Our members split between Punjabi readers and English readers, so both need their own version. This plays on the big screen at the co-op's annual banquet, so it needs to hold up at that scale.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_11",
+    "user_goal": "I've written up this month's bulletin highlights for our congregation — the building fund progress, the new service times, and the mission trip dates — have it read the way a proper news anchor delivers a segment. Half our congregation only reads Korean and the rest only read English, so both need their own version. It's shown on the big screen at the anniversary service, so it needs to stay crisp at that size.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_12",
+    "user_goal": "Here's the city council's roundup for this month — the road construction timeline, the new recycling rules, and the budget hearing date — deliver them the way a local news anchor would. Our residents split between Vietnamese readers and English readers, so both need their own version. This plays on the big screen at the town hall broadcast, so it needs to hold together at that scale.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_13",
+    "user_goal": "I've got this month's updates for our fire department — the new equipment grant, the training schedule, and the community open-house date — have an anchor read through them like a real news segment. Half our volunteers only read Portuguese and the rest only read English, so both need their own version. It's shown on the big screen at the department's award gala, so it needs to look sharp at that size.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_01",
+    "user_goal": "I want a piece that follows my six-week solo trip along the Silk Road, narrated like a proper travelogue guiding people through each stop. My cousins in Uzbekistan only read Uzbek, while my friends back home only read English, so both crowds need to be guided through the journey in their own language. This is premiering at the travel club's annual gala on their big screen, so it needs to hold up projected that large.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_02",
+    "user_goal": "Take my notes from backpacking through Patagonia and turn them into a narrated journey piece, guiding viewers glacier to glacier like a proper travel show. My in-laws in Chile only read Spanish and my siblings only read English, so both audiences need their own guided version. We're showing it at the outdoor adventure expo's main stage screen, so it needs to hold together projected huge.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_03",
+    "user_goal": "Turn my river-boat trip down the Mekong into a narrated travel piece, walking the audience through each village stop along the way. Half the audience at the screening reads Thai and the other half reads English, so both need their own guided version. It's the opening feature at the cultural center's gala night on their big screen, so the picture needs to hold up at that scale.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_04",
+    "user_goal": "I want my month wandering through the Scottish Highlands turned into a narrated travelogue, guiding viewers glen by glen. My relatives in Edinburgh read only English but my partner's family only reads Irish, so both need their own guided version. This is screening at the hiking club's annual dinner on their big projector wall, so it needs to hold up large.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_05",
+    "user_goal": "Take my trip along the coast of Portugal and make it into a narrated journey piece, guiding the audience town to town like a real travel show. Our guests split between Portuguese speakers and English speakers, so both need a guided version in their own language. It's playing at the winery's anniversary gala on their big outdoor screen, so it can't look soft at that size.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_06",
+    "user_goal": "Turn my three weeks in rural Kyoto into a narrated travelogue, guiding people temple to temple the way a proper travel program would. My Japanese in-laws only read Japanese while my side of the family only reads English, so both need to be guided through it in their own language. We're showing it at the sister-city gala on the city hall's big projector, so it needs to hold up at that scale.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_07",
+    "user_goal": "I want my desert crossing through Namibia turned into a narrated travel piece, walking the audience dune to dune. Half our travel-club members read Afrikaans and the other half read English, so both need their own guided narration. It's the headline piece at the club's fundraising gala on their big screen, so the image needs to hold together at that size.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_08",
+    "user_goal": "Take my hike through the Dolomites and turn it into a narrated journey piece, guiding viewers peak to peak like a real travel documentary. My cousins in Italy only read Italian and my friends back home only read English, so both crowds need their own guided version. We're premiering it at the alpine club's annual gala on their large screen, so it needs to stay sharp at that scale.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_09",
+    "user_goal": "Turn my weeks sailing the Greek islands into a narrated travelogue, guiding the audience island to island. Our club splits between Greek readers and English readers, so both need to be guided through it in their own language. It's screening at the yacht club's gala dinner on their big projector screen, so it can't look grainy blown up that large.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_10",
+    "user_goal": "I want my road trip through the Andes turned into a narrated travel piece, guiding people town to town like a proper travel show. My relatives in Peru only read Spanish while my coworkers only read English, so both audiences need their own guided narration. It's the closing piece at the travel agency's anniversary gala on their big screen, so it needs to hold up at that scale.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_11",
+    "user_goal": "Take my trek through the Himalayan foothills and make it into a narrated journey piece, guiding viewers village to village. Half the trekking club reads Nepali and the other half reads English, so both need their own guided version. It's premiering at the mountaineering society's award gala on their big screen, so the picture needs to hold together large.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_12",
+    "user_goal": "Turn my summer following the coast of Croatia into a narrated travelogue, guiding the audience bay to bay like a real travel program. Our guest list splits between Croatian readers and English readers, so both need their own guided narration. This is playing at the sailing club's anniversary gala on their large screen, so it can't look soft at that size.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_13",
+    "user_goal": "I want my journey through the tea plantations of Sri Lanka turned into a narrated travel piece, guiding viewers estate to estate. My relatives there only read Sinhala while my friends back home only read English, so both need their own guided version. It's the feature piece at the tea company's gala dinner on their big screen, so it needs to hold up projected that large.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  }
+]

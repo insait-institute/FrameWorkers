@@ -1,0 +1,6442 @@
+[
+  {
+    "name": "cine_narrative_01",
+    "user_goal": "Make a drama about a subway conductor who starts hearing the voice of a passenger who died on the tracks years ago, forcing him to finally face what happened that night.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_narrative"
+  },
+  {
+    "name": "cine_narrative_02",
+    "user_goal": "I want a drama about two beekeepers on opposite sides of a land dispute who are forced to save a swarm together during a wildfire evacuation.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_narrative"
+  },
+  {
+    "name": "cine_narrative_03",
+    "user_goal": "Make a completely made-up bedtime-style short about a tailor who sews stars into a boy's coat so he's never afraid of the dark — this is entirely my own idea, don't treat it as based on any real story.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_narrative"
+  },
+  {
+    "name": "cine_narrative_04",
+    "user_goal": "Turn the true story of a mountain climber trapped overnight in a crevasse into a character-driven film — I want to live inside her fear and her choices, not a documentary narrator explaining rescue procedures.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_narrative"
+  },
+  {
+    "name": "cine_adaptation_01",
+    "user_goal": "Adapt Oscar Wilde's 'The Happy Prince' faithfully as a short film — keep the statue's sacrifice and the swallow's death exactly as he wrote it, don't soften the ending.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_adaptation"
+  },
+  {
+    "name": "cine_adaptation_02",
+    "user_goal": "Here's a short story my uncle self-published years ago about a watchmaker who trades a day of his life for every perfect gear he builds — turn it into a film exactly as written, keep his ending intact.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_adaptation"
+  },
+  {
+    "name": "cine_adaptation_03",
+    "user_goal": "My father has told this same story about a well that grants one true wish but always takes something precious in return, handed down in our family since before I was born — adapt it faithfully into a film exactly as the story goes, don't invent your own twist.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_adaptation"
+  },
+  {
+    "name": "cine_adaptation_04",
+    "user_goal": "Adapt the last flight of Amelia Earhart as a dramatized short film based closely on the historical record, scene by scene, with real dialogue — I want it to feel like a movie, not a narrated documentary explaining the disappearance.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_adaptation"
+  },
+  {
+    "name": "cine_explainer_01",
+    "user_goal": "I want a narrated explainer on how lightning builds up inside a storm cloud and why it strikes the ground — clear visuals, documentary style.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_explainer"
+  },
+  {
+    "name": "cine_explainer_02",
+    "user_goal": "Make a short educational piece on how GPS satellites figure out your exact location by timing signals from space, narrated for a general audience.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_explainer"
+  },
+  {
+    "name": "cine_explainer_03",
+    "user_goal": "Explain how a heart attack happens inside the body — plaque buildup, a blocked artery, oxygen-starved muscle — I want a clear narrated documentary, not a dramatized story about a patient's family in the ER.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_explainer"
+  },
+  {
+    "name": "cine_explainer_04",
+    "user_goal": "Make an explainer about how the Sahara desert formed and why it keeps expanding — narrated documentary facts about the science, not a travel piece about crossing it.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_explainer"
+  },
+  {
+    "name": "cine_news_01",
+    "user_goal": "Make a broadcast with our anchor reading: the port authority resumed shipping after a two-day cargo backlog, a citywide water-boil advisory was lifted this morning, and a beloved minor-league baseball stadium is being demolished next spring.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_news"
+  },
+  {
+    "name": "cine_news_02",
+    "user_goal": "I want an anchor segment covering: a ransomware attack knocked out a hospital's billing system for 36 hours, a competing hospital chain announced a $200 million expansion, and state regulators opened an investigation into patient data exposure.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_news"
+  },
+  {
+    "name": "cine_news_03",
+    "user_goal": "Make a news-anchor segment reporting today's tech headlines: a search engine giant rolled out a controversial ad-tracking change, a startup sued them over stolen trade secrets, and a rival browser gained ten million users overnight — read it like breaking news, not an explainer of how any of the technology works.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_news"
+  },
+  {
+    "name": "cine_news_04",
+    "user_goal": "Report this as straight news, not a commercial: a smartphone maker unveiled its new foldable model at a press event, and a rival company's stock dropped 6% the same day — just the anchor reading what happened, no promotional pitch for either company.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_news"
+  },
+  {
+    "name": "cine_advertisement_01",
+    "user_goal": "Make an ad for our new online coding bootcamp — an energetic voiceover pitching the job-guarantee program and a limited-time enrollment discount.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_advertisement"
+  },
+  {
+    "name": "cine_advertisement_02",
+    "user_goal": "I need a mattress-brand commercial with a calm, confident voiceover walking through the cooling foam technology and a 100-night trial offer.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_advertisement"
+  },
+  {
+    "name": "cine_advertisement_03",
+    "user_goal": "Make an ad for our new watch collection with an actual spoken pitch — a voiceover walking through the craftsmanship and warranty, not just a silent mood film ending on a slogan.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_advertisement"
+  },
+  {
+    "name": "cine_advertisement_04",
+    "user_goal": "Make a promotional spot for our vacation-rental app with a voiceover pitching how easy it is to book unique stays, using quick cuts of many different properties just to sell the app itself — not a travelogue about any one place.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_advertisement"
+  },
+  {
+    "name": "cine_travelogue_01",
+    "user_goal": "Make a narrated travelogue hiking through Bhutan's Himalayan monasteries — prayer flags, misty peaks, a quiet narrator's voice reflecting on the trek.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_travelogue"
+  },
+  {
+    "name": "cine_travelogue_02",
+    "user_goal": "I want a travelogue exploring Georgia's Kakheti wine region — old qvevri cellars, vineyard hills at harvest, narrated like a personal tasting journal.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_travelogue"
+  },
+  {
+    "name": "cine_travelogue_03",
+    "user_goal": "Make a narrated travelogue about wandering the Faroe Islands' cliffside villages — I want my own personal impressions and the mood of the place, not an encyclopedia-style explainer about volcanic geology.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_travelogue"
+  },
+  {
+    "name": "cine_travelogue_04",
+    "user_goal": "I want a warm narrated travelogue about drifting through Rajasthan's desert on camelback at sunset — just the sights and feel of the place, not a tour operator's ad pitching a package deal.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_travelogue"
+  },
+  {
+    "name": "cine_ad_slogan_01",
+    "user_goal": "Make a wordless mood film for our new hiking boots — mud, granite ridgelines, laces being tied at dawn, no narration at all, ending on a single slogan line on screen.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_ad_slogan"
+  },
+  {
+    "name": "cine_ad_slogan_02",
+    "user_goal": "I want a silent, elegant spot for our silk scarf line — fabric rippling in wind, close-up weave textures, no voiceover, just a tagline card at the end.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_ad_slogan"
+  },
+  {
+    "name": "cine_ad_slogan_03",
+    "user_goal": "Make an ad for our new vinyl turntable with absolutely no voiceover or narration of any kind — just cinematic visuals of the needle dropping and one slogan line at the end, nothing read aloud.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_ad_slogan"
+  },
+  {
+    "name": "cine_ad_slogan_04",
+    "user_goal": "This is a brand mood film for our tailored suit line, not a story with characters or dialogue — just silent shots of fabric and stitching under studio light, closing on our tagline card.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_ad_slogan"
+  },
+  {
+    "name": "cine_sub_narrative_01",
+    "user_goal": "Make a short film about a wildlife park ranger who discovers the poacher she's been hunting for months is her own missing brother, and burn in subtitles for all the dialogue.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_sub_narrative"
+  },
+  {
+    "name": "cine_sub_narrative_02",
+    "user_goal": "I want a drama about two rival midwives in a remote village forced to deliver the same difficult birth together — with captions on screen for every line so nothing gets missed.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_sub_narrative"
+  },
+  {
+    "name": "cine_sub_narrative_03",
+    "user_goal": "Make a drama about a night-shift toll-booth operator who starts recognizing the same car circling back every hour — and burn in subtitles for all the conversations, not just a silent visual piece.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_sub_narrative"
+  },
+  {
+    "name": "cine_sub_narrative_04",
+    "user_goal": "Make a drama about a translator at a refugee intake center who begins to doubt the story of the family she's helping — subtitle the dialogue in the same language it's spoken, just the one track, I don't need a second language.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_sub_narrative"
+  },
+  {
+    "name": "cine_sub_adaptation_01",
+    "user_goal": "Adapt the Brothers Grimm tale of 'The Bremen Town Musicians' faithfully as a short film, and burn in subtitles for all the dialogue.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_sub_adaptation"
+  },
+  {
+    "name": "cine_sub_adaptation_02",
+    "user_goal": "Here's a short story I wrote years ago about a bell-maker who casts one bell for every year he has left to live — adapt it faithfully into a film and subtitle the dialogue: [pasted text follows].",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_sub_adaptation"
+  },
+  {
+    "name": "cine_sub_adaptation_03",
+    "user_goal": "Adapt Andersen's 'The Wild Swans' faithfully as a short film — and make sure the dialogue is subtitled on screen, not left silent.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_sub_adaptation"
+  },
+  {
+    "name": "cine_sub_adaptation_04",
+    "user_goal": "Adapt the traditional tale of the kappa water spirit faithfully, with subtitles burned in matching the spoken Japanese dialogue — just the one language track, no translation needed.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_sub_adaptation"
+  },
+  {
+    "name": "cine_bilingual_narrative_01",
+    "user_goal": "Make a drama about a night-market fortune teller who starts predicting deaths she can't stop, dialogue in Mandarin — I need it subtitled in both Mandarin and English.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_bilingual_narrative"
+  },
+  {
+    "name": "cine_bilingual_narrative_02",
+    "user_goal": "I want a drama about a retired matador training the daughter of the man who gored him decades ago, spoken in Spanish, with bilingual Spanish/English subtitles burned in.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_bilingual_narrative"
+  },
+  {
+    "name": "cine_bilingual_narrative_03",
+    "user_goal": "Make a drama about a search-and-rescue dog handler who won't retire her aging partner, dialogue in Norwegian — translate the subtitles into English too, don't just caption the Norwegian alone.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_bilingual_narrative"
+  },
+  {
+    "name": "cine_bilingual_narrative_04",
+    "user_goal": "Write me an original drama, not based on any existing story, about a beekeeper who inherits his rival's entire hive overnight — dialogue in Romanian, with bilingual Romanian/English subtitles burned in.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_bilingual_narrative"
+  },
+  {
+    "name": "cine_bilingual_adaptation_01",
+    "user_goal": "Adapt the Greek myth of Cupid and Psyche faithfully as a short film, spoken in Greek, and burn in bilingual Greek/English subtitles.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_bilingual_adaptation"
+  },
+  {
+    "name": "cine_bilingual_adaptation_02",
+    "user_goal": "Here's my own manuscript about a cartographer cursed to never finish a map of home — adapt it faithfully, dialogue in Icelandic, with bilingual Icelandic/English subtitles: [pasted manuscript follows].",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_bilingual_adaptation"
+  },
+  {
+    "name": "cine_bilingual_adaptation_03",
+    "user_goal": "Adapt the legend of Princess Iron Fan from Journey to the West faithfully, dialogue in Mandarin — and translate the subtitles into English too, not just caption the Mandarin alone.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_bilingual_adaptation"
+  },
+  {
+    "name": "cine_bilingual_adaptation_04",
+    "user_goal": "Stay faithful to the Aztec legend of the Fifth Sun when adapting this — not a new story I'm making up — dialogue in Spanish, with bilingual Spanish/English subtitles.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_bilingual_adaptation"
+  },
+  {
+    "name": "cine_vo_bilingual_explainer_01",
+    "user_goal": "Make an explainer about how a dishwasher's spray arms and detergent chemistry get dishes clean, narrated in English, with Dutch subtitles added for our Rotterdam distributor's training deck.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_explainer"
+  },
+  {
+    "name": "cine_vo_bilingual_explainer_02",
+    "user_goal": "I want a narrated explainer on why leaves change color every autumn, English voice-over, with Finnish subtitles burned in for a Helsinki school's science unit.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_explainer"
+  },
+  {
+    "name": "cine_vo_bilingual_explainer_03",
+    "user_goal": "Explain how a zipper's teeth interlock to stay closed, the way a simple product-design lesson would — and add Danish subtitles under the English narration since we're shipping this to our Copenhagen warehouse team.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_explainer"
+  },
+  {
+    "name": "cine_vo_bilingual_explainer_04",
+    "user_goal": "Make a narrated explainer about why cherry blossoms bloom for such a short window each spring — I want it to teach the actual biology of the bloom cycle, not read like a travel highlight reel — with Mandarin subtitles added under the English narration for our exchange partners in Suzhou.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_explainer"
+  },
+  {
+    "name": "cine_vo_bilingual_travelogue_01",
+    "user_goal": "Make a travelogue-style video wandering the rooftop cafes of Prague at dusk, narrated in English, and add Slovak subtitles under the narration since I'm sharing it with my in-laws there.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_travelogue"
+  },
+  {
+    "name": "cine_vo_bilingual_travelogue_02",
+    "user_goal": "I want a narrated travel short bungee-jumping and wine-tasting my way through Queenstown, New Zealand — English voice-over, with French subtitles added for my followers in Nice.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_travelogue"
+  },
+  {
+    "name": "cine_vo_bilingual_travelogue_03",
+    "user_goal": "Make a warm first-person travel video of wandering the spice markets of Jaipur at sunrise — the kind of thing you'd narrate to a friend — and please add Hindi subtitles under the English narration since I'm sharing it with cousins there.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_travelogue"
+  },
+  {
+    "name": "cine_vo_bilingual_travelogue_04",
+    "user_goal": "Make a narrated travel piece where I wander through the medina of Fez, telling it like my own trip rather than a history lecture on how the tanneries work, and add French subtitles under the English narration for friends in Marseille.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_travelogue"
+  },
+  {
+    "name": "cine_intake_img_narrative_01",
+    "user_goal": "I'm uploading a photo of my grandfather's fishing boat rotting in dry-dock — make an original short about the last time he took it out before his hands gave out.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_narrative"
+  },
+  {
+    "name": "cine_intake_img_narrative_02",
+    "user_goal": "Here's a character design I drew of a scarred field medic with a mechanical arm — build an original war-drama around her deciding whether to desert with the soldier she's been ordered to leave behind, keeping her design consistent with the image.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_narrative"
+  },
+  {
+    "name": "cine_intake_img_narrative_03",
+    "user_goal": "Make an original short about a traveling knife-sharpener who hasn't spoken since the war — I'm attaching a photo of the actual cart I want the film to match, not a generic one.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_narrative"
+  },
+  {
+    "name": "cine_intake_img_narrative_04",
+    "user_goal": "I'm uploading a costume sketch of a moth-winged forest spirit — this is entirely my own invention, not based on any existing folktale, so build a brand-new story around exactly this design.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_narrative"
+  },
+  {
+    "name": "cine_intake_img_adaptation_01",
+    "user_goal": "I'm uploading character sheets for the Tin Woodman and the Scarecrow — adapt L. Frank Baum's original Wizard of Oz chapters faithfully, keeping them looking exactly like my designs.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_adaptation"
+  },
+  {
+    "name": "cine_intake_img_adaptation_02",
+    "user_goal": "Here's my own manuscript about a lantern-maker who trades one flame for one truth — plus a character sheet showing exactly how she should look — adapt the story faithfully, matching the art: [pasted manuscript follows].",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_adaptation"
+  },
+  {
+    "name": "cine_intake_img_adaptation_03",
+    "user_goal": "Adapt the Grimm tale of 'The Elves and the Shoemaker' faithfully — I'm attaching a character sheet showing exactly how I want the elves designed, so use that reference, not a generic one.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_adaptation"
+  },
+  {
+    "name": "cine_intake_img_adaptation_04",
+    "user_goal": "Uploading a character sheet for a horned forest guardian — adapt the actual traditional Slavic legend of Leshy faithfully using this design, this isn't an invented story, stay true to the existing folklore.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_adaptation"
+  },
+  {
+    "name": "cine_intake_img_ad_01",
+    "user_goal": "I'm attaching photos of our ceramic teapot line and our logo — make a commercial where a narrator pitches the even heat retention and drip-free spout, keeping our exact branding and teapot shapes from these photos.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_ad"
+  },
+  {
+    "name": "cine_intake_img_ad_02",
+    "user_goal": "Here are photos of our canvas sneakers and our brand logo — make an ad with a presenter voice pitching the breathable canvas and recycled sole, using these exact product photos and logo throughout.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_ad"
+  },
+  {
+    "name": "cine_intake_img_ad_03",
+    "user_goal": "I'm attaching moody photos of our cologne bottle and our house logo — make a cinematic ad with slow pours and dim lighting, but I still want a narrator actually pitching the scent notes and longevity out loud, not a silent mood piece, keeping the bottle and logo exactly as uploaded.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_ad"
+  },
+  {
+    "name": "cine_intake_img_ad_04",
+    "user_goal": "Here are photos of our hand-forged kitchen knife and our logo — make a commercial where a narrator pitches why the edge holds sharper longer than stamped knives and closes with a call to buy, keeping the exact knife design and branding from these photos — I want it to sell the product, not just explain how forging works.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_ad"
+  },
+  {
+    "name": "cine_upscale_narrative_01",
+    "user_goal": "Make a short film about a puppeteer performing his final show for a theater about to be demolished — I want it delivered in crisp HD, high resolution all the way through.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_narrative"
+  },
+  {
+    "name": "cine_upscale_narrative_02",
+    "user_goal": "I want a survival drama about two rangers stranded on a wildfire lookout tower as the fire line closes in — please render it in high resolution, I need it to look sharp on a big screen.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_narrative"
+  },
+  {
+    "name": "cine_upscale_narrative_03",
+    "user_goal": "Make a quiet ghost-story short about a night janitor who finds the museum's exhibits rearranged every morning — I just want it in high-resolution HD, no subtitles or captions needed, just crisp picture quality.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_narrative"
+  },
+  {
+    "name": "cine_upscale_narrative_04",
+    "user_goal": "Write and make an original heist short — my own invention, not based on any existing tale — about a museum conservator smuggling out the forgery she made to replace a stolen painting, and deliver it in crisp high resolution.",
+    "expected_chain": [
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_narrative"
+  },
+  {
+    "name": "cine_upscale_explainer_01",
+    "user_goal": "Make a narrated explainer about how pacemakers regulate an irregular heartbeat, and I need it delivered in 4K since it's going up on a cardiology conference's exhibit screen.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_explainer"
+  },
+  {
+    "name": "cine_upscale_explainer_02",
+    "user_goal": "I want an educational video explaining how desalination plants turn seawater into drinking water, narrated clearly, and deliver it in high resolution — it'll play on a utility company's lobby video wall.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_explainer"
+  },
+  {
+    "name": "cine_upscale_explainer_03",
+    "user_goal": "Explain how a French press separates coffee grounds from the brew, narrated simply like a barista tutorial — and make sure the final video is rendered in HD, it'll be shown on a large cafe training-room monitor.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_explainer"
+  },
+  {
+    "name": "cine_upscale_explainer_04",
+    "user_goal": "Make a narrated explainer on how bioluminescent plankton produce light in the ocean, and I specifically need it delivered in 4K resolution because it's going to loop on a marine science center's entrance video wall all day.",
+    "expected_chain": [
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_explainer"
+  },
+  {
+    "name": "storytelling_01",
+    "user_goal": "I have an idea for a story about an old streetlamp that only stays lit for people who are truly lost, guiding them home — I want it as a narrated illustrated audiobook, one picture for each beat of the story.",
+    "expected_chain": [
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling"
+  },
+  {
+    "name": "storytelling_02",
+    "user_goal": "Make me a picture-book video about a tailor who sews a name into every coat so its owner never forgets who they are — narrated storytime style with a still illustration for each part.",
+    "expected_chain": [
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling"
+  },
+  {
+    "name": "storytelling_03",
+    "user_goal": "Here's the complete text of an old bedtime story my father used to read me, word for word — I want it turned into a narrated, illustrated picture-book slideshow following the text exactly: [full story text follows].",
+    "expected_chain": [
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling"
+  },
+  {
+    "name": "storytelling_04",
+    "user_goal": "I don't want this to feel like a movie with camera moves — just a narrator reading my idea about a violinist who plays a lullaby for the whole town during a blackout, with one still picture per scene like a picture book.",
+    "expected_chain": [
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling"
+  },
+  {
+    "name": "storytelling_bilingual_01",
+    "user_goal": "I want a narrated picture-book video about a locksmith who can open any door except the one to his own memories — narrate it in English, but burn in Danish subtitles for my in-laws.",
+    "expected_chain": [
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling_bilingual"
+  },
+  {
+    "name": "storytelling_bilingual_02",
+    "user_goal": "Make an illustrated audiobook out of an idea I have: a puppeteer whose marionettes act out the audience's forgotten wishes — narrate it in Norwegian, and include English subtitles so my cousins abroad can follow.",
+    "expected_chain": [
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling_bilingual"
+  },
+  {
+    "name": "storytelling_bilingual_03",
+    "user_goal": "I have an original fable about a blacksmith who forges keys for problems no lock can fix — I'd like it as a picture-book video, narrated in English with a Bengali subtitle track for my neighbors.",
+    "expected_chain": [
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling_bilingual"
+  },
+  {
+    "name": "storytelling_bilingual_04",
+    "user_goal": "I haven't recorded anything myself — this is a fresh idea I want you to write and narrate about a chimney sweep who collects the smoke of extinguished wishes, as an illustrated storybook video, narrated in English with German subtitles for my exchange student.",
+    "expected_chain": [
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling_bilingual"
+  },
+  {
+    "name": "audiobook_01",
+    "user_goal": "I recorded a voice memo of myself telling the story of how I met my best friend, thirty years ago — can you turn that exact recording into an illustrated audiobook, keeping every word as I said it?",
+    "expected_chain": [
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "audiobook"
+  },
+  {
+    "name": "audiobook_02",
+    "user_goal": "Here's an audio file of me reading aloud from my late uncle's travel journal in his own handwriting — please keep my exact reading and illustrate it scene by scene as a picture-book slideshow.",
+    "expected_chain": [
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "audiobook"
+  },
+  {
+    "name": "audiobook_03",
+    "user_goal": "It's just an audio recording, not a video — me reciting a haiku I wrote for my sister's wedding. I want that exact reading turned into an illustrated picture-book slideshow with stills, not footage.",
+    "expected_chain": [
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "audiobook"
+  },
+  {
+    "name": "audiobook_04",
+    "user_goal": "I already recorded myself narrating a bedtime story about my childhood dog into my phone last night — I'm not asking you to write or narrate anything new, just take my existing recording and build the illustrated storybook slideshow around it, keeping my exact words.",
+    "expected_chain": [
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "audiobook"
+  },
+  {
+    "name": "sub_vid_01",
+    "user_goal": "I have a webinar recording I hosted about personal finance basics — can you add burned-in subtitles for everything I say?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "sub_vid"
+  },
+  {
+    "name": "sub_vid_02",
+    "user_goal": "Here's a video of my father-in-law explaining our family's woodworking technique that I filmed in the shop — can you caption it in the same language he's speaking, Dutch, so people can read along?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "sub_vid"
+  },
+  {
+    "name": "sub_vid_03",
+    "user_goal": "This is a recording of a real estate walkthrough I filmed for a listing. Please subtitle it in the language I'm speaking — I don't need it translated, just captions matching my words exactly.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "sub_vid"
+  },
+  {
+    "name": "sub_vid_04",
+    "user_goal": "I have a short clip of my coach explaining a play during practice. Just add subtitles to it as it is — I don't need it extended or the quality improved, just captions for what he says.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "sub_vid"
+  },
+  {
+    "name": "bilingual_vid_01",
+    "user_goal": "I filmed my mother-in-law telling family stories in Norwegian at our reunion — can you add English subtitles so my side of the family can follow?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "bilingual_vid"
+  },
+  {
+    "name": "bilingual_vid_02",
+    "user_goal": "Here's a recorded product demo I gave in Mandarin at a trade show — I need it subtitled in both Mandarin and English for our international clients.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "bilingual_vid"
+  },
+  {
+    "name": "bilingual_vid_03",
+    "user_goal": "This is a talk I gave in Finnish at a conference. I don't just want same-language captions — I need it translated into English subtitles so the rest of the audience can follow.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "bilingual_vid"
+  },
+  {
+    "name": "bilingual_vid_04",
+    "user_goal": "I have the full two-hour recording of my grandfather's oral history interview, given in Czech. Please subtitle the entire thing translated into English — the whole recording, not a highlights cut.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "bilingual_vid"
+  },
+  {
+    "name": "highlight_01",
+    "user_goal": "I have hours of footage from my son's bar mitzvah. Can you pull out the most emotionally powerful moments — the blessings, the tears, the pride on everyone's faces?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight"
+  },
+  {
+    "name": "highlight_02",
+    "user_goal": "Here's a recording of my team's first day back after a long layoff during the pandemic. Find the moments that felt the most meaningful and emotional between everyone.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight"
+  },
+  {
+    "name": "highlight_03",
+    "user_goal": "This is a long recording of a marching band competition. I don't just want the most impressive formations — pull the moments where you could really feel the emotion in the performance.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight"
+  },
+  {
+    "name": "highlight_04",
+    "user_goal": "I filmed my grandfather's 90th birthday party in full. Just find the most touching, emotionally powerful moments and give me that reel — no need to subtitle or finish it further.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight"
+  },
+  {
+    "name": "highlight_kinetic_01",
+    "user_goal": "I have a full recording of an indoor climbing speed competition. Can you pull out just the fastest ascents and quickest times?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_kinetic"
+  },
+  {
+    "name": "highlight_kinetic_02",
+    "user_goal": "Here's footage from my parkour training session around the city. Give me a reel of the biggest jumps and fastest runs.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_kinetic"
+  },
+  {
+    "name": "highlight_kinetic_03",
+    "user_goal": "This is a recording of a diving competition. Just pull the highest-difficulty dives and fastest entries by the clock — nothing about how the divers felt or reacted.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_kinetic"
+  },
+  {
+    "name": "highlight_kinetic_04",
+    "user_goal": "I have raw footage from a drag racing event. Just give me the clips with the fastest runs — no need to subtitle or compose anything further, just the reel.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_kinetic"
+  },
+  {
+    "name": "highlight_composed_sub_01",
+    "user_goal": "I have the full recording of my parents' 40th vow renewal ceremony. Pull the most heartfelt moments and put them together into a finished video with subtitles for the guests who couldn't hear.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_composed_sub"
+  },
+  {
+    "name": "highlight_composed_sub_02",
+    "user_goal": "Here's the entire footage from my company's IPO celebration. Find the most emotional reactions from the founders and compose a polished, subtitled highlight video for our investor update.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_composed_sub"
+  },
+  {
+    "name": "highlight_composed_sub_03",
+    "user_goal": "I have the full footage of my brother's discharge ceremony from the military. Find the most emotional moments, but don't just hand me the raw clips — put together a finished video with subtitles for the speeches.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_composed_sub"
+  },
+  {
+    "name": "highlight_composed_sub_04",
+    "user_goal": "This is a full recording of a figure skating competition with a lot of emotional backstory about the skater's comeback. Pull the most moving, dramatic moments — not just the technical jumps — and compose a finished, subtitled recap video.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_composed_sub"
+  },
+  {
+    "name": "extend_01",
+    "user_goal": "I have a clip of a canoe drifting down a quiet river that cuts off too soon. Can you extend it so it keeps drifting a bit longer from where it ends?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend"
+  },
+  {
+    "name": "extend_02",
+    "user_goal": "Here's a short clip of a hummingbird hovering at my feeder that ends abruptly. Can you continue it from the last frame so it lingers a bit longer?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend"
+  },
+  {
+    "name": "extend_03",
+    "user_goal": "This is a clip of a marching band finishing their routine that ends right as they hit the final pose. Can you just extend it from the last frame so it plays a little longer? No captions needed, just make it longer.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend"
+  },
+  {
+    "name": "extend_04",
+    "user_goal": "I have a clip of a skateboarder rolling down a ramp that cuts off too soon. I don't need the quality changed — just continue the shot from the last frame so it lasts a bit more.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend"
+  },
+  {
+    "name": "extend_sub_01",
+    "user_goal": "I have a clip of a vineyard tour guide describing the harvest process that cuts off mid-sentence. Can you extend it so she keeps talking, and add subtitles for what she says?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend_sub"
+  },
+  {
+    "name": "extend_sub_02",
+    "user_goal": "Here's a short clip of a firefighter explaining home safety tips that ends abruptly. Please extend it from the last frame so he finishes, and caption the whole thing.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend_sub"
+  },
+  {
+    "name": "extend_sub_03",
+    "user_goal": "This is a clip of a vet explaining my dog's diagnosis that cuts off. Please extend it so she finishes, and make sure to caption the dialogue too — not just make it longer silently.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend_sub"
+  },
+  {
+    "name": "extend_sub_04",
+    "user_goal": "I have a short clip of a plumber explaining a pipe repair that ends before he's done. Continue the clip from the last frame first, then subtitle the whole extended thing.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend_sub"
+  },
+  {
+    "name": "upscale_vid_01",
+    "user_goal": "I have an old camcorder tape of my grandparents' anniversary trip abroad that's grainy and faded. Can you restore and upscale it so it looks clearer?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_vid"
+  },
+  {
+    "name": "upscale_vid_02",
+    "user_goal": "This is a scratched VHS tape of my son's first birthday party — the picture quality is pretty rough. Can you enhance it and bump up the resolution?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_vid"
+  },
+  {
+    "name": "upscale_vid_03",
+    "user_goal": "This is an old, low-quality clip of my aunt's graduation speech. Just improve the picture quality and resolution — no need for subtitles right now.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_vid"
+  },
+  {
+    "name": "upscale_vid_04",
+    "user_goal": "I have a short, grainy home movie clip of a school play that's fine length-wise, but the video quality is bad. Can you just restore and upscale it? I don't need it made any longer.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_vid"
+  },
+  {
+    "name": "upscale_sub_01",
+    "user_goal": "I have an old, grainy tape of a retired nurse recounting her career stories at a hospital gala. Can you restore the picture quality and add subtitles for what she's saying? The audio is hard to make out too.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_sub"
+  },
+  {
+    "name": "upscale_sub_02",
+    "user_goal": "This is a low-res recording of a school principal's farewell address after thirty years. Can you upscale the video and burn in subtitles so both the picture and the words are clearer?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_sub"
+  },
+  {
+    "name": "upscale_sub_03",
+    "user_goal": "This is an old, grainy clip of my grandmother teaching a folk song to the grandkids. Restore the picture quality, but also make sure to caption the dialogue — don't just fix the video and leave it silent.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_sub"
+  },
+  {
+    "name": "upscale_sub_04",
+    "user_goal": "I have a low-quality, blurry recording of a wedding officiant's ceremony speech. First improve the resolution since it's really degraded, then add subtitles for the whole speech.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_sub"
+  },
+  {
+    "name": "analysis_only_01",
+    "user_goal": "I recorded my daughter's piano recital — can you break down how the performance builds, where she seems most confident, and where the energy dips?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "analysis_only"
+  },
+  {
+    "name": "analysis_only_02",
+    "user_goal": "Take a look at this rock-climbing attempt I filmed and describe the tension and pacing throughout the climb, moment by moment.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "analysis_only"
+  },
+  {
+    "name": "analysis_only_03",
+    "user_goal": "Watch this hackathon pitch video and tell me which parts feel strongest and which feel weak — I'm not asking for a highlight reel yet, just your read on it.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "analysis_only"
+  },
+  {
+    "name": "analysis_only_04",
+    "user_goal": "Can you describe the tone and pacing of this therapy-session role-play I recorded for training purposes? I don't need subtitles, just your read on how it flows.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "analysis_only"
+  },
+  {
+    "name": "complex_analyze_extend_sub_01",
+    "user_goal": "Look into what's happening in this science-fair presentation my son gave, then extend the ending shot so it doesn't cut off mid-explanation, and subtitle the whole talk.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_extend_sub"
+  },
+  {
+    "name": "complex_analyze_extend_sub_02",
+    "user_goal": "Study the story arc of this art-gallery opening speech I recorded, extend the final applause shot so it doesn't feel rushed, and burn in subtitles for the speech.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_extend_sub"
+  },
+  {
+    "name": "complex_analyze_extend_sub_03",
+    "user_goal": "I want you to actually understand what's happening in this farewell toast clip first, then extend the final shot and subtitle every word — I don't need it upscaled, just longer and captioned.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_extend_sub"
+  },
+  {
+    "name": "complex_analyze_extend_sub_04",
+    "user_goal": "Before extending this open-air yoga class clip's closing shot, look at what the instructor is actually saying and the overall mood, then stretch the ending and subtitle the whole session.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_extend_sub"
+  },
+  {
+    "name": "complex_extend_upscale_01",
+    "user_goal": "Extend this old marching-band footage a few seconds at the end and upscale it to HD — no subtitles needed.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_extend_upscale"
+  },
+  {
+    "name": "complex_extend_upscale_02",
+    "user_goal": "Can you stretch this garage-band rehearsal clip a bit longer and then deliver it in high resolution?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_extend_upscale"
+  },
+  {
+    "name": "complex_extend_upscale_03",
+    "user_goal": "Extend this school assembly clip a few more seconds and also make sure the final delivery is upscaled to high resolution, not just the extended low-res original.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_extend_upscale"
+  },
+  {
+    "name": "complex_extend_upscale_04",
+    "user_goal": "This old camcorder tape of my baby's first bath needs to be a bit longer at the end AND upscaled to HD — don't just do one or the other.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_extend_upscale"
+  },
+  {
+    "name": "complex_analyze_highlight_sub_01",
+    "user_goal": "First figure out the most nerve-wracking moments in this hour-long spelling-bee recording, then cut them into a highlight reel, and subtitle the finished piece.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_highlight_sub"
+  },
+  {
+    "name": "complex_analyze_highlight_sub_02",
+    "user_goal": "Analyze this robotics-competition livestream to find the best build reveals and match moments, put together a highlight video from them, and caption the final cut.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_highlight_sub"
+  },
+  {
+    "name": "complex_analyze_highlight_sub_03",
+    "user_goal": "I know you can just spit out a highlight reel from this science-fair recording, but I actually want you to first understand the moments, cut the reel, AND subtitle it into a finished video — not just hand me the raw highlight clips.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_highlight_sub"
+  },
+  {
+    "name": "complex_analyze_highlight_sub_04",
+    "user_goal": "This is just my kid's spelling-bee footage, no logos or product photos to add — analyze it for the standout moments, cut a highlight reel, and subtitle the final video.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_highlight_sub"
+  },
+  {
+    "name": "cine_vo_bilingual_news_01",
+    "user_goal": "Make a nightly-news style broadcast where an anchor reads these items I'm giving you: the ferry schedule adds a midnight run this summer, dock repairs finish Friday, and the harbor market gets new vendor stalls — English audio, with Danish subtitles added for our Copenhagen sister-port newsletter.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_news"
+  },
+  {
+    "name": "cine_vo_bilingual_news_02",
+    "user_goal": "I want an anchored news segment reading this recycling-program update I'm supplying: single-stream bins roll out citywide next month, the first 500 households get a rebate — English narration, with Tagalog subtitles for our community center bulletin.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_news"
+  },
+  {
+    "name": "cine_vo_bilingual_news_03",
+    "user_goal": "Make an anchored news segment where the anchor reads these updates I'm supplying about our condo association: the elevator gets serviced next week, guest parking rules change — and add French subtitles under the English narration since several residents prefer it.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_news"
+  },
+  {
+    "name": "cine_vo_bilingual_news_04",
+    "user_goal": "Make a news-broadcast style video where the anchor reads this public-health notice I'm providing verbatim — a measles case was confirmed at the downtown clinic, vaccination records should be checked — I want it to sound like a bulletin being reported, not a teacher explaining how vaccines work — with Vietnamese subtitles added for our community outreach team.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_news"
+  },
+  {
+    "name": "cine_vo_bilingual_ad_01",
+    "user_goal": "Make a 30-second ad for our cold-pressed juice bottles with a narrator pitching the no-added-sugar angle — English voice-over, and add Dutch subtitles under it since we're launching in Amsterdam too.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_ad"
+  },
+  {
+    "name": "cine_vo_bilingual_ad_02",
+    "user_goal": "I need a commercial for our electric kettle where a presenter voice pitches the fast boil time and quiet operation — English audio, with Swedish subtitles added for our Stockholm retail partners.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_ad"
+  },
+  {
+    "name": "cine_vo_bilingual_ad_03",
+    "user_goal": "Make a straightforward commercial for our granola bars with a narrator pitching the taste and oats sourcing — and please add Polish subtitles under the English voice-over since we're running this in Warsaw too.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_ad"
+  },
+  {
+    "name": "cine_vo_bilingual_ad_04",
+    "user_goal": "Make a moody, cinematic ad for our leather wallet brand — slow shots of hands and worn leather — but keep a narrator actually pitching the stitching and lifetime guarantee out loud, not just a silent mood piece, and add Danish subtitles under the English narration for our Copenhagen boutique.",
+    "expected_chain": [
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_vo_bilingual_ad"
+  },
+  {
+    "name": "cine_intake_img_explainer_01",
+    "user_goal": "I'm attaching a photo of my mechanical keyboard's switch mechanism — can you make a narrated explainer video about how key switches register a keystroke using this exact keyboard as the visual reference?",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_explainer"
+  },
+  {
+    "name": "cine_intake_img_explainer_02",
+    "user_goal": "Here's a diagram I sketched of how a French press extracts coffee — make a narrated explainer that walks through the brewing process using my sketch as the base.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_explainer"
+  },
+  {
+    "name": "cine_intake_img_explainer_03",
+    "user_goal": "Make an explainer about how a thermostat's bimetallic strip senses temperature — I'm attaching a photo of the one I pulled out of my own wall unit, please build the explanation around it rather than a generic diagram.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_explainer"
+  },
+  {
+    "name": "cine_intake_img_explainer_04",
+    "user_goal": "I'm uploading a photo of my dad's old manual typewriter — make a narrated explainer about how the type-bars and ribbon actually print letters, using his typewriter as the reference. I just want to understand how it works, not sell it.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_explainer"
+  },
+  {
+    "name": "cine_intake_img_news_01",
+    "user_goal": "I'm attaching a photo of the downed tree blocking our cul-de-sac — make a news-broadcast style video with an anchor reading these facts I'm giving you: crews arrived within the hour, power restored by 9pm, the road reopens tomorrow morning, built around this photo.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_news"
+  },
+  {
+    "name": "cine_intake_img_news_02",
+    "user_goal": "Here's a photo I like for the anchor's on-air jacket and desk plant — use it as the anchor's look, and have them read this update I'm supplying: the city passed the new bike-lane ordinance 6-2.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_news"
+  },
+  {
+    "name": "cine_intake_img_news_03",
+    "user_goal": "I'm attaching a photo I like for how the anchor should look and dress — use it as the on-screen anchor, and have them read this update I'm supplying: the county fair board approved next year's dates and a new headline concert.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_news"
+  },
+  {
+    "name": "cine_intake_img_news_04",
+    "user_goal": "Here's a photo of the new composting facility I'm uploading — make a news broadcast where the anchor reads this update I'm supplying: the facility begins accepting yard waste next Monday, permits are required. I want it reported as news, not explained like a lesson on how composting works.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_news"
+  },
+  {
+    "name": "cine_intake_img_travelogue_01",
+    "user_goal": "I'm attaching photos from my trip to the Azores — can you make a travelogue video narrating my hike along the crater lakes, built around these exact shots?",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_travelogue"
+  },
+  {
+    "name": "cine_intake_img_travelogue_02",
+    "user_goal": "Here are photos I took sailing through the Greek Cyclades — make a narrated travel video using these as the actual scenery, not generic stock shots of the region.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_travelogue"
+  },
+  {
+    "name": "cine_intake_img_travelogue_03",
+    "user_goal": "I'm sending a bunch of slightly grainy phone photos from my trip along the Karakoram Highway — make a travelogue that narrates the journey using these exact snapshots, imperfections and all.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_travelogue"
+  },
+  {
+    "name": "cine_intake_img_travelogue_04",
+    "user_goal": "Here are photos I took at the temples of Bagan during my own trip — make a narrated travelogue about my own walk among the pagodas at sunrise, told like my personal journey rather than a history lesson on how they were built.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_travelogue"
+  },
+  {
+    "name": "cine_intake_img_ad_slogan_01",
+    "user_goal": "I'm attaching photos of our cashmere scarf line and our logo — make a moody, cinematic ad with slow shots of the fabric draping in wind, no voice-over at all, just end on our logo with the line 'Soft as Winter' as a text card, keeping the scarf design and branding exactly as uploaded.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_ad_slogan"
+  },
+  {
+    "name": "cine_intake_img_ad_slogan_02",
+    "user_goal": "Here are photos of our handmade soap bars and our brand logo — make a lifestyle ad, all visuals, no narration or dialogue, just a single slogan card at the end that says 'Clean, Slowly,' matching the soap and logo from these photos exactly.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_ad_slogan"
+  },
+  {
+    "name": "cine_intake_img_ad_slogan_03",
+    "user_goal": "I'm attaching photos of our woven wall hangings and our logo — make a quiet, minimal ad that's entirely visual, no voice-over, no dialogue, and don't even bother with a slogan card, just end cleanly on our logo, keeping the design and branding exactly as uploaded.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_ad_slogan"
+  },
+  {
+    "name": "cine_intake_img_ad_slogan_04",
+    "user_goal": "Here are photos of our pour-over coffee dripper and our logo — make a calm, visual-only ad, absolutely no one narrating or pitching out loud, but you can end with a short slogan card that reads 'Brew with Intention,' keeping the dripper design and logo exactly as uploaded.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_intake_img_ad_slogan"
+  },
+  {
+    "name": "cine_upscale_adaptation_01",
+    "user_goal": "Adapt the Grimm tale of 'The Elves and the Shoemaker' faithfully as a short film, and deliver it in crisp HD, high resolution throughout.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_adaptation"
+  },
+  {
+    "name": "cine_upscale_adaptation_02",
+    "user_goal": "I want a faithful adaptation of the legend of Br'er Rabbit and the tar baby — please render the final video in high resolution, sharp enough for a big screen.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_adaptation"
+  },
+  {
+    "name": "cine_upscale_adaptation_03",
+    "user_goal": "Adapt the old tale of the Selkie wife faithfully — I just want it delivered in high-resolution HD, no subtitles or captions needed, just sharp picture quality.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_adaptation"
+  },
+  {
+    "name": "cine_upscale_adaptation_04",
+    "user_goal": "Stay faithful to the original when adapting the Aesop fable of the fox and the grapes into a short film — this should follow the existing story, not something new I'm making up — and deliver it in crisp high resolution.",
+    "expected_chain": [
+      [
+        "AdaptationAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "cine_upscale_adaptation"
+  },
+  {
+    "name": "audiobook_bilingual_01",
+    "user_goal": "I recorded myself telling the story of how my parents immigrated, in my own words — please transcribe it exactly, turn it into an illustrated audiobook, and add Malay subtitles for relatives back home.",
+    "expected_chain": [
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "audiobook_bilingual"
+  },
+  {
+    "name": "audiobook_bilingual_02",
+    "user_goal": "Here's a voice memo of me reading my late grandfather's fishing journal aloud — visualize my exact recorded reading as a narrated picture-book video, and burn in Czech subtitles for his side of the family.",
+    "expected_chain": [
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "audiobook_bilingual"
+  },
+  {
+    "name": "audiobook_bilingual_03",
+    "user_goal": "I have an audio recording of myself reciting a haiku collection I wrote — transcribe it exactly, illustrate it as a narrated slideshow, and include Finnish subtitles for my pen pal.",
+    "expected_chain": [
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "audiobook_bilingual"
+  },
+  {
+    "name": "audiobook_bilingual_04",
+    "user_goal": "I already recorded myself narrating this bedtime story about my childhood dog last night — don't write anything new, just transcribe my exact recording, illustrate it as a narrated storybook, and burn in Romanian subtitles for my cousins.",
+    "expected_chain": [
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "audiobook_bilingual"
+  },
+  {
+    "name": "storytelling_intake_img_01",
+    "user_goal": "I'm uploading a watercolor I painted of a whale who carries a tiny lighthouse on her back — I want an illustrated storybook video narrated aloud, with every picture following how I painted her.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling_intake_img"
+  },
+  {
+    "name": "storytelling_intake_img_02",
+    "user_goal": "Here's a sketch I made of a crooked candy-cane cottage in a snowy forest. Please write and narrate a short picture-book story set there, with illustrations that keep the cottage looking exactly like my sketch.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling_intake_img"
+  },
+  {
+    "name": "storytelling_intake_img_03",
+    "user_goal": "I'm not uploading any audio — just a drawing I made of a three-legged jackrabbit who collects lost buttons. Please write an original narrated story about him and illustrate it as a picture-book slideshow that keeps him looking like my drawing.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling_intake_img"
+  },
+  {
+    "name": "storytelling_intake_img_04",
+    "user_goal": "I don't want a moving film — just a narrated illustrated storybook, still images turning page by page. I'm uploading my character design for a lantern-carrying moth so every illustration matches her look.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "storytelling_intake_img"
+  },
+  {
+    "name": "brand_recap_img_vid_01",
+    "user_goal": "I've got footage from our florist shop's grand opening and our logo files — can you cut a highlight recap that works our brand logo into the final video?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "brand_recap_img_vid"
+  },
+  {
+    "name": "brand_recap_img_vid_02",
+    "user_goal": "Here's the raw footage from our barbershop's launch night plus some photos of our signature clipper line — make a highlight recap video and weave the product shots in.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "brand_recap_img_vid"
+  },
+  {
+    "name": "brand_recap_img_vid_03",
+    "user_goal": "Along with the tattoo studio's launch footage I'm also uploading our logo and flash-art photos — I want those worked into the highlight recap, not just a plain highlight of the footage alone.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "brand_recap_img_vid"
+  },
+  {
+    "name": "brand_recap_img_vid_04",
+    "user_goal": "This isn't a from-scratch ad — I already have real footage from our plant nursery's spring event, I just want it cut into a highlight recap with our uploaded product photos woven in.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "brand_recap_img_vid"
+  },
+  {
+    "name": "highlight_composed_bilingual_01",
+    "user_goal": "Cut the most thrilling moments from this cricket match footage into a highlight reel, and give me subtitles in both English and Hindi.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_composed_bilingual"
+  },
+  {
+    "name": "highlight_composed_bilingual_02",
+    "user_goal": "Find the best moments from this quinceañera celebration video, make a highlight reel, and subtitle it in Spanish with English translations too.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_composed_bilingual"
+  },
+  {
+    "name": "highlight_composed_bilingual_03",
+    "user_goal": "I want this highlight reel from the chess tournament subtitled in both the original commentary language AND an English translation — not just one language.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_composed_bilingual"
+  },
+  {
+    "name": "highlight_composed_bilingual_04",
+    "user_goal": "There's no brand or product to work in here, just cut the most thrilling moments from this raw cultural-festival footage into a highlight and subtitle it in both English and Vietnamese.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "highlight_composed_bilingual"
+  },
+  {
+    "name": "extend_bilingual_01",
+    "user_goal": "Extend this office farewell-speech clip by a few seconds at the end, and subtitle it in both English and Tagalog.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend_bilingual"
+  },
+  {
+    "name": "extend_bilingual_02",
+    "user_goal": "This choir performance clip ends too abruptly — extend it a few seconds, and burn in subtitles in both Korean and English.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend_bilingual"
+  },
+  {
+    "name": "extend_bilingual_03",
+    "user_goal": "Extend this naturalization-ceremony speech a few seconds, and I need it subtitled in both the spoken language AND an English translation, not just one.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend_bilingual"
+  },
+  {
+    "name": "extend_bilingual_04",
+    "user_goal": "This proposal video is a bit short at the end — please extend it, and then give me bilingual subtitles for the whole thing, not just subtitle the original length.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "extend_bilingual"
+  },
+  {
+    "name": "upscale_bilingual_01",
+    "user_goal": "This old 8mm reel of my grandparents' wedding is really grainy — can you restore and upscale it to HD and subtitle it in both Italian and English?",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_bilingual"
+  },
+  {
+    "name": "upscale_bilingual_02",
+    "user_goal": "Please clean up and upscale this faded VHS tape of my grandmother telling family stories, and give me subtitles in the original language plus English.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_bilingual"
+  },
+  {
+    "name": "upscale_bilingual_03",
+    "user_goal": "This old cooking-tradition tape doesn't need to be longer, just sharper — upscale it to HD and subtitle it bilingually in Mandarin and English.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_bilingual"
+  },
+  {
+    "name": "upscale_bilingual_04",
+    "user_goal": "This isn't about extending the length, it's the resolution that's the problem — please upscale this old quinceañera tape to HD and add bilingual subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "upscale_bilingual"
+  },
+  {
+    "name": "complex_extend_upscale_sub_01",
+    "user_goal": "Extend this school orchestra concert clip a few seconds at the end, upscale it to HD, and burn in subtitles for the announcer.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_extend_upscale_sub"
+  },
+  {
+    "name": "complex_extend_upscale_sub_02",
+    "user_goal": "This community-theater play clip cuts off abruptly — extend it, deliver it in high resolution, and subtitle everything that's said.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_extend_upscale_sub"
+  },
+  {
+    "name": "complex_extend_upscale_sub_03",
+    "user_goal": "Extend this town-parade clip's ending, upscale it to HD, and subtitle the announcer — I don't need any analysis of what's happening, just make it longer, sharper, and captioned.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_extend_upscale_sub"
+  },
+  {
+    "name": "complex_extend_upscale_sub_04",
+    "user_goal": "Extend this historical-reenactment clip a few seconds, upscale it to HD, and subtitle it — just in the language it's already spoken, I don't need a translation.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_extend_upscale_sub"
+  },
+  {
+    "name": "complex_analyze_extend_upscale_01",
+    "user_goal": "Look at what's happening in this art-house short-film clip, extend the closing shot so it doesn't feel abrupt, and deliver the final video in HD.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_extend_upscale"
+  },
+  {
+    "name": "complex_analyze_extend_upscale_02",
+    "user_goal": "Analyze the pacing of this nature-documentary clip, extend the ending a few seconds, and upscale the whole thing to high resolution.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_extend_upscale"
+  },
+  {
+    "name": "complex_analyze_extend_upscale_03",
+    "user_goal": "Analyze this historical walking-tour clip's content, extend the final shot, and upscale it to HD — I don't need any subtitles, just make it longer and sharper.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_extend_upscale"
+  },
+  {
+    "name": "complex_analyze_extend_upscale_04",
+    "user_goal": "I don't want a highlight reel cut from this theatrical-monologue recording — analyze the full clip, extend its ending, and upscale the whole thing to HD.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "complex_analyze_extend_upscale"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_01",
+    "user_goal": "I'm uploading footage from my son's college graduation speech — analyze what's happening in the clip, extend it past where it cuts off, upscale the video to 4K, and add bilingual Spanish/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_02",
+    "user_goal": "Here's a recording of my aunt's retirement party toast — look at what's going on in the footage, extend the clip a bit further, upscale to HD, and give me bilingual Korean/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_03",
+    "user_goal": "I have footage from our temple's founding anniversary ceremony — analyze the clip, extend it past the abrupt cutoff, upscale the video to 4K, and add bilingual Vietnamese/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_analyze_extend_upscale_bilingual_04",
+    "user_goal": "Here's a clip of my professor's farewell lecture — understand what's happening in the footage, extend the clip, upscale to HD, and give me subtitles in both Japanese and English.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_analyze_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_01",
+    "user_goal": "We just wrapped our furniture showroom's grand opening — I'm uploading the event footage plus our logo and product photography. Cut a highlight of the best moments and add bilingual Turkish/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_02",
+    "user_goal": "I'm attaching our new pet food brand's logo and packaging shots along with footage from our launch party — analyze the footage, cut a highlight of the standout moments, and give me bilingual Hebrew/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_03",
+    "user_goal": "Here's footage from our craft fair booth plus our logo and handmade product photos — cut a highlight reel of the best moments and add bilingual Greek/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_brand_recap_bilingual_04",
+    "user_goal": "I've got the recording of our tech startup's demo day along with our logo and product shots — analyze the footage, pull a highlight of the best moments, and give me bilingual Ukrainian/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "IntakeVideoAgent",
+        "IntakeImageAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_brand_recap_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_01",
+    "user_goal": "I have a clip of the marathon finish line that cuts off too soon — extend it a bit, upscale the video to 4K, and add bilingual Greek/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_02",
+    "user_goal": "This clip of my nephew's first bike ride ends right as he pedals off — extend it a couple seconds, upscale to HD, and give me bilingual Turkish/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_03",
+    "user_goal": "Here's footage of the fireworks show's grand finale that stops too early — extend it a bit longer, upscale the video to 4K, and add bilingual Hebrew/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_extend_upscale_bilingual_04",
+    "user_goal": "I'm uploading a clip of the diver entering the water that cuts off abruptly — extend it a few seconds, upscale to HD, and give me bilingual Ukrainian/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoExtendAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_extend_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_01",
+    "user_goal": "We recorded our entire dance recital, hours of it — cut a highlight of the standout performances, upscale the video to 4K, and add bilingual Hebrew/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_02",
+    "user_goal": "I have the full recording of our fishing tournament weekend — cut a highlight of the best catches, upscale it to HD, and give me bilingual Greek/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_03",
+    "user_goal": "We filmed our whole graduation weekend from start to finish — cut a highlight of the most memorable moments, upscale the video to 4K, and add bilingual Turkish/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_highlight_upscale_bilingual_04",
+    "user_goal": "I've got hours of footage from our startup's whole demo day — cut a highlight of the best pitches, upscale it to HD, and give me bilingual Ukrainian/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeVideoAgent"
+      ],
+      [
+        "VideoAnalysisAgent"
+      ],
+      [
+        "HighlightAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_highlight_upscale_bilingual"
+  },
+  {
+    "name": "dch_img_ad_hd_01",
+    "user_goal": "I'm attaching photos of our new ceramic mugs and our logo — add a voice-over pitching the mugs, and upscale the final ad to 4K.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_02",
+    "user_goal": "Here are photos of our organic honey jars plus our brand logo — build a product ad with a voice-over sales pitch, and upscale the video to HD.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_03",
+    "user_goal": "I'm uploading photos of our new wireless earbuds and our logo — add a voice-over pitching their features, and upscale the final ad to 4K.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_ad_hd_04",
+    "user_goal": "Attaching our logo and photos of our new travel duffel bags — build an ad with a voice-over selling the bags, and upscale the video to HD.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "AdvertisementAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      [
+        "UpscaleAgent",
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_ad_hd"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_01",
+    "user_goal": "I sketched character art for a hedgehog who collects lost buttons, and I'm uploading my recording of myself reading her story aloud. Turn it into an illustrated audiobook video using my drawings, and add bilingual Thai/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_02",
+    "user_goal": "I have watercolor sketches my uncle drew of a whale and a lighthouse keeper, and I'm attaching his recording of him telling the tale. Turn his recording into an illustrated audiobook using those drawings, and give me bilingual Russian/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_03",
+    "user_goal": "I drew concept art for a firefly who lost her glow, and I'm uploading my recording of myself narrating her story. Turn that into an illustrated audiobook video with my artwork, and add bilingual Polish/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_audiobook_bilingual_04",
+    "user_goal": "I have character sketches of a badger who runs a bookshop, and I'm attaching my grandfather's recording of him reading the story aloud. Turn his recording into an illustrated audiobook using those illustrations, and give me bilingual Hebrew/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "IntakeAudioAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "NarrationAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "IllustrationAgent",
+        "NarratorAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_audiobook_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_01",
+    "user_goal": "I'm attaching a photo of the electrical panel in my garage — add a voice-over narration explaining how a circuit breaker actually protects a house from overload, and give me subtitles in both Somali and English.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_02",
+    "user_goal": "Here's a photo of the fossil I found on a hike — narrate an explainer on how fossils actually form over millions of years, with bilingual Hindi/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_03",
+    "user_goal": "Attaching a diagram of the water treatment plant near my town — add a voice-over walking through how tap water actually gets purified, and give me subtitles in both Ukrainian and English.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_explainer_bilingual_04",
+    "user_goal": "I'm sending a photo of the telescope I built — narrate an explainer on how a telescope actually magnifies distant light, with bilingual Turkish/English subtitles.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "ExplainerAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_explainer_bilingual"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_01",
+    "user_goal": "I'm attaching a photo of my family's orchard — write an original drama about two sisters who can't agree on selling it after their father's death, dialogue in Greek. Add bilingual Greek/English subtitles, and upscale the final video to 4K.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_02",
+    "user_goal": "Here's a photo of the train station this is set at — make a drama about a retired conductor and the stationmaster's daughter secretly running his old route, speaking Polish. I want bilingual Polish/English subtitles, and the final video upscaled to HD.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_03",
+    "user_goal": "Attaching a reference photo of the hospital ward — build a medical drama about a surgeon confronting the colleague who covered up her mistake, dialogue in Japanese. Add bilingual Japanese/English subtitles, and upscale the output to 4K.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_img_narrative_bilingual_hd_04",
+    "user_goal": "I'm uploading a photo of the bakery this story takes place in — write a drama about a night-shift baker and the delivery driver who keeps showing up early just to talk to her, speaking Thai. Please add bilingual Thai/English subtitles, and upscale the final video to HD.",
+    "expected_chain": [
+      [
+        "IntakeImageAgent"
+      ],
+      [
+        "BriefEnricherAgent"
+      ],
+      [
+        "NarrativeAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "TranscriptionAgent"
+      ],
+      [
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_img_narrative_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_01",
+    "user_goal": "I've got a list of updates from our library's monthly newsletter — have a news anchor read through them with a voice-over, add bilingual Ukrainian/English subtitles, and upscale the final video to 4K.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_02",
+    "user_goal": "Here are this week's results from our chess club tournament — narrate them like a real broadcast with a news anchor voice-over, give me subtitles in both Greek and English, and upscale to HD.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_03",
+    "user_goal": "I have five updates from our community garden association — have a news anchor read them out with a voice-over, add bilingual Thai/English subtitles, and upscale the final render to 4K.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_news_bilingual_hd_04",
+    "user_goal": "Here's a rundown of this quarter's news from our fire department — narrate it with a news anchor voice-over, subtitles in both Hebrew and English, and upscale to HD.",
+    "expected_chain": [
+      [
+        "NewsBroadcastAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_news_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_01",
+    "user_goal": "I spent three weeks exploring the fjords of Norway by boat — add a voice-over narrating the whole journey, give me bilingual Norwegian/English subtitles, and upscale the final video to 4K.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_02",
+    "user_goal": "My friends and I road-tripped across Mongolia's steppe for two weeks — narrate the trip with a voice-over, add subtitles in both Mongolian and English, and upscale to HD.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_03",
+    "user_goal": "I backpacked through Portugal's coastal towns for a month — add a voice-over narrating each stop, bilingual Portuguese/English subtitles, and upscale the final render to 4K.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  },
+  {
+    "name": "dch_travelogue_bilingual_hd_04",
+    "user_goal": "We drove across the Scottish Highlands for two weeks — narrate the journey with a voice-over, give me subtitles in both Scottish Gaelic and English, and upscale the video to HD.",
+    "expected_chain": [
+      [
+        "TravelogueAgent"
+      ],
+      [
+        "KeyframeSheetAgent"
+      ],
+      [
+        "ShotPromptAgent"
+      ],
+      [
+        "ClipAgent"
+      ],
+      [
+        "VoiceoverAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "AudioMixAgent",
+        "TranslationAgent"
+      ],
+      [
+        "UpscaleAgent"
+      ],
+      [
+        "CompositorAgent"
+      ],
+      "done"
+    ],
+    "shape_slug": "dch_travelogue_bilingual_hd"
+  }
+]

@@ -60,17 +60,6 @@ _RES_DIMS_16x9: dict[str, tuple[int, int]] = {
 VALID_TARGET_RESOLUTIONS: frozenset[str] = frozenset(_RES_DIMS_16x9.keys())
 
 
-def resolution_to_dims(target: str, ratio: str = "16:9") -> tuple[int, int]:
-    """Map a target label (``480p``/``720p``/``1080p``/``2k``/``4k``) → (w, h).
-
-    Only 16:9 is tabulated (the pipeline's only ratio). Unknown labels fall back
-    to 1080p rather than raising, so a typo degrades gracefully.
-    """
-    if ratio != "16:9":
-        raise ValueError(f"resolution_to_dims only knows 16:9 (got {ratio!r})")
-    return _RES_DIMS_16x9.get(target.strip().lower(), _RES_DIMS_16x9["1080p"])
-
-
 async def _has_audio(path: Path) -> bool:
     proc = await asyncio.to_thread(
         subprocess.run,

@@ -61,18 +61,6 @@ def ensure_fal_runtime_env_loaded() -> None:
     _FAL_ENV_MERGED = True
 
 
-def require_fal_model_var(env_name: str, *, explicit: str | None) -> str:
-    """Resolve a fal model id from ``explicit`` or ``os.environ[env_name]``."""
-    ensure_fal_runtime_env_loaded()
-    resolved = (explicit or os.getenv(env_name) or "").strip()
-    if not resolved:
-        raise RuntimeError(
-            f"{env_name} is not set. Define it in the project `.env` "
-            f"(see `.env.example`) or pass model=... to the service constructor."
-        )
-    return resolved
-
-
 async def fal_subscribe(api_key: str, model_id: str, arguments: dict[str, Any]) -> dict[str, Any]:
     """Run ``fal_client.subscribe`` with ``FAL_KEY`` set for this process.
 

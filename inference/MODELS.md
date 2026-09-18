@@ -40,7 +40,6 @@ The four transport paths inside `LLMClient`:
 | STT | `MockTranscriptionService` | `OpenAITranscriptionService` (WORD-level timestamps) | `OPENAI_WHISPER_MODEL` (default `whisper-1`) |
 | Music / ambience | `MockAudioService` (silent WAV) | `FalAudioService` — **fal KEPT** (no Gemini/OpenAI music/ambient API) | `FAL_MUSIC_MODEL` / `FAL_AMBIENCE_MODEL` |
 | Compositor | `MockCompositorService` | `CompositorService` (ffmpeg-local) | — |
-| Video edit (style transfer) | `MockVideoEditService` | `FalVideoEditService` — **fal KEPT** (StyleTransferAgent; no v2v alt) | `FAL_VIDEO_STYLE_MODEL` |
 | Upscale | `MockUpscaleService` | `SeedVRSelfHostUpscaleService` | `SEEDVR_ENDPOINT_URL` |
 
 Real backends are selected per call by `select_*_service()` in

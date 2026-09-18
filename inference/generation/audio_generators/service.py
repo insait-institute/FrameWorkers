@@ -145,61 +145,6 @@ class AudioService:
             },
         )
 
-    async def generate_ambience(
-        self,
-        *,
-        description: str,
-        duration_sec: float = 0.0,
-        scene_id: str = "",
-        **kwargs: Any,
-    ) -> AudioGenerationResult:
-        logger.info(
-            "[MockAmbience] Placeholder ambience for scene %s: %.80s...",
-            scene_id,
-            description,
-        )
-        return AudioGenerationResult(
-            bytes=MOCK_WAV,
-            resolved_payload={
-                "kind": "ambience",
-                "description": description,
-                "scene_id": scene_id,
-                "duration_sec": duration_sec,
-            },
-        )
-
-    # ------------------------------------------------------------------
-    # ffmpeg helpers
-    # ------------------------------------------------------------------
-
-    # Upstream TTS / music / ambience services return mixed formats (fal
-    # F5-TTS ships 32 kHz mono MP3 inside a ``.wav`` filename; stable-audio
-    # ships 44.1 kHz stereo PCM; OpenAI TTS ships 24 kHz). ffmpeg's ``amix``
-    # and ``concat`` refuse to operate on sources with differing sample
-    # rates or channel layouts, so we normalise every input through
-    # ``aresample`` + ``aformat`` before the operation.
-    _NORM_FILTER = "aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo"
-
-    # EBU R128 single-pass target — brings every input to ~-23 LUFS so amix
-    # doesn't drown quieter beds (generated music ~-23 LUFS, baked dialogue
-    # ~-14 LUFS) under the loud one after the 1/N attenuation.
-    _LOUDNORM = "loudnorm=I=-23:TP=-1.5:LRA=11"
-
-    # Per-role mix weight applied to amix (dialogue/narrator dominant, beds
-    # quiet underlay).
-    _AMIX_ROLE_WEIGHTS = {
-        "dialogue": 3.0,
-        "narrator": 3.0,
-        "music": 1.0,
-        "ambience": 0.5,
-    }
-
-    # Roles whose track is a film-wide underlay generated at a fixed 30s
-    # ceiling (fal stable-audio cap). They get aloop'd to infinity so amix
-    # ``duration=first`` trims them to the dialogue/narrator length.
-    _LOOP_ROLES = {"music", "ambience"}
-
-    @staticmethod
     def _probe_duration(blob: bytes) -> float | None:
         """ffprobe a raw audio blob's duration in seconds (None on failure)."""
         fd, path = tempfile.mkstemp(suffix=".wav", prefix="fw_probe_")
@@ -496,8 +441,8 @@ class FalAudioService(AudioService, LazyHttpxClientMixin):
     ) -> None:
         self._api_key = api_key or os.getenv("FAL_API_KEY", "")
         # TTS model is resolved lazily in ``generate_speech`` (mirroring
-        # ``generate_music`` / ``generate_ambience``): constructing the
-        # service shouldn't require every capability's env var to be set.
+        # ``generate_music``): constructing the service shouldn't require
+        # every capability's env var to be set.
         self.tts_model = tts_model or os.getenv("FAL_TTS_MODEL", "")
         self.default_voice = "default"
         self.timeout = timeout
@@ -579,36 +524,3 @@ class FalAudioService(AudioService, LazyHttpxClientMixin):
             },
         )
 
-    async def generate_ambience(
-        self,
-        *,
-        description: str,
-        duration_sec: float = 0.0,
-        scene_id: str = "",
-        **kwargs: Any,
-    ) -> AudioGenerationResult:
-        """Generate ambient sound via fal.ai audio generation model."""
-        model_id = os.getenv("FAL_AMBIENCE_MODEL", "").strip()
-        if not model_id:
-            raise RuntimeError("No ambience model configured. Set FAL_AMBIENCE_MODEL in .env")
-        prompt = f"Ambient environmental sound: {description}. No music, no speech."
-        arguments: dict[str, Any] = {"prompt": prompt}
-        if duration_sec > 0:
-            # fal-ai/stable-audio requires an integer seconds_total
-            arguments["seconds_total"] = int(min(duration_sec, 30.0))
-
-        logger.info("[fal.ai] Generating ambience: model=%s, desc=%s", model_id, description[:60])
-        result = await fal_subscribe(self._api_key, model_id, arguments)
-        audio_url = extract_fal_media_url(result, media_type="audio")
-        audio_bytes = await http_download_bytes(self.http, audio_url)
-        logger.info("[fal.ai] Ambience generated (%d bytes)", len(audio_bytes))
-        return AudioGenerationResult(
-            bytes=audio_bytes,
-            resolved_payload={
-                "kind": "ambience",
-                "model": model_id,
-                "description": description,
-                "scene_id": scene_id,
-                "duration_sec": duration_sec,
-            },
-        )

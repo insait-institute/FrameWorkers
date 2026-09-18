@@ -48,7 +48,6 @@ from .transcription_service import (
     MockTranscriptionService,
     OpenAITranscriptionService,
 )
-from .video_edit_service import VideoEditService, MockVideoEditService, FalVideoEditService
 
 
 def _env_truthy(name: str) -> bool:
@@ -207,21 +206,6 @@ def select_transcription_service():
     return GeminiTranscriptionService()
 
 
-def select_video_edit_service() -> VideoEditService:
-    """Video style-transfer backend (StyleTransferAgent).
-
-    fal is KEPT here for the same reason as ``select_audio_service``: there is no
-    Gemini/OpenAI video style-transfer API (Veo/ARK are t2v/i2v generators, not
-    v2v re-stylers), fal is the only backend, and it IS used by the registered
-    StyleTransferAgent. ``FW_USE_REAL_MEDIA_GEN=1`` → ``FalVideoEditService``;
-    else ``MockVideoEditService``. (VideoExtendAgent uses select_video_service,
-    NOT this; the inpaint operation was removed with the retired InpaintAgent.)
-    """
-    if _env_truthy("FW_USE_REAL_MEDIA_GEN"):
-        return FalVideoEditService()
-    return MockVideoEditService()
-
-
 __all__ = [
     "GeminiImageService",
     "ImageService",
@@ -253,8 +237,4 @@ __all__ = [
     "MockTranscriptionService",
     "OpenAITranscriptionService",
     "select_transcription_service",
-    "VideoEditService",
-    "MockVideoEditService",
-    "FalVideoEditService",
-    "select_video_edit_service",
 ]

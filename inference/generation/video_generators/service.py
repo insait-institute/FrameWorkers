@@ -16,14 +16,7 @@ from typing import Any
 import httpx
 
 from .._mock_data import MOCK_MP4_HEADER
-from ..fal_helpers import (
-    LazyHttpxClientMixin,
-    ensure_fal_runtime_env_loaded,
-    extract_fal_media_url,
-    fal_subscribe,
-    http_download_bytes,
-    require_fal_model_var,
-)
+from ..fal_helpers import LazyHttpxClientMixin, ensure_fal_runtime_env_loaded
 from ..wavespeed_predict import (
     wavespeed_download_video,
     wavespeed_poll_until_done,
@@ -33,13 +26,6 @@ from ..wavespeed_predict import (
 from .types import ShotSemanticContext, VideoClipResult
 
 logger = logging.getLogger(__name__)
-
-# Keys in the fal API ``arguments`` dict that carry base64 image data URLs.
-# Stripped before recording the submitted payload in ``VideoClipResult.resolved_payload``
-# so audit logs don't balloon with inline image bytes.
-_FAL_IMAGE_PAYLOAD_KEYS: frozenset[str] = frozenset(
-    {"image_url", "image_urls", "start_image_url", "end_image_url", "tail_image_url"}
-)
 
 
 class VideoService:

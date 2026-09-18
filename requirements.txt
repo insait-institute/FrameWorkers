@@ -2,6 +2,11 @@
 # Install via:
 #   python install_requirements.py
 # (creates conda env "frameworkers" if missing, then pip-installs from this file)
+#
+# Everything below is needed for a default run: Director + Plan Stack backend +
+# the agent pipeline against the Gemini/ARK backends. Optional extras that are
+# imported lazily, or that only apply to one deployment shape, are listed at the
+# bottom and are NOT installed by this file.
 
 # Flask backend (plan-stack-backend)
 Flask==3.0.0
@@ -11,27 +16,48 @@ flask-cors==4.0.0
 litellm>=1.40.0
 openai>=1.0.0
 # google.genai SDK — drives the cf_aig provider (CF AI Gateway native-Gemini
-# Worker) via the google_genai client_type in inference/clients/.
+# Worker) via the google_genai client_type in inference/clients/. Required on
+# the DEFAULT path: without it every Gemini call raises ModuleNotFoundError.
 google-genai>=1.70.0
 tiktoken>=0.5.0
-# Local OpenAI-compat inference server. Drives the local_text provider
-# in inference_runtime.yaml. Big install; only resolves
-# fully on a CUDA machine.
-vllm>=0.6.0
-# LLM JSON output repair (handles trailing commas, unescaped quotes, CJK
-# confusable substitutions that Gemini-class models occasionally emit on
-# long structured outputs). Used as fallback in default_client.chat_json.
-json-repair>=0.30.0
 
-# Media generation (fal.ai backend for image / video / audio gen)
-fal-client>=0.5.9
+# Data contracts. Every agent schema, descriptor and evaluator is built on
+# pydantic, and the media services speak httpx directly. Both used to arrive
+# only as transitive deps of litellm/openai — pinned here because a resolver
+# that moves them breaks the agent layer, not the client layer.
+pydantic>=2.0.0
+httpx>=0.27.0
+
+# Media generation + image handling
 Pillow>=10.0.0
 
 # HTTP / async
 requests>=2.31.0
+aiohttp>=3.9.0
 # QR codes for the booth dispatcher (demo/dispatcher.py) — pure python, no deps.
 segno>=1.6.0
-aiohttp>=3.9.0
 
 # Config / serialization
 PyYAML>=6.0
+
+# ---------------------------------------------------------------------------
+# Optional — install only if you need the capability. All three are imported
+# lazily (inside the function that needs them), so their absence costs nothing
+# until you opt in.
+#
+#   json-repair>=0.30.0   Repairs malformed LLM JSON (trailing commas, unescaped
+#                         quotes, CJK confusables). default_client.chat_json
+#                         falls back to it; without it a malformed response is
+#                         simply a failed step.
+#
+#   fal-client>=0.5.9     fal.ai backend. fal is retired across this project;
+#                         the one remaining caller is the MusicAgent fallback,
+#                         and MusicAgent is not registered by default.
+#
+#   vllm>=0.6.0           Serves a local router LoRA behind the local_text
+#                         provider (inference_runtime.yaml). NO project code
+#                         imports vllm — it is a separate server you run
+#                         yourself, on a CUDA machine. Installing it here would
+#                         pull several GB and fail outright without a GPU, so
+#                         it is deliberately not a hard requirement.
+# ---------------------------------------------------------------------------

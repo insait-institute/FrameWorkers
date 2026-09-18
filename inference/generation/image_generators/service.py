@@ -11,13 +11,7 @@ from typing import Any
 import httpx
 
 from .._mock_data import MOCK_PNG
-from ..fal_helpers import (
-    LazyHttpxClientMixin,
-    extract_fal_media_url,
-    fal_subscribe,
-    http_download_bytes,
-    require_fal_model_var,
-)
+from ..fal_helpers import LazyHttpxClientMixin
 from .types import ImageResult, ImageSemanticContext
 
 logger = logging.getLogger(__name__)
